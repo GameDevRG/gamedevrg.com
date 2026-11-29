@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>112123</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;700&display=swap">
+<style>
+:root{--c1:#3cf0ff;--c2:#1a8cff;--c3:#0455ff;--fg:#fff;--dim:rgba(255,255,255,.55);--page:#05060f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#05060f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html{height:100%}
+body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Trebuchet MS',sans-serif;color:var(--fg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#app{position:relative;width:min(92vw,92vh);height:min(92vw,92vh);overflow:hidden}
+@media (max-width:520px),(pointer:coarse) and (max-width:900px){#app{width:100vw;height:100%}}
+#app{touch-action:none;z-index:1}
+#list{touch-action:pan-y}
+#cube{position:absolute;inset:0;transition:transform .45s cubic-bezier(.77,0,.18,1)}
+.screen{position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column;pointer-events:none;
+  /* --gg is the palette gradient as lit by the sun on this face; JS recomputes it every frame with the same maths the 3D cube uses */
+  background:var(--gg,var(--c2))}
+.screen.on{pointer-events:auto}
+#shop{transform:translateX(100%)}
+#opts{transform:translateY(100%)}
+#farm{transform:translateX(-100%)}
+#app[data-face=farm] #cube{transform:translateX(100%)}
+#app[data-face=shop] #cube{transform:translateX(-100%)}
+#app[data-face=opts] #cube{transform:translateY(-100%)}
+.gear,.nav{position:absolute;background:none;border:0;color:#fff;cursor:pointer;padding:8px}
+.gear{top:12px;right:12px;z-index:6}
+.nav{bottom:12px;right:12px}
+.gear svg,.nav svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.6}
+.small{font-size:13px;color:var(--dim);font-weight:300}
+#home{cursor:pointer;touch-action:manipulation}
+.title{font-size:22px;font-weight:700}
+.center{margin:auto;text-align:center;pointer-events:none}
+#cur{font-size:clamp(80px,22vw,130px);font-weight:700;line-height:1}
+#mx.one br{display:none}
+#mx{display:inline-block;text-align:left;line-height:1.15;margin-left:6px;font-size:clamp(30px,8vw,46px);font-weight:300;color:var(--dim)}
+.cps{position:absolute;left:20px;bottom:20px;font-size:20px;font-weight:300;color:var(--dim);pointer-events:none}
+.bar{position:absolute;left:0;bottom:0;height:5px;background:rgba(255,255,255,.8);width:0;transition:width .08s}
+.pop{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(255,255,255,.5);pointer-events:none;animation:up .6s ease-out forwards}
+@keyframes up{from{transform:scale(.3);opacity:1}to{transform:scale(5);opacity:0}}
+.flash{animation:fl .9s ease-in-out}
+@keyframes fl{0%{filter:brightness(1)}40%{filter:brightness(1.25)}100%{filter:brightness(1)}}
+.shophead{display:flex;justify-content:space-between;align-items:flex-start;margin-top:30px}
+.shophead h1{font-size:60px;margin:0;font-weight:700;line-height:1}
+.nums{text-align:right;margin-right:40px;margin-top:-8px}
+.nums b{display:block;font-size:44px;font-weight:300;line-height:1}
+.tabs{display:flex;gap:26px;margin:22px 0 10px}
+.tabs button{background:none;border:0;color:var(--dim);font:300 30px 'Chakra Petch',sans-serif;cursor:pointer;padding:4px 0}
+.tabs button.on{color:#fff}
+#list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;padding:12px 14px;font-family:inherit;text-align:left;cursor:pointer;width:100%}
+.item:disabled{opacity:.45;cursor:default}
+.item:not(:disabled):active{background:rgba(255,255,255,.25)}
+.item strong{font-size:19px;font-weight:700;display:block}
+.item span{font-size:13px;color:var(--dim)}
+.item em{font-style:normal;font-size:20px;font-weight:700}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;padding-top:10px;font-size:18px;font-weight:300;line-height:1.5}
+.foot .small{font-size:12px}
+.gridwrap{flex:1;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center;margin:14px 0}
+#grid{--n:5;display:grid;width:min(100cqw,100cqh);aspect-ratio:1;border-top:1.5px solid #fff;border-left:1.5px solid #fff}
+.cell{position:relative;overflow:hidden;background:none;border:0;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;color:#fff;font-family:inherit;padding:0;cursor:pointer;min-width:0;min-height:0}
+.cell b{font-size:calc(min(100cqw,100cqh)/var(--n)*.6);font-weight:700}
+.cell i{position:absolute;left:6%;bottom:4%;font-style:normal;font-size:calc(min(100cqw,100cqh)/var(--n)*.2);font-weight:300}
+.cell.sel{background:rgba(255,255,255,.28)}
+.cell.hit{animation:ch .55s ease-out}
+@keyframes ch{from{background:rgba(255,255,255,.7)}to{background:transparent}}
+.fpanel{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:6px}
+.big{font-size:30px;font-weight:300;line-height:1}
+#buy{font:700 17px 'Chakra Petch',sans-serif;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.6);padding:12px 18px;cursor:pointer}
+#buy:disabled{opacity:.45;cursor:default}
+#space{position:fixed;inset:0;z-index:0;background:var(--page);pointer-events:none}
+#space.on{z-index:30;pointer-events:auto}
+#space:not(.on) #hint,#space:not(.on) #tip,#space:not(.on) #toMenu{display:none}
+#space.menu #hint,#space.menu #toMenu,#space:not(.menu) #menu{display:none}
+#toMenu{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;background:none;border:0;padding:8px;cursor:pointer;z-index:3}
+#toMenu svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linejoin:round}
+#menu{position:absolute;z-index:2;left:clamp(24px,7vw,120px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;opacity:0}
+#mtitle{font:700 clamp(44px,8vw,104px)/1 'Chakra Petch',sans-serif;margin-bottom:clamp(16px,4vh,44px);letter-spacing:.5px}
+.mi{pointer-events:auto;background:none;border:0;border-bottom:1.5px solid transparent;color:rgba(255,255,255,.65);font:300 clamp(22px,2.6vw,34px) 'Chakra Petch',sans-serif;padding:8px 0;cursor:pointer;text-align:left;transition:color .2s,border-color .2s}
+.mi:hover,.mi:focus-visible{color:#fff;border-bottom-color:rgba(255,255,255,.7);outline:none}
+@media (max-aspect-ratio:1/1){#menu{top:calc(env(safe-area-inset-top,0px) + 7vh);transform:none}#mtitle{font-size:clamp(40px,14vw,80px)}}
+#menu.pk .mm{display:none}
+#pick{display:none;flex-direction:column;align-items:flex-start;pointer-events:auto}
+#menu.pk #pick{display:flex}
+#pList{display:flex;flex-direction:column;margin:4px 0 10px}
+.ps{display:flex;align-items:center;gap:14px;width:min(400px,86vw);background:none;border:0;border-left:2px solid transparent;color:rgba(255,255,255,.6);font:300 clamp(18px,2vw,26px) 'Chakra Petch',sans-serif;padding:9px 0 9px 14px;cursor:pointer;text-align:left;transition:color .2s,border-color .2s,background .2s}
+.ps:hover,.ps:focus-visible{color:#fff;outline:none}
+.ps.on{color:#fff;border-left-color:#3d86ff;background:linear-gradient(90deg,rgba(61,134,255,.2),transparent)}
+.ps .sw{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.ps .pn{flex:1}
+.ps i{font-style:normal;font-size:.55em;color:rgba(255,255,255,.5);white-space:nowrap}
+@media (max-aspect-ratio:1/1){.ps{padding:5px 0 5px 12px;font-size:17px}#pList{margin:0 0 4px}}
+#space canvas{width:100%;height:100%;display:block;touch-action:none}
+#tip{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;color:#fff;font:300 12px 'Chakra Petch',sans-serif;opacity:0;transition:opacity .2s;white-space:nowrap}
+#tip svg{position:absolute;left:0;top:-25px;width:1px;height:1px;overflow:visible}
+#tip svg path{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:miter}
+#tip .tb{position:absolute;left:24px;bottom:23px;padding:0 2px 3px}
+#tip .tb b{display:block;padding-right:2px;font-weight:700;font-size:22px;line-height:1.1;letter-spacing:.2px;text-shadow:0 0 10px rgba(0,0,0,.6)}
+#tip .tb i{position:absolute;right:0;top:100%;margin-top:5px;font-style:normal;font-size:13px;color:rgba(255,255,255,.55)}
+#hint{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(255,255,255,.5);font:300 14px 'Chakra Petch',sans-serif;pointer-events:none}
+.box{margin:auto;text-align:center}
+#langs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px}
+.lb{font:300 16px 'Chakra Petch',sans-serif;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);padding:9px 14px;cursor:pointer}
+.lb.on{background:rgba(255,255,255,.28);border-color:#fff;font-weight:700}
+#wipe{font:700 18px 'Chakra Petch',sans-serif;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.6);padding:14px 22px;cursor:pointer}
+@media (min-width:521px) and (pointer:fine),(min-width:901px){
+#app{--s:min(92vw,92vh);perspective:calc(var(--s)*2.5);background:none;overflow:visible}
+#cube{transform-style:preserve-3d;transition:transform .8s cubic-bezier(.77,0,.18,1);transform:translateZ(calc(var(--s)/-2)) rotateX(0deg) rotateY(0deg)}
+#app[data-face=shop] #cube{transform:translateZ(calc(var(--s)/-2)) rotateX(0deg) rotateY(-90deg)}
+#app[data-face=opts] #cube{transform:translateZ(calc(var(--s)/-2)) rotateX(90deg) rotateY(0deg)}
+#app[data-face=farm] #cube{transform:translateZ(calc(var(--s)/-2)) rotateX(0deg) rotateY(90deg)}
+#app #farm{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+#app .screen{backface-visibility:hidden;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,var(--rim,.3))}
+#app #home{transform:translateZ(calc(var(--s)/2))}
+#app #shop{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+#app #opts{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+}
+@media (prefers-reduced-motion:reduce){.pop{display:none}.flash{animation:none}#cube{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <button class="gear" id="gear" aria-label="Settings" data-ia="aSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  
+
+  <div id="cube">
+  <section class="screen on" id="home">
+    <div class="title" id="wname">112123</div>
+    <div class="small" data-i="tap">tap anywhere to click</div>
+    <div class="center"><span id="cur">0</span><span id="mx"><span id="mb">/1</span><br class="two"><span id="mc">/1</span></span></div>
+    <div class="bar" id="bar"></div>
+    <div class="cps" id="cps">0 cps</div>
+    <button class="nav" id="toSpace" aria-label="Leave cube" data-ia="aLeave" style="top:12px;left:50%;margin-left:-25px;right:auto;bottom:auto"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg></button>
+    <button class="nav" id="toFarm" aria-label="Farm" data-ia="aFarm" style="right:auto;left:50%;margin-left:-25px"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></button>
+    <button class="nav" id="toShop" aria-label="Shop" data-ia="aShop"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9h16M4 9v2a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0V9M5 13v8h14v-8M9 21v-5h6v5"/></svg></button>
+  </section>
+
+  <section class="screen" id="shop">
+    <div class="shophead">
+      <h1 data-i="shop">shop</h1>
+      <div class="nums"><span class="small" data-i="max">max</span><b id="sMax">1</b><span class="small" data-i="coins">coins</span><b id="sCoins">0</b></div>
+    </div>
+    <div class="tabs"><button class="on" data-t="up" data-i="tUp">upgrades</button><button data-t="auto" data-i="tAuto">auto</button></div>
+    <div id="list"></div>
+    <div class="foot">
+      <div><div class="small" data-i="stats">stats</div><div id="stats"></div></div>
+      <div id="life"></div>
+    </div>
+    <button class="nav" id="toHome" aria-label="Back" data-ia="aBack" style="top:12px;left:12px;right:auto;bottom:auto"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </section>
+
+  <section class="screen" id="farm">
+    <div class="shophead">
+      <h1 data-i="farm">farm</h1>
+      <div class="nums"><span class="small" data-i="max">max</span><b id="fMax">1/1</b><span class="small" data-i="clicks">clicks</span><b id="fClicks">0</b></div>
+    </div>
+    <div class="gridwrap"><div id="grid"></div></div>
+    <div class="fpanel"><div><div class="small" data-i="coins">coins</div><div id="fCoins" class="big">0</div></div><button id="buy" disabled>tap a spot</button></div>
+    <button class="nav" id="farmHome" aria-label="Back" data-ia="aBack" style="top:12px;left:12px;right:auto;bottom:auto"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </section>
+
+  <section class="screen" id="opts">
+    <div class="title" style="margin-top:40px" data-i="settings">settings</div>
+    <div class="small" data-i="back">swipe down to go back</div>
+    <div class="box"><div class="small" style="margin-bottom:22px;line-height:1.7" data-i="how">swipe left for the shop<br>swipe right for the farm<br>swipe up for settings<br>swipe down on the main screen to leave the cube</div><div id="langs"><button class="lb on" data-l="en">English</button><button class="lb" data-l="es">Español</button><button class="lb" data-l="ja">日本語</button><button class="lb" data-l="zh">中文</button></div><button id="wipe" data-i="wipe">reset all progress</button></div>
+    <button class="nav" id="optsBack" aria-label="Back" data-ia="aBack" style="top:12px;left:12px;right:auto;bottom:auto"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+  </section>
+  </div>
+</div>
+
+<div id="space"><canvas id="sc"></canvas><div id="tip"></div><div id="hint" data-i="hint">drag to look around · click a cube to enter it</div>
+  <button id="toMenu" aria-label="Menu" data-ia="aMenu"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+  <div id="menu"><div id="mtitle">112123</div><button class="mi mm" id="mPlay" data-i="mPlay">play</button><button class="mi mm" id="mSys" data-i="mSys"></button><button class="mi mm" id="mLang"></button><button class="mi mm" id="mReset"></button><div id="pick"><button class="mi" id="pBack" data-i="pBack"></button><div id="pList"></div><button class="mi" id="pPlay" data-i="mPlay"></button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let KEY='112123-save';
+const DUAL=false; // true brings back the second (top) counter that the first max wraps into
+const DEF={cur:0,max:1,top:1,sps:2,grid:{},coins:0,life:0,pc:1,cps:0,mult:1,lv:{}};
+let s=JSON.parse(JSON.stringify(DEF)),tab='up',frac=0;
+try{const r=localStorage.getItem(KEY);if(r)s=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(r))}catch(e){}
+if(s.top<s.max)s.top=s.max;
+
+const I18N={
+ en:{aSettings:'Settings',aLeave:'Leave cube',aFarm:'Farm',aShop:'Shop',aBack:'Back',
+  tap:'tap anywhere to click',shop:'shop',farm:'farm',settings:'settings',max:'max',coins:'coins',clicks:'clicks',tUp:'upgrades',tAuto:'auto',stats:'stats',
+  statsf:'x{mult} bg mult<br>{cps} auto cps<br>{sps} spots/sec<br>+{pc} per click',life:'lifetime',lv:'lv',cps:'cps',
+  back:'swipe down to go back',how:'swipe left for the shop<br>swipe right for the farm<br>swipe up for settings<br>swipe down on the main screen to leave the cube',
+  wipe:'reset all progress',wipe2:'tap again to erase',hint:'drag to look around · click a cube to enter it',here:'you are here',unv:'unvisited',
+  tapspot:'tap a spot',maxtier:'max tier',buy:'buy',
+  n_pc1:'+1 per click',d_pc1:'each tap counts for more',n_pc5:'+5 per click',d_pc5:'a much bigger tap',n_mult:'+1 bg mult',d_mult:'more coins every reset',
+  n_a1:'+1 auto cps',d_a1:'clicks for you, every second',n_a5:'+5 auto cps',d_a5:'a small click factory',n_a25:'+25 auto cps',d_a25:'a click factory',n_sps:'+1 farm spot/sec',d_sps:'the farm activates more spots',
+  w0:'112123',w1:'rosette',w2:'ember',w3:'moss',w4:'lilac',w5:'garnet'},
+ es:{aSettings:'Ajustes',aLeave:'Salir del cubo',aFarm:'Granja',aShop:'Tienda',aBack:'Atrás',
+  tap:'toca en cualquier lugar para hacer clic',shop:'tienda',farm:'granja',settings:'ajustes',max:'máx',coins:'monedas',clicks:'clics',tUp:'mejoras',tAuto:'auto',stats:'estadísticas',
+  statsf:'x{mult} mult. de fondo<br>{cps} cps automáticos<br>{sps} casillas/s<br>+{pc} por clic',life:'en total',lv:'nv',cps:'cps',
+  back:'desliza hacia abajo para volver',how:'desliza a la izquierda para ir a la tienda<br>desliza a la derecha para ir a la granja<br>desliza hacia arriba para los ajustes<br>desliza hacia abajo en la pantalla principal para salir del cubo',
+  wipe:'reiniciar todo el progreso',wipe2:'toca de nuevo para borrar',hint:'arrastra para mirar alrededor · toca un cubo para entrar',here:'estás aquí',unv:'sin visitar',
+  tapspot:'toca una casilla',maxtier:'nivel máx.',buy:'comprar',
+  n_pc1:'+1 por clic',d_pc1:'cada toque cuenta más',n_pc5:'+5 por clic',d_pc5:'un toque mucho más grande',n_mult:'+1 mult. de fondo',d_mult:'más monedas en cada reinicio',
+  n_a1:'+1 cps automático',d_a1:'hace clic por ti, cada segundo',n_a5:'+5 cps automáticos',d_a5:'una pequeña fábrica de clics',n_a25:'+25 cps automáticos',d_a25:'una fábrica de clics',n_sps:'+1 casilla de granja/s',d_sps:'la granja activa más casillas',
+  w0:'112123',w1:'rosetón',w2:'brasa',w3:'musgo',w4:'lila',w5:'granate'},
+ ja:{aSettings:'設定',aLeave:'キューブから出る',aFarm:'ファーム',aShop:'ショップ',aBack:'戻る',
+  tap:'どこでもタップしてクリック',shop:'ショップ',farm:'ファーム',settings:'設定',max:'最大',coins:'コイン',clicks:'クリック',tUp:'強化',tAuto:'自動',stats:'ステータス',
+  statsf:'x{mult} 背景倍率<br>自動 {cps} cps<br>{sps} マス/秒<br>クリックごとに +{pc}',life:'累計',lv:'Lv',cps:'cps',
+  back:'下にスワイプして戻る',how:'左にスワイプでショップ<br>右にスワイプでファーム<br>上にスワイプで設定<br>メイン画面で下にスワイプするとキューブから出る',
+  wipe:'進行状況をすべてリセット',wipe2:'もう一度タップで消去',hint:'ドラッグで見回す · キューブをクリックして入る',here:'現在地',unv:'未訪問',
+  tapspot:'マスをタップ',maxtier:'最大ランク',buy:'購入',
+  n_pc1:'クリックごとに +1',d_pc1:'1回のタップの価値が上がる',n_pc5:'クリックごとに +5',d_pc5:'ずっと大きなタップ',n_mult:'背景倍率 +1',d_mult:'リセットのたびにコインが増える',
+  n_a1:'自動 cps +1',d_a1:'毎秒、自動でクリック',n_a5:'自動 cps +5',d_a5:'小さなクリック工場',n_a25:'自動 cps +25',d_a25:'クリック工場',n_sps:'ファームのマス/秒 +1',d_sps:'ファームがより多くのマスを起動する',
+  w0:'一一二一二三',w1:'ロゼット',w2:'残り火',w3:'苔',w4:'ライラック',w5:'ガーネット'},
+ zh:{aSettings:'设置',aLeave:'离开方块',aFarm:'农场',aShop:'商店',aBack:'返回',
+  tap:'点击屏幕任意位置',shop:'商店',farm:'农场',settings:'设置',max:'最大',coins:'金币',clicks:'点击',tUp:'升级',tAuto:'自动',stats:'统计',
+  statsf:'x{mult} 背景倍率<br>自动 {cps} cps<br>{sps} 格/秒<br>每次点击 +{pc}',life:'累计',lv:'等级',cps:'cps',
+  back:'向下滑动返回',how:'向左滑动进入商店<br>向右滑动进入农场<br>向上滑动进入设置<br>在主界面向下滑动可离开方块',
+  wipe:'重置所有进度',wipe2:'再次点击以清除',hint:'拖动环顾四周 · 点击方块进入',here:'你在这里',unv:'未访问',
+  tapspot:'点击一个格子',maxtier:'最高阶',buy:'购买',
+  n_pc1:'每次点击 +1',d_pc1:'每次点击的收益更高',n_pc5:'每次点击 +5',d_pc5:'大得多的一击',n_mult:'背景倍率 +1',d_mult:'每次重置获得更多金币',
+  n_a1:'自动 cps +1',d_a1:'每秒自动为你点击',n_a5:'自动 cps +5',d_a5:'小型点击工厂',n_a25:'自动 cps +25',d_a25:'点击工厂',n_sps:'农场格子/秒 +1',d_sps:'农场激活更多格子',
+  w0:'一一二一二三',w1:'玫瑰',w2:'余烬',w3:'苔藓',w4:'丁香',w5:'石榴石'}
+};
+Object.assign(I18N.en,{mPlay:'play',mLang:'language',aMenu:'Menu'});
+Object.assign(I18N.es,{mPlay:'jugar',mLang:'idioma',aMenu:'Menú'});
+Object.assign(I18N.ja,{mPlay:'プレイ',mLang:'言語',aMenu:'メニュー'});
+Object.assign(I18N.zh,{mPlay:'开始',mLang:'语言',aMenu:'菜单'});
+Object.assign(I18N.en,{mSys:'solar systems',pBack:'back',pLocked:'locked'});
+Object.assign(I18N.es,{mSys:'sistemas solares',pBack:'atrás',pLocked:'bloqueado'});
+Object.assign(I18N.ja,{mSys:'太陽系',pBack:'戻る',pLocked:'ロック中'});
+Object.assign(I18N.zh,{mSys:'太阳系',pBack:'返回',pLocked:'已锁定'});
+const LN={en:'English',es:'Español',ja:'日本語',zh:'中文'};
+let lang='en';
+try{const sv=localStorage.getItem('112123-lang'),nv=(navigator.language||'en').slice(0,2).toLowerCase();lang=I18N[sv]?sv:I18N[nv]?nv:'en'}catch(e){}
+const tr=k=>I18N[lang][k]!==undefined?I18N[lang][k]:I18N.en[k],wn=i=>tr('w'+i);
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+
+// shop definitions: cost grows with each level
+const ITEMS=[
+ {id:'pc1',tab:'up',name:'+1 per click',desc:'each tap counts for more',base:10,g:1.35,fx:()=>s.pc+=1},
+ {id:'pc5',tab:'up',name:'+5 per click',desc:'a much bigger tap',base:120,g:1.5,fx:()=>s.pc+=5},
+ {id:'mult',tab:'up',name:'+1 bg mult',desc:'more coins every reset',base:40,g:1.8,fx:()=>s.mult+=1},
+ {id:'a1',tab:'auto',name:'+1 auto cps',desc:'clicks for you, every second',base:25,g:1.4,fx:()=>s.cps+=1},
+ {id:'a5',tab:'auto',name:'+5 auto cps',desc:'a small click factory',base:250,g:1.5,fx:()=>s.cps+=5},
+ {id:'a25',tab:'auto',name:'+25 auto cps',desc:'a click factory',base:2000,g:1.6,fx:()=>s.cps+=25},
+ {id:'sps',tab:'auto',name:'+1 farm spot/sec',desc:'the farm activates more spots',base:60,g:1.7,fx:()=>s.sps+=1}
+];
+const cost=i=>Math.ceil(i.base*Math.pow(i.g,s.lv[i.id]||0));
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+
+function add(n){
+  s.cur+=n;s.life+=n;
+  if(s.cur>=s.max){ // reached max: reset and raise max by 1
+    s.coins+=s.max*s.mult;
+    s.cur=0;
+    if(!DUAL)s.max+=1; // single counter: the max just goes up by one
+    else if(s.max>=s.top){s.max=1;s.top+=1}else s.max+=1; // dual: middle counter wraps, adding to the top counter
+    const c=$('home');c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');
+    if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
+    if($('shop').classList.contains('on'))renderShop();
+    else if($('farm').classList.contains('on'))renderPanel();
+  }
+  draw();
+}
+function draw(){
+  $('cur').textContent=fmt(s.cur);
+  $('mb').textContent='/'+fmt(s.max);
+  $('mc').textContent=DUAL?'/'+fmt(s.top):'';$('mx').classList.toggle('one',!DUAL);
+  $('bar').style.width=(s.cur/s.max*100)+'%';
+  $('fMax').textContent=fmt(s.max)+(DUAL?'/'+fmt(s.top):'');
+  $('fClicks').textContent=fmt(s.cur);
+}
+function pop(x,y,t){
+  const p=document.createElement('div');p.className='pop';
+  const r=$('app').getBoundingClientRect();
+  p.style.left=(x-r.left)+'px';p.style.top=(y-r.top)+'px';
+  $('app').appendChild(p);setTimeout(()=>p.remove(),700);
+}
+let p0=null;
+const POS={home:[0,0,0,0],shop:[-100,0,0,-90],opts:[0,-100,90,0],farm:[100,0,0,90]}; // tx%, ty%, rotX, rotY per side
+function tgtFor(dir){
+  if(dir==='l'&&face==='home')return 'shop';
+  if(dir==='r'&&face==='home')return 'farm';
+  if(dir==='r'&&face==='shop')return 'home';
+  if(dir==='l'&&face==='farm')return 'home';
+  if(dir==='u'&&face!=='opts')return 'opts';
+  if(dir==='d'&&face==='opts')return prev;
+  return null;
+}
+function setDrag(p){
+  const A=POS[face],B=POS[p0.tgt],v=A.map((a,i)=>a+(B[i]-a)*p),c=$('cube');
+  c.style.transition='none';
+  c.style.transform=getComputedStyle(c).transformStyle==='preserve-3d'
+    ?'translateZ(calc(var(--s)/-2)) rotateX('+v[2]+'deg) rotateY('+v[3]+'deg)'
+    :'translate('+v[0]+'%,'+v[1]+'%)';
+}
+function endDrag(dur){
+  const c=$('cube');
+  c.style.transition=dur?'transform '+dur+'ms cubic-bezier(.2,.85,.3,1)':''; // fast start, so your swipe speed carries on
+  c.style.transform='';
+  if(dur){clearTimeout(window._dt);window._dt=setTimeout(()=>{c.style.transition=''},dur+60)}
+}
+$('app').addEventListener('pointerdown',e=>{clearTimeout(window._dt);p0={x:e.clientX,y:e.clientY,t:performance.now(),axis:null,tgt:null,p:0,d:0,v:0}});
+addEventListener('pointermove',e=>{ // the cube follows your finger while you drag
+  if(!p0)return;
+  const dx=e.clientX-p0.x,dy=e.clientY-p0.y;
+  if(!p0.axis){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;
+    p0.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+    p0.dir=p0.axis==='x'?(dx<0?'l':'r'):(dy>0?'d':'u');
+    p0.tgt=tgtFor(p0.dir);
+  }
+  if(!p0.tgt)return;
+  const d={l:-dx,r:dx,d:dy,u:-dy}[p0.dir],size=p0.axis==='x'?$('app').offsetWidth:$('app').offsetHeight;
+  p0.d=d;p0.p=Math.max(0,Math.min(1,d/size));
+  const now=performance.now();
+  if(p0.lt&&now>p0.lt)p0.v=0.6*p0.v+0.4*((d-p0.ld)/(now-p0.lt)); // smoothed swipe speed in px/ms
+  p0.lt=now;p0.ld=d;
+  setDrag(p0.p);
+});
+addEventListener('pointerup',e=>{
+  if(!p0)return;
+  const g=p0;p0=null;
+  if(!g.axis){ // tap
+    if(face!=='home'||(e.target.closest&&e.target.closest('button')))return;
+    pop(e.clientX,e.clientY);hit(1);add(s.pc);return;
+  }
+  if(!g.tgt){if(g.dir==='d'&&face==='home'&&e.clientY-g.y>70)leaveCube();return} // swipe down on the main screen: leave the cube
+  const v=(performance.now()-(g.lt||0)>80)?0:g.v,size=g.axis==='x'?$('app').offsetWidth:$('app').offsetHeight;
+  const go=v>0.4||(g.p>0.3&&v>-0.4); // a flick forward commits, a flick back cancels
+  const rem=(go?1-g.p:g.p)*size;
+  endDrag(Math.max(180,Math.min(600,rem/Math.max(Math.abs(v),0.9)*1.5)));
+  if(go)show(g.tgt);
+});
+addEventListener('pointercancel',()=>{if(p0&&p0.tgt)endDrag();p0=null});
+let face='home',prev='home';
+function show(id){
+  if(id===face)return;
+  if(id==='opts')prev=face;
+  face=id;$('app').dataset.face=id;
+  document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('on',el.id===id));
+  if(id==='shop')renderShop();
+  if(id==='farm')paintFarm();
+}
+$('toShop').onclick=()=>show('shop');
+$('toHome').onclick=()=>show('home');
+$('toFarm').onclick=()=>show('farm');
+$('farmHome').onclick=()=>show('home');
+$('optsBack').onclick=()=>show(prev);
+$('gear').onclick=()=>show(face==='opts'?prev:'opts');
+let armed=0;
+const wipeTap=()=>{
+  const set=k=>[$('wipe'),$('mReset')].forEach(b=>b.textContent=tr(k));
+  if(!armed){armed=1;set('wipe2');setTimeout(()=>{armed=0;set('wipe')},3000);return}
+  armed=0;wipeAll();set('wipe');
+};
+$('wipe').onclick=wipeTap;$('mReset').onclick=wipeTap;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  renderShop();
+});
+function renderShop(){
+  $('sMax').textContent=fmt(s.max)+(DUAL?'/'+fmt(s.top):'');
+  $('sCoins').textContent=fmt(s.coins);
+  $('stats').innerHTML=tr('statsf').replace('{mult}',s.mult).replace('{cps}',s.cps).replace('{sps}',s.sps).replace('{pc}',s.pc);
+  $('life').textContent=fmt(s.life)+' '+tr('life');
+  const l=$('list');l.innerHTML='';
+  ITEMS.filter(i=>i.tab===tab).forEach(i=>{
+    const c=cost(i),b=document.createElement('button');
+    b.className='item';b.disabled=s.coins<c;
+    b.innerHTML='<div><strong>'+tr('n_'+i.id)+'</strong><span>'+tr('d_'+i.id)+' · '+tr('lv')+' '+(s.lv[i.id]||0)+'</span></div><em>'+fmt(c)+'</em>';
+    b.onclick=()=>{if(s.coins<c)return;s.coins-=c;s.lv[i.id]=(s.lv[i.id]||0)+1;i.fx();save();renderShop()};
+    l.appendChild(b);
+  });
+}
+// auto clicks tick 10x a second
+// ---- farm: a grid of spots; upgraded spots (A, B, C...) pay out when they randomly activate
+const N=5; // grid is N x N (set to 25 for a 25x25 farm)
+const L=t=>String.fromCharCode(64+t),PAY=t=>Math.pow(3,t-1),TC=t=>Math.round(10*Math.pow(4,t-1)),MAXT=26;
+let sel=-1,fr=0;
+function buildFarm(){
+  const g=$('grid');g.style.setProperty('--n',N);g.style.gridTemplateColumns='repeat('+N+',minmax(0,1fr))';g.style.gridTemplateRows='repeat('+N+',minmax(0,1fr))';g.innerHTML='';
+  for(let i=0;i<N*N;i++){const b=document.createElement('button');b.className='cell';b.dataset.i=i;g.appendChild(b)}
+  paintFarm();
+}
+function paintFarm(){
+  document.querySelectorAll('.cell').forEach(b=>{
+    const i=+b.dataset.i,t=s.grid[i]||0;
+    b.innerHTML=t?'<b>'+L(t)+'</b><i>+'+fmt(PAY(t))+'</i>':'';
+    b.classList.toggle('sel',i===sel);
+  });
+  renderPanel();
+}
+function renderPanel(){
+  $('fCoins').textContent=fmt(s.coins);
+  const b=$('buy');
+  if(sel<0){b.textContent=tr('tapspot');b.disabled=true;return}
+  const t=s.grid[sel]||0;
+  if(t>=MAXT){b.textContent=L(t)+' · '+tr('maxtier');b.disabled=true;return}
+  const c=TC(t+1);
+  b.textContent=(t?L(t)+' → '+L(t+1):tr('buy')+' '+L(t+1))+' · '+fmt(c);
+  b.disabled=s.coins<c;
+}
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;sel=sel===i?-1:i;paintFarm()});
+$('buy').onclick=()=>{
+  if(sel<0)return;
+  const t=s.grid[sel]||0,c=TC(t+1);
+  if(t>=MAXT||s.coins<c)return;
+  s.coins-=c;s.grid[sel]=t+1;save();paintFarm();
+};
+function activate(){ // a random spot lights up; if it is upgraded it pays its amount
+  const i=Math.floor(Math.random()*N*N),t=s.grid[i]||0,b=document.querySelector('.cell[data-i="'+i+'"]');
+  if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
+  if(t){const n=PAY(t);hit(n);add(n)}
+}
+let hits=[];
+function hit(n){hits.push([performance.now(),n])}
+setInterval(()=>{
+  fr+=s.sps/10;while(fr>=1){fr-=1;activate()}
+  if(s.cps>0){frac+=s.cps/10;const n=Math.floor(frac);if(n>0){frac-=n;hit(n);add(n)}}
+  const now=performance.now();
+  while(hits.length&&now-hits[0][0]>1000)hits.shift();
+  const r=hits.reduce((a,h)=>a+h[1],0);
+  $('cps').textContent=r+' '+tr('cps');
+},100);
+setInterval(save,5000);
+// ---- solar system of cubes: every cube is its own world with its own save and colours ----
+const WORLDS=[
+ {n:'112123',p:['#3cf0ff','#1a8cff','#0455ff']},
+ {n:'rosette',p:['#ff9ae6','#b04bff','#5a1fff']},
+ {n:'ember',p:['#ffd36b','#ff7a3c','#e0245e']},
+ {n:'moss',p:['#9dffc8','#1fcf8f','#0a7a6b']},
+ {n:'lilac',p:['#d2d9ff','#7d8cff','#3a3fd8']},
+ {n:'garnet',p:['#ffb0b8','#ff3b55','#7a0b2a']}
+];
+const LOCKP=['#c4c7cf','#7d818c','#3a3d46']; // locked planets: grey, same light-to-dark gradient
+let starU,sunU,corona,world=0,spaceOn=false,ready=false,T,R,cam,sys,cv,qF,qE,eu,cubes=[],glow1,hov=-2,anim=null,az=.6,el=.38,dist=32,drag=null,tt=0,lastT=0,bl=0,fc=0,spinK=.2,IP,IQ,IFov=55,QW,QR,X1,Y1,Vd,M4,IC,IU,Vo,Vi,Vu,Vt,Qa,Qb,diving=false;
+const ORIGIN=typeof THREE!=='undefined'?new THREE.Vector3():null,tgt=ORIGIN&&ORIGIN.clone(),rc=typeof THREE!=='undefined'?new THREE.Raycaster():null,ndc=typeof THREE!=='undefined'?new THREE.Vector2():null;
+const worldKey=i=>i?'112123-save-'+i:'112123-save';
+// only the starting planet is unlocked. unlock(i) is the hook for whatever condition unlocks the others later.
+const seen=WORLDS.map((_,i)=>{try{return i===0||(JSON.parse(localStorage.getItem('112123-unlocked'))||[]).includes(i)}catch(e){return i===0}});
+function unlock(i){seen[i]=true;try{localStorage.setItem('112123-unlocked',JSON.stringify(seen.map((k,j)=>k?j:-1).filter(j=>j>0)))}catch(e){}if(cubes[i])paintLock(cubes[i])}
+const dn=i=>seen[i]?wn(i):'???';
+function paintLock(c){const k=seen[c.i];c.edge.material.color.set(k?WORLDS[c.i].p[0]:'#b9bcc6');c.gl.material.color.set(k?WORLDS[c.i].p[0]:'#9a9ea8')}
+function theme(i){const r=document.documentElement.style,p=WORLDS[i].p;r.setProperty('--c1',p[0]);r.setProperty('--c2',p[1]);r.setProperty('--c3',p[2])}
+function enterWorld(i){
+  save();world=i;KEY=worldKey(i);
+  s=JSON.parse(JSON.stringify(DEF));
+  try{const r=localStorage.getItem(KEY);if(r)Object.assign(s,JSON.parse(r))}catch(e){}
+  if(s.top<s.max)s.top=s.max;
+  frac=0;fr=0;hits=[];sel=-1;tab='up';prev='home';
+  theme(i);$('wname').textContent=wn(i);
+  const c=$('cube');c.style.transition='none';show('home');void c.offsetWidth;c.style.transition='';
+  draw();paintFarm();
+}
+function wipeAll(){ // erases every planet: all saves, all unlocks, back to the first planet with fresh stats
+  WORLDS.forEach((_,i)=>{try{localStorage.removeItem(worldKey(i));localStorage.removeItem('112123-seen-'+i)}catch(e){}});try{localStorage.removeItem('112123-unlocked')}catch(e){}
+  seen.fill(false);seen[0]=true;try{localStorage.removeItem('112123-sys-unlocked')}catch(e){}gUnl.fill(false);gUnl[0]=true;gs.forEach((_,k)=>paintSys(k));
+  world=0;fc=0;KEY=worldKey(0);s=JSON.parse(JSON.stringify(DEF));
+  frac=0;fr=0;hits=[];sel=-1;tab='up';prev='home';hov=-1;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='up'));
+  theme(0);$('wname').textContent=wn(0);cubes.forEach(c=>paintLock(c));
+  save();draw();paintFarm();show('home');
+}
+function info(i){
+  if(i===world)return tr('here')+' · '+tr('max')+' '+s.max+(DUAL?'/'+s.top:'');
+  try{const o=JSON.parse(localStorage.getItem(worldKey(i)));if(o)return tr('max')+' '+o.max+(DUAL?'/'+(o.top||o.max):'')}catch(e){}
+  return tr('unv');
+}
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function sprite(gt,color,op,sz){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(sz,sz,1);return sp}
+const DIST=()=>72/Math.min(1,Math.sqrt(cam.aspect));
+function resize(){if(!R)return;R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+function initSpace(){
+  if(ready||typeof THREE==='undefined')return;
+  try{cv=$('sc');R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return}
+  ready=true;IP=new THREE.Vector3();Vd=new THREE.Vector3();X1=new THREE.Vector3(1,0,0);Y1=new THREE.Vector3(0,1,0);IQ=new THREE.Quaternion();QW=new THREE.Quaternion();QR=new THREE.Quaternion();M4=new THREE.Matrix4();IC=new THREE.Vector3();IU=new THREE.Vector3();Vo=new THREE.Vector3();Vi=new THREE.Vector3();Vu=new THREE.Vector3();Vt=new THREE.Vector3();Qa=new THREE.Quaternion();Qb=new THREE.Quaternion();R.setPixelRatio(Math.min(devicePixelRatio,2));
+  T=new THREE.Scene();cam=new THREE.PerspectiveCamera(55,1,.1,3000);
+  const gt=glowTex();
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+    vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vD;float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}'
+    +'float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}'
+    +'float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}'
+    +'void main(){vec3 d=normalize(vD);float band=exp(-pow(dot(d,normalize(vec3(.3,1.,.2)))*3.2,2.));float c=fbm(d*2.2),c2=fbm(d*4.5+3.),c3=fbm(d*3.+11.);'
+    +'vec3 col=vec3(.01,.012,.028)+vec3(.35,.12,.55)*pow(c,2.6)*1.7*(.3+band)+vec3(.04,.25,.62)*pow(c2,3.)*1.5*(.25+band)+vec3(.95,.42,.3)*pow(c3,4.)*.9*band+vec3(.9,.82,.75)*band*.07*fbm(d*16.);'
+    +'gl_FragColor=vec4(col,1.);}'}));
+  dome.renderOrder=-2;T.add(dome);
+  const n=5000,pos=new Float32Array(n*3),col=new Float32Array(n*3),sz=new Float32Array(n),ph=new Float32Array(n),nb=new THREE.Vector3(.3,1,.2).normalize(),v=new THREE.Vector3(),kc=new THREE.Color();
+  for(let i=0;i<n;i++){ // 60% of the stars crowd into the milky-way band
+    v.set(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);if(v.lengthSq()>1||v.lengthSq()<.01){i--;continue}
+    v.normalize();if(i%5<3)v.addScaledVector(nb,-v.dot(nb)*.9).normalize();v.multiplyScalar(450+Math.random()*350);
+    const r=Math.random();kc.setHSL(r<.15?.08:r<.5?.6:.62+Math.random()*.15,.3+Math.random()*.5,.7+Math.random()*.3);
+    pos.set([v.x,v.y,v.z],i*3);col.set([kc.r,kc.g,kc.b],i*3);sz[i]=Math.random()<.04?7+Math.random()*5:1.6+Math.random()*2.6;ph[i]=Math.random();
+  }
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));sg.setAttribute('col',new THREE.BufferAttribute(col,3));sg.setAttribute('sz',new THREE.BufferAttribute(sz,1));sg.setAttribute('ph',new THREE.BufferAttribute(ph,1));
+  starU={t:{value:0},pr:{value:R.getPixelRatio()}};
+  const stars=new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:starU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:'attribute float sz;attribute float ph;attribute vec3 col;varying vec3 vc;varying float vt;uniform float t,pr;void main(){vc=col;vt=.65+.35*sin(t*(.6+ph*.8)+ph*40.);gl_PointSize=sz*pr*vt;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vc;varying float vt;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=pow(1.-d,2.5)+.35*smoothstep(.25,0.,d);gl_FragColor=vec4(vc*(a*vt*1.3),1.);}'}));
+  stars.renderOrder=-1;T.add(stars);
+  sunU={t:{value:0}};
+  T.add(new THREE.Mesh(new THREE.SphereGeometry(2.6,64,64),new THREE.ShaderMaterial({uniforms:sunU,
+    vertexShader:'varying vec3 vN,vP;void main(){vN=normalize(normalMatrix*normal);vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec3 vN,vP;void main(){float v=clamp(vN.z,0.,1.);gl_FragColor=vec4(mix(vec3(1.,.58,.2),vec3(1.,.96,.78),pow(v,1.7)),1.);}'})));
+
+  glow1=sprite(gt,0xffb347,.6,14);T.add(glow1,sprite(gt,0xff7a3c,.25,28),sprite(gt,0xff5a2a,.12,56));
+  T.add(new THREE.PointLight(0xfff0d0,1.7,0,0),new THREE.AmbientLight(0x9aa8d8,1.3));
+  sys=new THREE.Group();sys.rotation.x=.22;T.add(sys);
+  qF=sys.quaternion.clone().invert();qE=new THREE.Quaternion();eu=new THREE.Euler();
+  WORLDS.forEach((w,i)=>{
+    const rad=[7,13,21,29,39,50][i],size=[1.2,1,1.4,.9,1.3,1.1][i];
+    const g=new THREE.Group(),geo=new THREE.BoxGeometry(size,size,size,SEG,SEG,SEG);
+    const cvs=document.createElement('canvas');cvs.width=cvs.height=512;const tex=new THREE.CanvasTexture(cvs);
+    geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(6*NV*3),3)); // per-vertex light: solid colour + sun gradient, filled in by shadeCube
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true}));
+    // the front face (+z) carries the cube's own game text on a transparent plane, so it is lit exactly like the css face it turns into
+    const lab=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));lab.position.z=size/2+.015;m.add(lab);
+    const eg=new THREE.EdgesGeometry(geo);eg.setAttribute('alpha',new THREE.BufferAttribute(new Float32Array(eg.attributes.position.count),1));
+    // edge highlight: real per-corner transparency (not darkening), so it fades away where the sun doesn't reach
+    const em=new THREE.ShaderMaterial({uniforms:{color:{value:new THREE.Color(w.p[0])}},transparent:true,depthWrite:false,vertexShader:'attribute float alpha;varying float va;void main(){va=alpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 color;varying float va;void main(){gl_FragColor=vec4(color,va);}'});em.color=em.uniforms.color.value;
+    const ed=new THREE.LineSegments(eg,em);m.add(ed);
+    const gl=sprite(gt,new THREE.Color(w.p[0]),.45,size*4.2);g.add(m,gl);sys.add(g);
+    cubes.push({g:g,m:m,gl:gl,col:geo.attributes.color,pos:geo.attributes.position,ec:eg.attributes.alpha,ep:eg.attributes.position,gk:1,pal:w.p.map(x=>new THREE.Color(x)),rad:rad,size:size,sp:3.2/Math.pow(rad,1.5),a:i*2.1+.4,inc:[0,.35,-.28,.5,-.42,.22][i],ax:new THREE.Vector3(Math.sin(i*2.3+1),Math.cos(i*1.7+.4),Math.sin(i*3.1+.5)).normalize(),spin:[.6,-.25,.42,.9,-.5,.3][i],q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(i*5.3),Math.sin(i*2.9+1),Math.cos(i*1.3+2)).normalize(),i*1.9),w:1,cv:cvs,tex:tex,i:i,edge:ed,gray:LOCKP.map(x=>new THREE.Color(x))});paintLock(cubes[i]);
+  });
+  resize();addEventListener('resize',resize);
+  const tip=$('tip');
+  const pv=new THREE.Vector3(),pu=new THREE.Vector3();
+  const pick=e=>{ // generous screen-space hitbox: ~1.8x the cube's size on screen, at least 34px, nearest cube wins
+    let best=-1,bd=1e9;
+    cubes.forEach((c,i)=>{
+      c.g.getWorldPosition(pv);pu.setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(c.size*.75).add(pv);pv.project(cam);if(pv.z>1)return;pu.project(cam);
+      const r=Math.abs(pu.x-pv.x)*.5*innerWidth,d=Math.hypot(e.clientX-(pv.x*.5+.5)*innerWidth,e.clientY-(-pv.y*.5+.5)*innerHeight);
+      if(d<Math.max(r*1.8,34)&&d<bd){bd=d;best=i}
+    });
+    return best};
+  cv.addEventListener('pointerdown',e=>{if(menuOn){mDown(e);return}drag={x:e.clientX,y:e.clientY,az:az,el:el,fl:Math.cos(el)<0?-1:1,moved:false};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{
+    if(menuOn){mMove(e);return}
+    if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;if(drag.moved&&!anim){az=drag.az-dx*.006*drag.fl;el=drag.el+dy*.005}}
+    else if(!anim)hov=pick(e);
+    cv.style.cursor=hov>=0?(seen[hov]?'pointer':'not-allowed'):'grab';
+  });
+  cv.addEventListener('pointerup',e=>{if(menuOn){mUp(e);return}const d=drag;drag=null;if(d&&!d.moved&&!anim){const i=pick(e);if(i>=0)flyTo(i)}});
+  cv.addEventListener('pointerleave',()=>{if(menuOn){mptr.in=false;mHov=-1;return}if(!drag)hov=-1});
+  tip.dataset.i=-2;
+  try{initMenu()}catch(e){mats6=null;console.error(e)}try{initGal()}catch(e){gs=[];console.error(e)} // if the menu can't be built the game just opens on the solar system as before
+}
+const SEG=8,NV=(SEG+1)*(SEG+1);
+const NL=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],LG=.18;let qW,vS,sL,vC;
+// the sun's light is a gradient map over the planet's own palette: V=1 (full sun) -> light colour, V=.5 -> mid colour, V=0 (shadow) -> dark colour.
+// Same function drives the 3D vertex colours and the css gradients, so both views agree.
+const U0=.08,UR=.84,VB=1-(.45-U0)/UR; // palette position u = U0+UR*(1-V); VB is the V where the palette's mid colour sits
+function tone(p,V,o){V=V<0?0:V>1?1:V;const u=U0+UR*(1-V),a=u<.45?p[0]:p[1],b=u<.45?p[1]:p[2],t=u<.45?u/.45:(u-.45)/.55;o[0]=a.r+(b.r-a.r)*t;o[1]=a.g+(b.g-a.g)*t;o[2]=a.b+(b.b-a.b)*t}
+const palOf=c=>seen[c.i]?c.pal:c.gray,lit01=d=>Math.max(0,Math.min(1,.5+.7*d));
+function sunLocal(c){ // direction to the sun, in the cube's own frame (shared by the space cube and the css faces)
+  if(!qW){qW=new THREE.Quaternion();vS=new THREE.Vector3();sL=new THREE.Vector3();vC=new THREE.Vector3()}
+  vS.copy(c.g.position).applyQuaternion(sys.quaternion).negate().normalize();qW.copy(sys.quaternion).multiply(c.m.quaternion).invert();
+  return sL.copy(vS).applyQuaternion(qW);
+}
+function shadeCube(c){ // each side: its overall light from how squarely it faces the sun, plus a gradient across it toward the sun
+  sunLocal(c);
+  const base=palOf(c),pa=c.col.array,P=c.pos.array,h=2/c.size,o=[0,0,0];
+  for(let k=0;k<6;k++){
+    const n=NL[k],d=sL.x*n[0]+sL.y*n[1]+sL.z*n[2],L=lit01(d);
+    for(let j=0;j<NV;j++){
+      const v=(k*NV+j)*3,t=(sL.x-d*n[0])*P[v]*h+(sL.y-d*n[1])*P[v+1]*h+(sL.z-d*n[2])*P[v+2]*h;
+      tone(base,L+LG*t,o);pa[v]=o[0];pa[v+1]=o[1];pa[v+2]=o[2];
+    }
+  }
+  c.col.needsUpdate=true;
+  // highlight (edges + halo) only where the sun reaches: corners facing away fade out, and the halo fades when the lit side is turned away from the camera
+  const E=c.ec.array,EP=c.ep.array;
+  for(let v=0;v<EP.length;v+=3){const k=Math.max(0,Math.min(1,.2+1.3*(sL.x*EP[v]+sL.y*EP[v+1]+sL.z*EP[v+2])*h/1.732));E[v/3]=k*k*(3-2*k)}
+  c.ec.needsUpdate=true;
+  vS.copy(c.g.position).applyQuaternion(sys.quaternion);vC.copy(cam.position).sub(vS).normalize();vS.normalize().negate();
+  c.gk=.1+.9*Math.max(0,Math.min(1,.5+.5*vS.dot(vC)));
+}
+function place(dt){cubes.forEach((c,i)=>{c.a+=dt*c.sp;c.g.position.set(Math.cos(c.a)*c.rad,Math.sin(c.a)*c.rad*Math.sin(c.inc),Math.sin(c.a)*c.rad*Math.cos(c.inc));qE.setFromAxisAngle(c.ax,dt*c.spin*spinK);c.q.premultiply(qE);c.m.quaternion.copy(qF).slerp(c.q,c.w);shadeCube(c);const k=hov===i?1.3:1;c.gl.material.opacity+=((hov===i?.85:.45)*c.gk-c.gl.material.opacity)*Math.min(1,dt*8);c.m.scale.x+=(k-c.m.scale.x)*Math.min(1,dt*10);c.m.scale.y=c.m.scale.z=c.m.scale.x})}
+// inner view: the camera rides in the cube's own frame (its real tumble in space, plus whatever face the css cube is turned to),
+// so the solar system behind the game turns exactly as the cube does. fov/distance copy the css perspective so the glow lines up.
+function inner(){
+  const c=cubes[fc],mob=matchMedia('(max-width:520px),(pointer:coarse) and (max-width:900px)').matches,S=mob?Math.max(innerWidth,innerHeight):.92*Math.min(innerWidth,innerHeight);
+  const t=getComputedStyle($('cube')).transform,m=t&&t!=='none'?t.slice(t.indexOf('(')+1).match(/-?[\d.]+(?:e[-+]?\d+)?/g).map(Number):null;
+  if(!m)QR.identity();
+  else if(m.length===16){M4.set(m[0],-m[4],m[8],0,-m[1],m[5],-m[9],0,m[2],-m[6],m[10],0,0,0,0,1);QR.setFromRotationMatrix(M4)} // css (y down) -> three (y up)
+  else{const a=$('app');QR.setFromAxisAngle(X1,m[5]/a.offsetHeight*1.5708);QW.setFromAxisAngle(Y1,m[4]/a.offsetWidth*1.5708);QR.multiply(QW)} // flat mode: a slide = a quarter turn
+  c.m.getWorldQuaternion(QW);IQ.copy(QW).multiply(QR.invert());
+  c.g.getWorldPosition(IC);IP.copy(IC).add(Vd.set(0,0,3*c.size).applyQuaternion(IQ));IU.set(0,1,0).applyQuaternion(IQ);
+  IFov=2*Math.atan(innerHeight/2/(2.5*S))*57.2958;
+}
+function run(dur,step,done){anim={s:performance.now(),dur:dur,step:step,done:done}}
+function frame(){
+  requestAnimationFrame(frame);
+  const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;tt+=dt;spinK+=(((spaceOn||menuOn)&&!diving?1:.2)-spinK)*Math.min(1,dt*2);
+  place(dt);T.updateMatrixWorld();cubes.forEach((c,j)=>c.m.visible=spaceOn||menuOn||j!==world);glow1.scale.setScalar(14+Math.sin(tt*1.6)*.7);starU.t.value=tt;sunU.t.value=tt;
+  if(!drag&&!anim&&spaceOn)az+=dt*.035;if(el>Math.PI)el-=6.2832;else if(el<-Math.PI)el+=6.2832;
+  if(anim){const k=Math.min(1,(now-anim.s)/anim.dur),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;anim.step(e,k);if(k>=1){const d=anim.done;anim=null;if(d)d()}}
+  if(menuOn){menuFrame(dt);return}
+  inner();shade();
+  if(spaceOn){
+    cam.position.set(tgt.x+dist*Math.cos(el)*Math.sin(az),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(el)*Math.cos(az));cam.up.set(0,Math.cos(el)<0?-1:1,0);Vt.copy(tgt);
+    if(bl>0){ // arc around the cube centre, roll eased in, eyes always on the cube: no jumps
+      Vo.copy(cam.position).sub(IC);Vi.copy(IP).sub(IC);const lo=Vo.length(),li=Vi.length();Vo.normalize();Vi.normalize();
+      Qa.setFromUnitVectors(Vo,Vi);Qb.identity().slerp(Qa,bl);Vo.applyQuaternion(Qb);cam.position.copy(IC).addScaledVector(Vo,lo+(li-lo)*bl);
+      Vu.copy(cam.up);Qa.setFromUnitVectors(Vu,IU);Qb.identity().slerp(Qa,bl);cam.up.copy(Vu.applyQuaternion(Qb));Vt.lerp(IC,bl);
+    }
+    cam.lookAt(Vt);cam.fov=55+(IFov-55)*bl}
+  else{cam.position.copy(IP);cam.quaternion.copy(IQ);cam.fov=IFov}
+  cam.updateProjectionMatrix();R.render(T,cam);
+  const tip=$('tip');
+  if(hov>=0&&!anim){
+    if(tip.dataset.i!=hov){tip.dataset.i=hov;tipHTML(tip,hov)}
+    const v=new THREE.Vector3(),u=new THREE.Vector3();cubes[hov].g.getWorldPosition(v);u.setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(cubes[hov].size*.75).add(v);v.project(cam);u.project(cam);
+    const r=Math.abs(u.x-v.x)*.5*innerWidth; // label hangs off the cube's upper-right corner, whatever its size on screen
+    tip.style.left=((v.x*.5+.5)*innerWidth+r*1.3+10)+'px';tip.style.top=((-v.y*.5+.5)*innerHeight-r*1.15-10)+'px';tip.style.opacity=1;
+  }else{tip.style.opacity=0;tip.dataset.i=-2}
+}
+const FN=[['home',0,0,1, 1,0,0, 0,1,0],['shop',1,0,0, 0,0,-1, 0,1,0],['farm',-1,0,0, 0,0,1, 0,1,0],['opts',0,-1,0, 1,0,0, 0,0,1]],fl={}; // id, normal, screen-right, screen-up (all in the cube's own frame)
+const rgb=o=>'rgb('+Math.round(o[0]*255)+','+Math.round(o[1]*255)+','+Math.round(o[2]*255)+')';
+function shade(){ // css faces get the exact colours the 3D cube would show for that side: solid colour + sun gradient
+  const c=cubes[fc];sunLocal(c);
+  const base=palOf(c),o=[0,0,0];
+  FN.forEach(f=>{
+    const d=sL.x*f[1]+sL.y*f[2]+sL.z*f[3],L=lit01(d),A=sL.x*f[4]+sL.y*f[5]+sL.z*f[6],B=sL.x*f[7]+sL.y*f[8]+sL.z*f[9],m=LG*(Math.abs(A)+Math.abs(B));
+    const lo=L-m,hi=L+m,ang=Math.atan2(A,B)*57.2958,rim=.14+.36*L,ts=[0];
+    if(hi-lo>1e-4){[0,VB,1].forEach(q=>{if(q>lo+1e-4&&q<hi-1e-4)ts.push((q-lo)/(hi-lo))});ts.sort((x,y)=>x-y)}
+    ts.push(1);
+    const gg='linear-gradient('+ang.toFixed(1)+'deg,'+ts.map(t=>{tone(base,lo+(hi-lo)*t,o);return rgb(o)+' '+(t*100).toFixed(1)+'%'}).join(',')+')',key=gg+rim.toFixed(2);
+    if(fl[f[0]]===key)return;fl[f[0]]=key;
+    const el=$(f[0]);el.style.setProperty('--gg',gg);el.style.setProperty('--rim',rim.toFixed(3));
+  });
+}
+function tipHTML(tip,i,nm){ // diagonal + underline are one continuous path, as long as the name is wide
+  tip.innerHTML='<svg><path/></svg><div class="tb"><b>'+(nm||dn(i))+'</b><i>'+String(i+1).padStart(2,'0')+'</i></div>';
+  tip.querySelector('path').setAttribute('d','M0 25L24 1H'+(24+tip.querySelector('.tb').offsetWidth));
+}
+function stateOf(i){
+  if(i===world)return s;
+  try{const o=JSON.parse(localStorage.getItem(worldKey(i)));if(o)return {cur:o.cur||0,max:o.max||1,top:o.top||o.max||1}}catch(e){}
+  return {cur:0,max:1,top:1};
+}
+function drawFace(i){ // paints the text of the cube's game screen onto a transparent overlay on its front face
+  const c=cubes[i],g=c.cv.getContext('2d'),st=stateOf(i),Z=512,F="'Chakra Petch',sans-serif";
+  g.clearRect(0,0,Z,Z);g.fillStyle='#fff'; // text only: the face colour comes from the cube's lit vertex colours
+  g.font='700 17px '+F;g.fillText(dn(i),14,28);
+  g.globalAlpha=.55;g.font='300 10px '+F;g.fillText(tr('tap'),14,44);
+  g.globalAlpha=1;g.font='700 76px '+F;const a=String(st.cur),w1=g.measureText(a).width;
+  g.font='300 27px '+F;const b='/'+st.max,d='/'+st.top,w2=DUAL?Math.max(g.measureText(b).width,g.measureText(d).width):g.measureText(b).width;
+  const x0=(Z-(w1+4+w2))/2,y0=Z/2+26;
+  g.font='700 76px '+F;g.fillText(a,x0,y0);
+  g.globalAlpha=.55;g.font='300 27px '+F;g.fillText(b,x0+w1+4,y0);if(DUAL)g.fillText(d,x0+w1+4,y0+31);g.globalAlpha=1;
+  c.tex.needsUpdate=true;
+}
+function finalDist(c){ // camera distance at which the cube's front face fills the screen exactly like the game does
+  const mob=matchMedia('(max-width:520px),(pointer:coarse) and (max-width:900px)').matches;
+  const sp=mob?Math.max(innerWidth,innerHeight):.92*Math.min(innerWidth,innerHeight);
+  return c.size/2+c.size*innerHeight/(2*sp*.5206);
+}
+function leaveCube(){ // camera pulls out of the cube's own frame to the outer view
+  initSpace();if(!ready||spaceOn||menuOn)return;
+  spaceOn=true;diving=false;hov=-1;fc=world;
+  cubes.forEach((_,i)=>drawFace(i));place(0);
+  const c=cubes[world],wp=new THREE.Vector3(),d0=finalDist(c);
+  c.g.getWorldPosition(wp);tgt.copy(wp);dist=d0;az=0;el=0;bl=1;
+  $('space').classList.add('on');
+  run(1900,e=>{c.g.getWorldPosition(wp);tgt.lerpVectors(wp,ORIGIN,e);dist=d0+(DIST()-d0)*e;az=.6*e;el=.38*e;bl=1-e},()=>{bl=0});
+}
+function flyTo(i){ // camera dives from the outer view into the cube's own frame
+  if(anim||!seen[i])return; // locked planets can't be entered
+  const c=cubes[i],wp=new THREE.Vector3(),a0=((az+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,f={t:tgt.clone(),d:dist,el:el},d1=finalDist(c),A=$('app');
+  let sw=false,fd=false;hov=-1;fc=i;diving=true;drawFace(i);A.style.transition='none';A.style.opacity=0;
+  run(1500,(e,k)=>{
+    c.g.getWorldPosition(wp);tgt.lerpVectors(f.t,wp,e);
+    dist=f.d+(d1-f.d)*e;az=a0*(1-e);el=f.el*(1-e);bl=e;
+    if(k>.6&&!sw){sw=true;enterWorld(i)}
+    if(k>.86&&!fd){fd=true;A.style.transition='opacity .35s';A.style.opacity='';$('space').classList.remove('on')} // game fades in over the live sky
+  },()=>{spaceOn=false;bl=0;tgt.set(0,0,0);dist=DIST()})
+}
+
+// ---- main menu: the solar system folds up into a cube at the side; every face looks into a different solar system ----
+const SYS=[null, // face 0 is the real, playable solar system (scene T); the others are previews of systems that are still locked
+ {bg:'#0b0612',sun:0xff6a4a,sr:1.4,pl:[[5,.55,'#e0a98c'],[8.5,.8,'#c0574d'],[13,.6,'#8a4f7a']]},
+ {bg:'#04091a',sun:0x9fd4ff,sr:2.4,ring:3,pl:[[6,.5,'#8fb8ff'],[9.5,.7,'#5f8cff'],[14,.6,'#bcd8ff'],[19,1.1,'#7fa0ff'],[25,.8,'#4a66d8']]},
+ {bg:'#0a0903',sun:0xffd36b,sr:1.9,ring:2,pl:[[6,.6,'#e6c27a'],[10,.8,'#d89a4a'],[16,1.5,'#e8cf9a'],[23,.9,'#b07a3a']]},
+ {bg:'#030d0b',sun:0xc8ffb0,sr:1.6,pl:[[4.5,.4,'#7fe3b0'],[7,.5,'#3bbf8f'],[10,.45,'#a6f0c8'],[13.5,.6,'#1f8f7a'],[17.5,.5,'#79d6a0'],[22,.7,'#2fa58a']]},
+ {bg:'#0a0414',sun:0xd9a0ff,sr:2.0,ring:1,pl:[[7,1.1,'#c9a0ff'],[13,1.4,'#8a5cff'],[20,.7,'#e5b8ff']]}];
+let menuOn=false,mU=1,mAz=.6,mEl=.38,mHov=-1,mG,mCube,mScene,mRT,mMini,mHex,mSpinQ,mQt,mAx,mTT=0,mEdges,mEdgeB,mEdgeW,rtCam,MGT,mats6,mdrag=null,QA,mEu,mQ,PX;
+const mrot={yaw:.7,pitch:.45},mptr={x:0,y:0,in:false};
+function makeMini(c,k){
+  const sc=new THREE.Scene();sc.background=new THREE.Color(c.bg);
+  const n=260,pp=new Float32Array(n*3),v=new THREE.Vector3();
+  for(let i=0;i<n;i++){v.set(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);if(v.lengthSq()>1||v.lengthSq()<.01){i--;continue}v.normalize().multiplyScalar(260);pp.set([v.x,v.y,v.z],i*3)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  sc.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xaab8ff,size:1.8,sizeAttenuation:false})));
+  const col=new THREE.Color(c.sun);
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(c.sr,32,24),new THREE.MeshBasicMaterial({color:c.sun})),sprite(MGT,col,.7,c.sr*6),sprite(MGT,col,.25,c.sr*13));
+  sc.add(new THREE.PointLight(0xffffff,1.8,0,0),new THREE.AmbientLight(0x8090c0,1.1));
+  const grp=new THREE.Group();grp.rotation.x=.3;sc.add(grp);const pls=[];let mx=0;
+  c.pl.forEach((p,i)=>{
+    const pts=[];for(let j=0;j<64;j++){const a=j/64*6.2832;pts.push(new THREE.Vector3(Math.cos(a)*p[0],0,Math.sin(a)*p[0]))}
+    grp.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.14})));
+    const m=new THREE.Mesh(new THREE.SphereGeometry(p[1],20,14),new THREE.MeshLambertMaterial({color:p[2]}));
+    if(c.ring===i){const r=new THREE.Mesh(new THREE.RingGeometry(p[1]*1.5,p[1]*2.4,48),new THREE.MeshBasicMaterial({color:p[2],side:THREE.DoubleSide,transparent:true,opacity:.6}));r.rotation.x=Math.PI/2.3;m.add(r)}
+    grp.add(m);pls.push({m:m,r:p[0],a:i*2.3+k,sp:4/Math.pow(p[0],1.5)});mx=Math.max(mx,p[0]);
+  });
+  return {sc:sc,cam:new THREE.PerspectiveCamera(55,1,.1,500),pls:pls,D:mx*1.9+10,az:k*1.7};
+}
+function initMenu(){
+  mSpinQ=new THREE.Quaternion();mQt=new THREE.Quaternion();mAx=new THREE.Vector3(0,1,0);MGT=glowTex();QA=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2);mEu=new THREE.Euler();mQ=new THREE.Quaternion();
+  mRT=[0,1,2].map(()=>new THREE.WebGLRenderTarget(2,2)); // a cube never shows more than three faces at once, so three screen-sized buffers are shared by whichever faces are in view
+  // a face does not show a picture glued to it: it shows the portal's render at the same screen pixels, so it behaves like a hole in the cube
+  const mm=[0,1,2,3,4,5].map(()=>new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,uniforms:{t:{value:mRT[0].texture},res:{value:new THREE.Vector2(1,1)},b:{value:1},h:{value:0}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 res;uniform float b,h;void main(){gl_FragColor=vec4(texture2D(t,gl_FragCoord.xy/res).rgb*b+vec3(.04,.13,.35)*h,1.);}'}));
+  const V=()=>new THREE.Vector3(),M=()=>new THREE.Matrix4();
+  PX={cam:new THREE.PerspectiveCamera(55,1,.1,3000),F:[0,1,2,3,4,5].map(M),w:M(),m3:M(),m:M(),sz:new THREE.Vector2(),e:V(),u:V(),o:V(),x:V(),y:V(),z:V(),p:V(),n:V(),v:V(),c:V(),q:V(),sc:V(),fr:[]};
+  mCube=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mm);
+  // outline of the cube: the silhouette (edges between a visible and a hidden face) is blue, the edges between two visible faces are half-white with a screen blend.
+  // each of the 12 edges is its own line; portals() picks which material it uses every frame.
+  mEdgeB=new THREE.LineBasicMaterial({color:0x3d86ff,transparent:true,opacity:.8});
+  mEdgeW=new THREE.LineBasicMaterial({color:0x808080,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneMinusDstColorFactor,blendDst:THREE.OneFactor});
+  mEdges=[];
+  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){
+    if((i>>1)===(j>>1))continue; // opposite faces share no edge
+    const a=PFACE[i],b=PFACE[j],c=[(a[0]+b[0])*.5,(a[1]+b[1])*.5,(a[2]+b[2])*.5],d=[0,0,0];d[3-(i>>1)-(j>>1)]=.5; // the edge runs along the third axis
+    const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(c[0]-d[0],c[1]-d[1],c[2]-d[2]),new THREE.Vector3(c[0]+d[0],c[1]+d[1],c[2]+d[2])]),mEdgeB);
+    ln.userData={i:i,j:j};mCube.add(ln);mEdges.push(ln);
+  }
+  mG=new THREE.Group();mG.add(mCube);
+  mScene=new THREE.Scene();mScene.background=new THREE.Color(0x030816);
+  // hexagonal grid backdrop: a full-screen shader drawn first. very dark blue with a soft vignette, a grid exactly one device pixel wide,
+  // and every cell shaded a little differently (fixed per cell, so nothing crawls or flickers)
+  mHex=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{res:{value:new THREE.Vector2(1,1)},cs:{value:96}},
+    vertexShader:'void main(){gl_Position=vec4(position.xy,1.,1.);}',
+    fragmentShader:'uniform vec2 res;uniform float cs;'
+    +'float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
+    +'void main(){vec2 q=(gl_FragCoord.xy-.5*res)/res.y;vec2 uv=(gl_FragCoord.xy-.5*res)/cs;vec2 r=vec2(1.,1.732),h=r*.5,a=mod(uv,r)-h,b=mod(uv-h,r)-h;'
+    +'bool ia=dot(a,a)<dot(b,b);vec2 g=ia?a:b;vec2 id=uv-g;vec2 cid=floor(vec2(id.x*2.,id.y/.866)+.5);' // integer cell id, so the shade never flips inside a cell
+    +'vec2 pg=abs(g);float e=(.5-max(dot(pg,vec2(.5,.866)),pg.x))*cs;' // distance in pixels to the nearest hexagon edge
+    +'float line=clamp(1.-e,0.,1.);'
+    +'float k=hh(cid);float v=1.-smoothstep(.15,.95,length(q*vec2(.8,1.)));'
+    +'vec3 fill=(vec3(.006,.016,.05)+vec3(.012,.03,.085)*k)*(.55+.7*v);' // per-cell shade, brighter toward the middle of the screen
+    +'vec3 lc=vec3(.2,.42,.95);vec3 col=fill+lc*line*.24*(.4+.6*v);'
+    +'gl_FragColor=vec4(col,1.);}'}));
+  mHex.frustumCulled=false;mHex.renderOrder=-10;
+  mScene.add(mHex,mG);
+  mMini=SYS.map((c,k)=>c?makeMini(c,k):null);
+  rtCam=new THREE.PerspectiveCamera(55,1,.1,3000);
+  mats6=mm;
+}
+function mLay(){ // where the cube sits at rest (to the side, big, cropped by the screen) and the pose where one face fills the screen
+  const A=cam.aspect,Dc=10,hh=Dc*.5206,hw=hh*A;let S,x,y;
+  if(A>=1){S=1.45*hh;x=.5*hw;y=0}else{S=Math.min(1.45*hh,hw*1.8);x=.1*hw;y=-.38*hh}
+  return {S:S,x:x,y:y,Dc:Dc,zA:Dc-S/(2*Math.max(A,1)*.5206)-S/2};
+}
+function mPick(x,y){
+  ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);rc.setFromCamera(ndc,cam);
+  const h=rc.intersectObject(mCube,false);return h.length?h[0].face.materialIndex:-1;
+}
+function mDown(e){mdrag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false};mHov=-1;cv.setPointerCapture(e.pointerId)}
+function mMove(e){if(galOn){gMove(e);return}
+  mptr.x=e.clientX;mptr.y=e.clientY;mptr.in=true;
+  if(mdrag){
+    const dx=e.clientX-mdrag.lx,dy=e.clientY-mdrag.ly;mdrag.lx=e.clientX;mdrag.ly=e.clientY;
+    if(Math.abs(e.clientX-mdrag.x)+Math.abs(e.clientY-mdrag.y)>6)mdrag.moved=true;
+    if(mdrag.moved&&!anim){mrot.yaw+=dx*.008;mrot.pitch=Math.max(-1.2,Math.min(1.2,mrot.pitch+dy*.006))}
+  }
+  cv.style.cursor=mdrag?'grabbing':mHov>=0?(mHov===0?'pointer':'not-allowed'):'grab';
+}
+function mUp(e){if(galOn){gUp(e);return}const d=mdrag;mdrag=null;if(!d||d.moved||anim)return;const f=mPick(e.clientX,e.clientY);if(f<0)return;if(f===0)menuEnter()} // with the picker open a click selects that side; clicking the selected live side enters it
+// ---- portal faces ----
+// every side of the cube is a real window into its own 3D space. the world behind a face is drawn by a camera that is the viewer's own camera carried
+// through the face: same position and angle relative to the face, but expressed in the destination world's frame. the result is shown at the same screen
+// pixels, with the window cropping it, so moving or turning the cube lets you look around inside the window (true parallax) instead of at a picture.
+// the spaces behind the faces are far larger than the cube and can't all fit inside it: that is the non-euclidean part.
+const PFACE=[[1,0,0,0,0,-1,0,1,0],[-1,0,0,0,0,1,0,1,0],[0,1,0,1,0,0,0,0,-1],[0,-1,0,1,0,0,0,0,1],[0,0,1,1,0,0,0,1,0],[0,0,-1,-1,0,0,0,1,0]]; // per face (box material order): outward normal, right, up in the cube's frame
+function pFrame(out,eye,up,dw,s){ // the window's frame inside a destination world: a square s wide, dw in front of a camera at eye that looks at the origin
+  const P=PX;P.m.lookAt(eye,P.o,up);P.m.extractBasis(P.x,P.y,P.z);
+  P.p.copy(eye).addScaledVector(P.z,-dw);
+  out.makeBasis(P.x.multiplyScalar(s),P.y.multiplyScalar(s),P.z.multiplyScalar(s)).setPosition(P.p);
+}
+function portals(dt){
+  const P=PX,Ap=Math.max(cam.aspect,1),D=DIST(),ce=Math.cos(mEl);
+  R.getDrawingBufferSize(P.sz);const W=P.sz.x,H=P.sz.y,k0=Math.min(1,1920/Math.max(W,H)),rw=Math.max(2,Math.round(W*k0)),rh=Math.max(2,Math.round(H*k0));
+  mRT.forEach(r=>{if(r.width!==rw||r.height!==rh)r.setSize(rw,rh)});
+  mats6.forEach(m=>m.uniforms.res.value.set(W,H));
+  // window frames. face 0 looks into the real solar system through the exact camera of the solar system view (so it turns into the game seamlessly when it fills the screen);
+  // the window sits 16 in front of that camera and the whole system is at least 22 away, so nothing ever pokes out in front of the glass
+  P.e.set(D*ce*Math.sin(mAz),D*Math.sin(mEl),D*ce*Math.cos(mAz));P.u.set(0,ce<0?-1:1,0);pFrame(P.F[0],P.e,P.u,16,32*Ap*.5206);
+  P.u.set(0,1,0);
+  for(let k=1;k<6;k++){
+    const m=mMini[k],mx=(m.D-10)/1.9;
+    m.pls.forEach(p=>{p.a+=dt*p.sp;p.m.position.set(Math.cos(p.a)*p.r,0,Math.sin(p.a)*p.r)});
+    m.az+=dt*.05;P.e.set(m.D*.94*Math.sin(m.az),m.D*.34,m.D*.94*Math.cos(m.az));
+    const dw=Math.max(4,P.e.length()-mx-5);pFrame(P.F[k],P.e,P.u,dw,2*dw*.5206);
+  }
+  const mw=mCube.matrixWorld,vc=P.cam;let slot=0;
+  vc.fov=cam.fov;vc.aspect=cam.aspect;vc.updateProjectionMatrix();
+  for(let k=0;k<6;k++){const f=PFACE[k];P.c.set(f[0]*.5,f[1]*.5,f[2]*.5).applyMatrix4(mw);P.n.set(f[0],f[1],f[2]).transformDirection(mw);P.fr[k]=P.n.dot(P.v.copy(cam.position).sub(P.c))>0}
+  mEdges.forEach(l=>{const a=P.fr[l.userData.i],b=P.fr[l.userData.j];l.visible=a||b;l.material=a&&b?mEdgeW:mEdgeB});
+  for(let k=0;k<6&&slot<3;k++){
+    const f=PFACE[k];
+    P.w.makeBasis(P.x.set(f[3],f[4],f[5]),P.y.set(f[6],f[7],f[8]),P.z.set(f[0],f[1],f[2])).setPosition(f[0]*.5,f[1]*.5,f[2]*.5).premultiply(mw); // the face's own frame in the menu scene
+    P.c.setFromMatrixPosition(P.w);P.n.set(f[0],f[1],f[2]).transformDirection(mw);
+    if(P.n.dot(P.v.copy(cam.position).sub(P.c))<=0)continue; // facing away: not drawn
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,full=false; // screen box of the face, so only that part of the window is rendered
+    for(let j=0;j<4;j++){
+      P.q.set(j&1?.5:-.5,j&2?.5:-.5,0).applyMatrix4(P.w);
+      P.v.copy(P.q).applyMatrix4(cam.matrixWorldInverse);if(P.v.z>-cam.near){full=true;break}
+      P.q.project(cam);x0=Math.min(x0,P.q.x);x1=Math.max(x1,P.q.x);y0=Math.min(y0,P.q.y);y1=Math.max(y1,P.q.y);
+    }
+    if(full){x0=y0=-1;x1=y1=1}
+    if(x1<-1||x0>1||y1<-1||y0>1)continue; // off screen
+    const rt=mRT[slot++],sx=Math.max(0,Math.floor((x0*.5+.5)*rw)-2),sy=Math.max(0,Math.floor((y0*.5+.5)*rh)-2),ex=Math.min(rw,Math.ceil((x1*.5+.5)*rw)+2),ey=Math.min(rh,Math.ceil((y1*.5+.5)*rh)+2);
+    rt.scissor.set(sx,sy,Math.max(1,ex-sx),Math.max(1,ey-sy));rt.scissorTest=true;
+    // the viewer carried through the face: destination frame * inverse(face frame) * viewer
+    P.m3.copy(P.w).invert().premultiply(P.F[k]).multiply(cam.matrixWorld).decompose(vc.position,vc.quaternion,P.sc);
+    vc.scale.set(1,1,1);vc.updateMatrixWorld(true);
+    mats6[k].uniforms.t.value=rt.texture;
+    R.setRenderTarget(rt);R.render(k?mMini[k].sc:T,vc);
+  }
+}
+// ---- galaxy: the solar system picker. zooming out of the solar system (or "solar systems" on the cube menu) reaches a solar system OF solar systems,
+// each one a different 3D shape, all orbiting a black hole. system 0 (the real, playable one, a cube) is the outermost orbit; the rest are locked and sit
+// progressively further in, so you work your way inwards. unlockSys(k) is the hook for whatever condition opens the next one.
+const GAL=[
+ {geo:()=>new THREE.BoxGeometry(1,1,1),c:WORLDS[0].p,r:70,s:7.28},
+ {geo:()=>new THREE.TetrahedronGeometry(1.3),c:['#ff9a7a','#e0574d','#8a2a4a'],r:58,s:5.2},
+ {geo:()=>new THREE.OctahedronGeometry(1.2),c:['#bcd8ff','#5f8cff','#2a3fa8'],r:47,s:5.2},
+ {geo:()=>new THREE.DodecahedronGeometry(1.1),c:['#ffe69a','#e0a04a','#8a5a1a'],r:37,s:5},
+ {geo:()=>new THREE.IcosahedronGeometry(1.1),c:['#a6f0c8','#3bbf8f','#0f6a5a'],r:28,s:4.6},
+ {geo:()=>new THREE.TorusKnotGeometry(.8,.28,64,8),c:['#e5b8ff','#8a5cff','#3a1a9a'],r:20,s:4.2}];
+const gUnl=GAL.map((_,k)=>{try{return k===0||(JSON.parse(localStorage.getItem('112123-sys-unlocked'))||[]).includes(k)}catch(e){return k===0}});
+let galOn=false,gb=0,gSel=-1,gk=0,gd=20,gT=0,GS,gs=[],GSb,GBG,GLM,GQs,GQc,GV,GU,fp,GRT,GMAT,GVC,GM,GP,GQ,GQd,GSc,GZ,EV,gAz=.6,gEl=.38;
+const grot={yaw:.7,pitch:.35};
+function paintSys(k){const g=gs[k];if(!g)return;const u=gUnl[k],c=GAL[k].c;if(g.mat.color)g.mat.color.set(u?c[1]:'#7d818c');g.edge.material.color.set(u?c[0]:'#b9bcc6');g.gl.material.color.set(u?c[0]:'#9a9ea8')}
+function unlockSys(k){gUnl[k]=true;try{localStorage.setItem('112123-sys-unlocked',JSON.stringify(gUnl.map((u,j)=>u?j:-1).filter(j=>j>0)))}catch(e){}paintSys(k);pRender()}
+function initGal(){
+  GV=new THREE.Vector3();GU=new THREE.Vector3();fp=new THREE.Vector3();EV=new THREE.Vector3();GM=new THREE.Matrix4();GP=new THREE.Vector3();GSc=new THREE.Vector3();GQ=new THREE.Quaternion();GQd=new THREE.Quaternion();GZ=new THREE.Vector2();GVC=new THREE.PerspectiveCamera(55,1,.1,3000);GRT=new THREE.WebGLRenderTarget(2,2);
+  GMAT=new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,uniforms:{t:{value:GRT.texture},res:{value:new THREE.Vector2(1,1)},b:{value:.85}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 res;uniform float b;void main(){gl_FragColor=vec4(texture2D(t,gl_FragCoord.xy/res).rgb*b,1.);}'}); // the outermost cube's faces show this
+  const gt=glowTex();GS=new THREE.Scene();GSb=new THREE.Scene();GSb.background=new THREE.Color(0x02030a); // GSb: the far sky, bent by the black hole. GS: everything that sits in front of it
+  const n=900,pp=new Float32Array(n*3),v=new THREE.Vector3();
+  for(let i=0;i<n;i++){v.set(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);if(v.lengthSq()>1||v.lengthSq()<.01){i--;continue}v.normalize().multiplyScalar(900+Math.random()*500);pp.set([v.x,v.y,v.z],i*3)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  GSb.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xaab8ff,size:1.8,sizeAttenuation:false})));
+  GS.add(new THREE.PointLight(0xffc890,2.2,0,0),new THREE.AmbientLight(0x7080b0,1));
+  // black hole: no model at all. a full-screen pass fires every pixel's ray through curved space (Schwarzschild null geodesics), so the sky bends around the
+  // shadow, a thin photon ring forms at its edge, and the accretion disk is seen lensed over and under the hole. shapes behind the hole are drawn into that sky so they bend around it too;
+  // shapes in front of it are drawn on top, untouched.
+  GBG=new THREE.WebGLRenderTarget(2,2);
+  const FS=['uniform sampler2D t;uniform vec2 res;uniform vec3 cp,cr,cu,cf,nr;uniform float th,asp,tm;',
+  'const float RS=1.23,RIN=3.7,ROUT=14.,BC=3.2,RL=46.;',
+  'vec3 bg(vec3 v){float z=dot(v,cf);if(z<.02)return vec3(0.);vec2 q=vec2(dot(v,cr)/(z*th*asp),dot(v,cu)/(z*th))*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return vec3(.008,.012,.04);return texture2D(t,q).rgb;}',
+  'void main(){vec2 uv=gl_FragCoord.xy/res;vec3 d=normalize(cf+cr*((uv.x*2.-1.)*asp*th)+cu*((uv.y*2.-1.)*th));',
+  'float b=length(cross(cp,d));vec3 s0c=texture2D(t,uv).rgb;',
+  'if(b>RL||dot(cp,d)>0.){gl_FragColor=vec4(s0c,1.);return;}',
+  'vec3 x=cp,v=d,acc=vec3(0.),e1=vec3(1.,0.,0.),e2=cross(nr,e1);float h2=b*b,rmin=1e9,tr=1.;bool hit=false,esc=false;',
+  'for(int i=0;i<150;i++){float r=length(x);rmin=min(rmin,r);if(r<RS){hit=true;break;}if(r>220.&&dot(x,v)>0.){esc=true;break;}',
+  'float dt=clamp(r*.07,.1,8.),g=1./(1.+pow(r/22.,4.)); vec3 vn=normalize(v-1.5*RS*h2*g*x/(r*r*r*r*r)*dt),xn=x+(v+vn)*.5*dt;', // gravity fades far out so the lens stays local
+  'float a0=dot(x,nr),a1=dot(xn,nr);',
+  'if(a0*a1<0.){vec3 xi=mix(x,xn,a0/(a0-a1));float ri=length(xi);if(ri>RIN&&ri<ROUT){float u=(ri-RIN)/(ROUT-RIN),an=atan(dot(xi,e2),dot(xi,e1));',
+  'float sw=.7+.3*sin(an*3.-ri*.9+tm*1.6)*sin(an*5.+ri*.4-tm*.9);vec3 c=mix(vec3(1.,.97,.85),vec3(1.,.4,.1),pow(u,.55));',
+  'float dop=clamp(1.+.75*dot(normalize(cross(nr,xi)),-v),.15,2.);', // one side of the disk is beamed toward you and burns brighter
+  'acc+=c*pow(1.-u,1.4)*sw*smoothstep(0.,.05,u)*2.2*dop*dop*tr;tr*=.55;}}',
+  'x=xn;v=vn;}',
+  'float bw=smoothstep(BC,BC*1.04,b);vec3 col=acc;if(esc&&!hit)col+=bg(v)*bw*tr;',
+  'if(!hit)col+=vec3(1.,.82,.55)*exp(-pow((rmin-1.95)*2.4,2.))*.45;', // photon ring: light that nearly orbits the hole
+  'col+=vec3(1.,.55,.25)*exp(-b*.3)*.05;',
+  'gl_FragColor=vec4(mix(s0c,col,smoothstep(RL,RL*.65,b)),1.);}'].join('\n');
+  GLM=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:GBG.texture},res:{value:new THREE.Vector2(1,1)},cp:{value:new THREE.Vector3()},cr:{value:new THREE.Vector3()},cu:{value:new THREE.Vector3()},cf:{value:new THREE.Vector3()},nr:{value:new THREE.Vector3(0,Math.cos(.18),Math.sin(.18))},th:{value:.5206},asp:{value:1},tm:{value:0}},
+    vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FS});
+  const lq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),GLM);lq.frustumCulled=false;GQs=new THREE.Scene();GQs.add(lq);GQc=new THREE.Camera();
+  GAL.forEach((G,k)=>{
+    const geo=G.geo(),mat=k?new THREE.MeshPhongMaterial({color:G.c[1],flatShading:true,shininess:12,specular:0x1a1a1a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}):GMAT,m=new THREE.Mesh(geo,mat),g=new THREE.Group(),inc=[0,.3,-.25,.45,-.35,.2][k];
+    m.scale.setScalar(G.s);// outlines follow the main menu's rule, per edge: where a visible face meets a hidden one (the silhouette) the line is the system's colour; where two visible faces meet it is a half-white line, screen-blended onto what is behind it
+    const E=edgeData(geo,28),eg=new THREE.BufferGeometry(),eg2=new THREE.BufferGeometry(),aS=new THREE.BufferAttribute(new Float32Array(E.n*2),1),aI=new THREE.BufferAttribute(new Float32Array(E.n*2),1);
+    eg.setAttribute('position',new THREE.BufferAttribute(E.pos,3));eg2.setAttribute('position',new THREE.BufferAttribute(E.pos,3));eg.setAttribute('al',aS);eg2.setAttribute('al',aI);
+    const evs='attribute float al;varying float va;void main(){va=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+    const sm=new THREE.ShaderMaterial({uniforms:{color:{value:new THREE.Color(G.c[0])}},transparent:true,depthWrite:false,vertexShader:evs,fragmentShader:'uniform vec3 color;varying float va;void main(){gl_FragColor=vec4(color,va*.9);}'});sm.color=sm.uniforms.color.value;
+    const im=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneMinusDstColorFactor,blendDst:THREE.OneFactor,vertexShader:evs,fragmentShader:'varying float va;void main(){gl_FragColor=vec4(vec3(.5)*va,1.);}'});
+    const ed=new THREE.LineSegments(eg,sm);m.add(ed,new THREE.LineSegments(eg2,im));
+    const gl=sprite(gt,G.c[0],.4,G.s*5);g.add(m,gl);GS.add(g);
+    gs.push({g:g,m:m,mat:mat,edge:ed,E:E,aS:aS,aI:aI,gl:gl,r:G.r,s:G.s,a:k*1.9+.5,inc:inc,h:1,sp:30/Math.pow(G.r,1.5),ax:new THREE.Vector3(Math.sin(k*2.3+1),Math.cos(k*1.7+.4),Math.sin(k*3.1+.5)).normalize(),spin:[.25,-.2,.3,-.15,.22,.18][k]});
+    paintSys(k);
+  });
+}
+function edgeData(geo,thr){ // every sharp edge of a shape with the normals of the two faces that meet there
+  const g=geo.index?geo.toNonIndexed():geo,P=g.attributes.position.array,H=new Map(),L=[],ct=Math.cos(thr*Math.PI/180),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+  const K=i=>P[i*3].toFixed(4)+','+P[i*3+1].toFixed(4)+','+P[i*3+2].toFixed(4);
+  for(let f=0;f<P.length/9;f++){
+    a.fromArray(P,f*9);b.fromArray(P,f*9+3);c.fromArray(P,f*9+6);const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+    for(let e=0;e<3;e++){
+      const v1=f*3+e,v2=f*3+(e+1)%3,k1=K(v1),k2=K(v2),o=H.get(k2+'|'+k1);
+      if(o){H.delete(k2+'|'+k1);if(n.dot(o.n)<=ct)L.push([v1,v2,o.n,n])}else H.set(k1+'|'+k2,{n:n});
+    }
+  }
+  const N=L.length,pos=new Float32Array(N*6),mid=new Float32Array(N*3),n0=new Float32Array(N*3),n1=new Float32Array(N*3);
+  L.forEach((l,i)=>{a.fromArray(P,l[0]*3);b.fromArray(P,l[1]*3);a.toArray(pos,i*6);b.toArray(pos,i*6+3);mid[i*3]=(a.x+b.x)/2;mid[i*3+1]=(a.y+b.y)/2;mid[i*3+2]=(a.z+b.z)/2;l[2].toArray(n0,i*3);l[3].toArray(n1,i*3)});
+  return {n:N,pos:pos,mid:mid,n0:n0,n1:n1};
+}
+function edgeShade(c){ // per frame: which edges are silhouette (one visible face) and which are inner (two visible faces)
+  const E=c.E,q=c.m.quaternion,s=c.m.scale.x,S=c.aS.array,I=c.aI.array;
+  for(let k=0;k<E.n;k++){
+    GV.set(E.mid[k*3],E.mid[k*3+1],E.mid[k*3+2]).multiplyScalar(s).applyQuaternion(q).add(c.g.position);GU.copy(cam.position).sub(GV);
+    const f0=EV.fromArray(E.n0,k*3).applyQuaternion(q).dot(GU)>0,f1=EV.fromArray(E.n1,k*3).applyQuaternion(q).dot(GU)>0;
+    S[k*2]=S[k*2+1]=f0!==f1?1:0;I[k*2]=I[k*2+1]=f0&&f1?1:0;
+  }
+  c.aS.needsUpdate=true;c.aI.needsUpdate=true;
+}
+function gPick(x,y){ // generous screen-space hitbox, nearest shape wins
+  let best=-1,bd=1e9;
+  gs.forEach((c,i)=>{
+    c.g.getWorldPosition(GV);GU.setFromMatrixColumn(cam.matrixWorld,0).multiplyScalar(c.s*1.2).add(GV);GV.project(cam);if(GV.z>1)return;GU.project(cam);
+    const r=Math.abs(GU.x-GV.x)*.5*innerWidth,d=Math.hypot(x-(GV.x*.5+.5)*innerWidth,y-(-GV.y*.5+.5)*innerHeight);
+    if(d<Math.max(r*1.6,34)&&d<bd){bd=d;best=i}
+  });
+  return best;
+}
+function gMove(e){
+  mptr.x=e.clientX;mptr.y=e.clientY;mptr.in=true;
+  if(mdrag){
+    const dx=e.clientX-mdrag.lx,dy=e.clientY-mdrag.ly;mdrag.lx=e.clientX;mdrag.ly=e.clientY;
+    if(Math.abs(e.clientX-mdrag.x)+Math.abs(e.clientY-mdrag.y)>6)mdrag.moved=true;
+    if(mdrag.moved&&!anim){if(gSel>=0){gSel=-1;pRender()}grot.yaw-=dx*.006;grot.pitch=Math.max(-1.2,Math.min(1.2,grot.pitch+dy*.005))}
+  }
+  cv.style.cursor=mdrag?'grabbing':mHov===0?'pointer':mHov>0?'not-allowed':'grab';
+}
+function gUp(e){const d=mdrag;mdrag=null;if(!d||d.moved||anim)return;const f=gPick(e.clientX,e.clientY);if(f<0)return;if(f===0&&gSel===0)galPlay();else gFocus(f)} // click a system to look at it; click the live one again to enter it
+function pRender(){ // the list on the menu: one row per solar system
+  const L=$('pList');if(!L)return;L.innerHTML='';
+  for(let k=0;k<GAL.length;k++){
+    const b=document.createElement('button'),c=gUnl[k]?[GAL[k].c[0],GAL[k].c[2]]:[LOCKP[0],LOCKP[2]];
+    b.className='ps'+(k===gSel?' on':'');
+    b.innerHTML='<span class="sw" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"></span><span class="pn">'+(k?'???':wn(0))+'</span><i>'+(k?tr('pLocked'):info(0))+'</i>';
+    b.onclick=()=>gFocus(k);L.appendChild(b);
+  }
+  $('pPlay').style.visibility=gSel===0?'visible':'hidden';
+}
+function gFocus(k){if(!galOn||anim||!gs.length||k===gSel)return;gSel=k;gd=gs[k].s*5.5;pRender()}
+function gPortal(A){ // the cube is a window: the live solar system is drawn through the viewer's own camera carried into the cube, and shown on its faces at the same screen pixels
+  const c=gs[0],mw=c.m.matrixWorld;
+  R.getDrawingBufferSize(GZ);const W=GZ.x,H=GZ.y,k0=Math.min(1,1920/Math.max(W,H)),rw=Math.max(2,Math.round(W*k0)),rh=Math.max(2,Math.round(H*k0));
+  if(GRT.width!==rw||GRT.height!==rh)GRT.setSize(rw,rh);
+  GMAT.uniforms.res.value.set(W,H);GMAT.uniforms.b.value=.85+.15*gb; // full brightness once it fills the screen, so the hand-over changes nothing
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,full=false; // screen box of the cube: only that part is drawn
+  for(let j=0;j<8;j++){
+    GV.set(j&1?.5:-.5,j&2?.5:-.5,j&4?.5:-.5).applyMatrix4(mw);GU.copy(GV).applyMatrix4(cam.matrixWorldInverse);if(GU.z>-cam.near){full=true;break}
+    GV.project(cam);x0=Math.min(x0,GV.x);x1=Math.max(x1,GV.x);y0=Math.min(y0,GV.y);y1=Math.max(y1,GV.y);
+  }
+  if(full){x0=y0=-1;x1=y1=1}
+  if(x1<-1||x0>1||y1<-1||y0>1)return;
+  const sx=Math.max(0,Math.floor((x0*.5+.5)*rw)-2),sy=Math.max(0,Math.floor((y0*.5+.5)*rh)-2),ex=Math.min(rw,Math.ceil((x1*.5+.5)*rw)+2),ey=Math.min(rh,Math.ceil((y1*.5+.5)*rh)+2);
+  GRT.scissor.set(sx,sy,Math.max(1,ex-sx),Math.max(1,ey-sy));GRT.scissorTest=true;
+  // viewer's pose in the cube's own frame (the cube is 1 wide there), re-expressed in the solar system: the cube's middle is the sun, and a viewer filling the screen with one face sits exactly where the real solar system camera does
+  GM.copy(mw).invert().multiply(cam.matrixWorld).decompose(GP,GQ,GSc);
+  GQd.setFromRotationMatrix(M4.lookAt(Vo.set(Math.cos(gEl)*Math.sin(gAz),Math.sin(gEl),Math.cos(gEl)*Math.cos(gAz)),ORIGIN,Y1));
+  GVC.position.copy(GP).applyQuaternion(GQd).multiplyScalar(DIST()/(.5+.922/Math.max(1,A)));GVC.quaternion.copy(GQd).multiply(GQ);
+  GVC.fov=55;GVC.aspect=A;GVC.updateProjectionMatrix();GVC.updateMatrixWorld(true);
+  R.setRenderTarget(GRT);R.render(T,GVC);
+}
+function gLens(A){ // sky into a buffer, bent by the black hole on its way to the screen, then the shapes on top
+  R.getDrawingBufferSize(GZ);const W=GZ.x,H=GZ.y,k0=Math.min(1,3000/Math.max(W,H)),rw=Math.max(2,Math.round(W*k0)),rh=Math.max(2,Math.round(H*k0));
+  if(GBG.width!==rw||GBG.height!==rh)GBG.setSize(rw,rh);
+  Vo.setFromMatrixColumn(cam.matrixWorld,2).negate();gs.forEach(c=>{c.bk=c.g.position.dot(Vo)>0}); // behind the hole = further along the view direction than its centre
+  R.setRenderTarget(GBG);R.render(GSb,cam);R.autoClear=false;gs.forEach(c=>c.g.visible=c.bk);R.render(GS,cam);R.autoClear=true; // sky + orbit lines + shapes behind the hole
+  const u=GLM.uniforms;u.res.value.set(W,H);u.cp.value.copy(cam.position);u.cr.value.setFromMatrixColumn(cam.matrixWorld,0);u.cu.value.setFromMatrixColumn(cam.matrixWorld,1);u.cf.value.setFromMatrixColumn(cam.matrixWorld,2).negate();u.asp.value=A;u.th.value=Math.tan(cam.fov*.0087266);
+  R.setRenderTarget(null);R.render(GQs,GQc);R.autoClear=false;gs.forEach(c=>c.g.visible=!c.bk);R.render(GS,cam);R.autoClear=true;gs.forEach(c=>c.g.visible=true);
+}
+function galFrame(dt){
+  const A=cam.aspect,Dv=Math.max(150,85/(.5206*Math.min(1,A))),c0=gs[0];
+  gT+=dt;GLM.uniforms.tm.value=gT;if(!anim&&!mdrag)grot.yaw+=dt*.04;
+  gs.forEach((c,i)=>{ // orbit the black hole, tumble, and swell a little under the pointer
+    c.a+=dt*c.sp;c.g.position.set(Math.cos(c.a)*c.r,Math.sin(c.a)*c.r*Math.sin(c.inc),Math.sin(c.a)*c.r*Math.cos(c.inc));
+    qE.setFromAxisAngle(c.ax,dt*c.spin);c.m.quaternion.premultiply(qE);
+    c.h+=((mHov===i?1.25:1)-c.h)*Math.min(1,dt*10);c.m.scale.setScalar(c.s*c.h);c.gl.material.opacity+=((mHov===i?.8:.4)-c.gl.material.opacity)*Math.min(1,dt*8);
+  });
+  gk+=((gSel>=0?1:0)-gk)*(1-Math.exp(-dt*3));if(gSel>=0)fp.copy(gs[gSel].g.position);
+  Vt.set(0,0,0).lerp(fp,gk); // whole galaxy <-> the picked system
+  const dd=Math.exp(Math.log(Dv)*(1-gk)+Math.log(gd)*gk),cp=Math.cos(grot.pitch);
+  cam.position.set(Vt.x+dd*cp*Math.sin(grot.yaw),Vt.y+dd*Math.sin(grot.pitch),Vt.z+dd*cp*Math.cos(grot.yaw));
+  cam.up.set(0,1,0);cam.fov=55;cam.updateProjectionMatrix();cam.lookAt(Vt);cam.updateMatrixWorld();
+  const w=dd*.5206*(1-gb)*(1-gk*.5); // slide the view so the galaxy sits beside the menu text (landscape) or below it (portrait)
+  if(A>=1)cam.position.addScaledVector(Vo.setFromMatrixColumn(cam.matrixWorld,0),-w*A*.4);else cam.position.addScaledVector(Vo.setFromMatrixColumn(cam.matrixWorld,1),w*.45);
+  if(gb>0){ // gb: 0 = free view of the galaxy, 1 = riding the outermost cube's own frame, one face filling the screen (that is the real solar system view)
+    const dl=.5+.922/Math.max(1,A);IC.copy(c0.g.position);IP.set(0,0,c0.m.scale.x*dl).applyQuaternion(c0.m.quaternion).add(IC);IU.set(0,1,0).applyQuaternion(c0.m.quaternion);
+    Vo.copy(cam.position).sub(IC);Vi.copy(IP).sub(IC);const lo=Vo.length(),li=Vi.length();Vo.normalize();Vi.normalize();
+    Qa.setFromUnitVectors(Vo,Vi);Qb.identity().slerp(Qa,gb);Vo.applyQuaternion(Qb);cam.position.copy(IC).addScaledVector(Vo,lo+(li-lo)*gb);
+    Vu.copy(cam.up);Qa.setFromUnitVectors(Vu,IU);Qb.identity().slerp(Qa,gb);cam.up.copy(Vu.applyQuaternion(Qb));Vt.lerp(IC,gb);cam.lookAt(Vt);
+  }
+  cam.updateMatrixWorld();GS.updateMatrixWorld();
+  if(mptr.in&&!mdrag&&!anim)mHov=gPick(mptr.x,mptr.y);
+  gs.forEach(edgeShade);gPortal(A);gLens(A);
+  $('menu').style.opacity=Math.max(0,Math.min(1,(1-gb-.55)/.4)).toFixed(3);
+  const tip=$('tip');
+  if(mHov>=0&&!anim&&!mdrag){
+    if(tip.dataset.i!=='g'+mHov){tip.dataset.i='g'+mHov;tipHTML(tip,mHov,mHov===0?wn(0):'???')}
+    tip.style.left=(mptr.x+12)+'px';tip.style.top=(mptr.y-8)+'px';tip.style.opacity=1;
+  }else{tip.style.opacity=0;tip.dataset.i=-2}
+}
+function galEnter(){ // cube menu -> galaxy (a quick dissolve)
+  if(anim||!menuOn||galOn||!gs.length)return;
+  let sw=false;run(1000,e=>{
+    if(e<.5)cv.style.opacity=1-e*2;
+    else{if(!sw){sw=true;galOn=true;gb=0;gk=0;gSel=-1;mHov=-1;$('menu').classList.add('pk');gSel=0;gd=gs[0].s*5.5;pRender()}cv.style.opacity=(e-.5)*2}
+  },()=>{cv.style.opacity=''});
+}
+function galExit(){ // galaxy -> cube menu
+  if(anim||!galOn)return;
+  let sw=false;run(1000,e=>{
+    if(e<.5)cv.style.opacity=1-e*2;
+    else{if(!sw){sw=true;galOn=false;gSel=-1;mHov=-1;$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;pRender()}cv.style.opacity=(e-.5)*2}
+  },()=>{cv.style.opacity=''});
+}
+function galPlay(){ // fly into the outermost cube: the camera settles into its own frame until one face, the live solar system, fills the screen; then the real view takes over unchanged
+  if(anim||!galOn)return;
+  gSel=-1;pRender();mHov=-1;
+  run(2600,e=>{gb=e},()=>{
+    galOn=false;menuOn=false;spaceOn=true;diving=false;az=gAz;el=gEl;tgt.set(0,0,0);bl=0;dist=DIST();hov=-1;mHov=-1;gb=0;
+    $('space').classList.remove('menu');$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;
+  });
+}
+function toMenu(){ // zoom out of the solar system: the very same view becomes the face of the outermost cube, and the camera pulls away from it
+  if(anim||!spaceOn||menuOn||diving||!gs.length)return;
+  gAz=az;gEl=el;hov=-1;gb=1;gk=0;gSel=-1;mHov=-1;
+  $('space').classList.add('menu');$('tip').style.opacity=0;$('tip').dataset.i=-2;$('menu').classList.add('pk');pRender();
+  menuOn=true;spaceOn=false;galOn=true;
+  run(2800,e=>{gb=1-e},()=>{gb=0});
+}
+function menuFrame(dt){
+  if(galOn){galFrame(dt);return}
+  const L=mLay(),A=cam.aspect;
+  mAz+=dt*.035;if(!anim&&!mdrag){mrot.yaw+=dt*.06;mTT+=dt;mAx.set(Math.sin(mTT*.11+1),Math.cos(mTT*.07),Math.sin(mTT*.05+2)).normalize();mSpinQ.multiply(mQt.setFromAxisAngle(mAx,dt*.14)).normalize()} // idle spin: a slow turn about the vertical plus a tumble about an axis that keeps wandering, so the cube turns on all three axes
+  mEu.set(mrot.pitch,mrot.yaw,0,'YXZ');mQ.setFromEuler(mEu).multiply(mSpinQ);
+  mG.quaternion.copy(QA).slerp(mQ,mU);// mU: 0 = one face fills the screen (the solar system itself), 1 = cube at rest on the side
+  mG.position.set(L.x*mU,L.y*mU,L.zA*(1-mU));mG.scale.setScalar(L.S);
+  cam.fov=55;cam.position.set(0,0,L.Dc);cam.quaternion.identity();cam.up.set(0,1,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();mG.updateMatrixWorld(true);
+  if(mptr.in&&!mdrag&&!anim)mHov=mPick(mptr.x,mptr.y);
+  for(let k=0;k<6;k++){const r=k?.6:.95;mats6[k].uniforms.b.value=k?r:r+(1-r)*(1-mU)} // no hover highlight on the faces: only the blue edge outline stands out // the live face is at full brightness once it fills the screen, like the real view
+  portals(dt);
+  R.getDrawingBufferSize(PX.sz);mHex.material.uniforms.res.value.copy(PX.sz);mHex.material.uniforms.cs.value=110*R.getPixelRatio(); // hexagons about 110 css pixels wide, grid lines 1 device pixel
+  R.setRenderTarget(null);R.render(mScene,cam);
+  $('menu').style.opacity=Math.max(0,Math.min(1,(mU-.55)/.4)).toFixed(3);
+  const tip=$('tip');
+  if(mHov>=0&&!anim&&!mdrag){
+    if(tip.dataset.i!=='m'+mHov){tip.dataset.i='m'+mHov;tipHTML(tip,mHov,mHov===0?wn(0):'???')}
+    tip.style.left=(mptr.x+12)+'px';tip.style.top=(mptr.y-8)+'px';tip.style.opacity=1;
+  }else{tip.style.opacity=0;tip.dataset.i=-2}
+}
+function startMenu(intro){ // opens on the solar system view, which folds up into the cube and slides to the side
+  if(!ready||!mats6)return;
+  menuOn=true;spaceOn=false;hov=-1;mHov=-1;mU=intro?0:1;mAz=.6;mEl=.38;
+  $('space').classList.add('on','menu');cubes.forEach((_,i)=>drawFace(i));
+  if(intro)run(2400,e=>{mU=e});
+}
+function menuEnter(){ // the cube unfolds back into the full solar system view
+  if(anim||!menuOn)return;
+  run(1700,e=>{mU=1-e},()=>{
+    menuOn=false;spaceOn=true;diving=false;az=mAz;el=mEl;dist=DIST();tgt.set(0,0,0);bl=0;hov=-1;mHov=-1;
+    $('space').classList.remove('menu');$('tip').style.opacity=0;$('tip').dataset.i=-2;
+  });
+}
+$('toMenu').onclick=toMenu;$('mPlay').onclick=menuEnter;$('mSys').onclick=galEnter;$('pBack').onclick=galExit;$('pPlay').onclick=galPlay;
+addEventListener('keydown',e=>{if(!galOn||anim)return;const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();gFocus((gSel+d+GAL.length)%GAL.length)}else if(e.key==='Escape')galExit()});
+$('mLang').onclick=()=>{const L=Object.keys(LN);lang=L[(L.indexOf(lang)+1)%L.length];try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()};
+$('toSpace').onclick=leaveCube;
+addEventListener('beforeunload',save);
+function applyLang(){ // retranslates everything: static labels, aria labels, and anything the game draws itself
+  document.documentElement.lang=lang==='zh'?'zh-Hans':lang;document.title=wn(0);
+  document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=tr(e.dataset.i));
+  document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.ia)));
+  document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  $('wname').textContent=wn(world);$('mtitle').textContent=wn(0);$('mLang').textContent=tr('mLang')+' · '+LN[lang];
+  [$('wipe'),$('mReset')].forEach(b=>b.textContent=tr(armed?'wipe2':'wipe'));
+  draw();renderShop();paintFarm();pRender();
+  if(ready){cubes.forEach((_,i)=>drawFace(i));$('tip').dataset.i=-2}
+}
+document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()});
+buildFarm();
+draw();
+initSpace();if(ready){lastT=performance.now();requestAnimationFrame(frame)}
+applyLang();
+if(ready)startMenu(true);
+</script>
+</body>
+</html>
