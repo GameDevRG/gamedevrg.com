@@ -12,7 +12,6 @@
 html{height:100%}
 body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Trebuchet MS',sans-serif;color:var(--fg);display:flex;align-items:center;justify-content:center;overflow:hidden}
 #app{position:relative;width:min(92vw,92vh);height:min(92vw,92vh);overflow:hidden}
-@media (max-width:520px),(pointer:coarse) and (max-width:900px){#app{width:100vw;height:100%}}
 #app{touch-action:none;z-index:1}
 #list{touch-action:pan-y}
 #cube{position:absolute;inset:0;transition:transform .45s cubic-bezier(.77,0,.18,1)}
@@ -20,6 +19,7 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
   /* --gg is the palette gradient as lit by the sun on this face; JS recomputes it every frame with the same maths the 3D cube uses */
   background:var(--gg,var(--c2))}
 .screen.on{pointer-events:auto}
+.screen>*{zoom:var(--z,1)} /* the faces were laid out for a big square: on a phone the square is small, so everything inside scales down with it and fits */
 #shop{transform:translateX(100%)}
 #opts{transform:translateY(100%)}
 #farm{transform:translateX(-100%)}
@@ -130,7 +130,12 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
 @media (max-aspect-ratio:1/1){#hud.h{left:clamp(28px,6vw,60px);top:calc(env(safe-area-inset-top,0px) + 84px)}#hud.v{right:clamp(20px,5vw,40px);top:calc(env(safe-area-inset-top,0px) + 24px)}}
 #toMenu svg,#toGal svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linejoin:round}
 #menu{position:absolute;z-index:2;left:clamp(24px,7vw,120px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;opacity:0}
-#mtitle{font:700 clamp(44px,8vw,104px)/1 'Chakra Petch',sans-serif;letter-spacing:.5px}
+#mtitle{font:700 clamp(44px,8vw,104px)/1 'Chakra Petch',sans-serif;letter-spacing:.5px;display:flex;align-items:center;gap:.2em}
+#mLogo{height:.9em;width:auto;flex:none;overflow:visible}
+#mLogo line{stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:var(--l);stroke-dashoffset:0}
+#mLogo.pre line{opacity:0}
+#mLogo.dr line{animation:lgd 1s cubic-bezier(.45,0,.2,1) var(--d) both}
+@keyframes lgd{0%{stroke-dashoffset:var(--l);opacity:0}1%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 #msub{font:300 clamp(13px,1.5vw,20px)/1.3 'Chakra Petch',sans-serif;letter-spacing:.12em;color:var(--dim);margin:clamp(8px,1.4vh,14px) 0 clamp(16px,4vh,44px)}
 .mi{pointer-events:auto;background:none;border:0;border-bottom:1.5px solid transparent;color:rgba(255,255,255,.65);font:300 clamp(22px,2.6vw,34px) 'Chakra Petch',sans-serif;padding:8px 0;cursor:pointer;text-align:left;transition:color .2s,border-color .2s}
 .mi:hover,.mi:focus-visible{color:#fff;border-bottom-color:rgba(255,255,255,.7);outline:none}
@@ -179,7 +184,7 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
 .lb{font:300 16px 'Chakra Petch',sans-serif;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);padding:9px 14px;cursor:pointer}
 .lb.on{background:rgba(255,255,255,.28);border-color:#fff;font-weight:700}
 #wipe{font:700 18px 'Chakra Petch',sans-serif;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.6);padding:14px 22px;cursor:pointer}
-@media (min-width:521px) and (pointer:fine),(min-width:901px){
+@media all{ /* the real 3d cube on every screen, phones included */
 #app{--s:min(92vw,92vh);perspective:calc(var(--s)*2.5);background:none;overflow:visible}
 #cube{transform-style:preserve-3d;transition:transform .8s cubic-bezier(.77,0,.18,1);transform:translateZ(calc(var(--s)/-2)) rotateX(0deg) rotateY(0deg)}
 #app[data-face=shop] #cube{transform:translateZ(calc(var(--s)/-2)) rotateX(0deg) rotateY(-90deg)}
@@ -192,9 +197,126 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
 #app #opts{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
 }
 @media (prefers-reduced-motion:reduce){.pop{display:none}.flash{animation:none}#cube{transition:none}}
+
+/* save files: the list that opens from \"play\" */
+#files{position:absolute;z-index:2;left:clamp(24px,7vw,120px);top:50%;transform:translateY(-50%);width:min(470px,44vw);display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px);opacity:0;pointer-events:none}
+#space:not(.menu) #files{display:none}
+#space.fileOn #menu .mi.mm{pointer-events:none}
+#files h2{font:700 clamp(36px,5vw,64px)/1 'Chakra Petch',sans-serif;margin:0 0 clamp(4px,1.4vh,12px)}
+#fList{display:flex;flex-direction:column;gap:clamp(10px,1.8vh,14px)}
+.fw{display:flex;align-items:stretch;gap:8px}
+.fc{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;color:#fff;font-family:'Chakra Petch',sans-serif;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.28);border-left:2px solid rgba(255,255,255,.28);padding:clamp(12px,1.8vh,18px) 16px;transition:background .2s,border-color .2s}
+#space.fileOn .fc,#space.fileOn .fx{pointer-events:auto}
+.fc:hover,.fc:focus-visible{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.7);outline:none}
+.fc.last{border-left-color:#3d86ff}
+.fc .ft{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fc .ft b{font-weight:700;font-size:clamp(20px,2.1vw,27px);line-height:1}
+.fc .ft i{font-style:normal;font-weight:300;font-size:clamp(12px,1.1vw,14px);color:var(--dim);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .fa{font-weight:300;font-size:clamp(14px,1.4vw,18px);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.fc.new .fa{color:#fff;font-weight:700}
+.fa .sp{display:block;width:2em;height:2em;overflow:visible}
+.fa .sp line{stroke:#fff;stroke-width:.17;stroke-linecap:round}
+#space.fLoad .fc,#space.fLoad .fx,#space.fLoad #fBack{pointer-events:none}
+.fx{background:none;border:1px solid rgba(255,255,255,.2);color:var(--dim);font:300 12px 'Chakra Petch',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:0 12px;cursor:pointer;min-width:74px;transition:color .2s,border-color .2s,background .2s}
+.fx:hover{color:#fff;border-color:rgba(255,255,255,.6)}
+.fx.arm{color:#fff;border-color:#ff5a6e;background:rgba(255,90,110,.2)}
+#fBack{align-self:flex-start;pointer-events:none}
+#space.fileOn #fBack{pointer-events:auto}
+@media (max-aspect-ratio:1/1){#files{left:clamp(20px,6vw,60px);right:clamp(20px,6vw,60px);width:auto;top:calc(env(safe-area-inset-top,0px) + 7vh);transform:none}#files h2{font-size:clamp(30px,9vw,48px)}}
+/* the opening cutscene: letterbox bars, a caption, a skip button, and a black fade for skipping */
+#iBlock{position:absolute;inset:0;z-index:5;display:none}
+#space.intro #iBlock{display:block}
+.lbx{position:absolute;left:0;right:0;z-index:6;height:0;background:#000;pointer-events:none;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+#lbT{top:0}#lbB{bottom:0}
+#space.intro .lbx{height:min(11vh,96px)}
+#space.intro #hud,#space.intro #tip,#space.intro #hint,#space.intro #toMenu,#space.intro #toGal{display:none !important}
+#iCap{position:absolute;left:0;right:0;bottom:calc(min(11vh,96px) + 24px);z-index:6;padding:0 16px;text-align:center;font:300 clamp(14px,1.7vw,21px) 'Chakra Petch',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(0,0,0,.7);opacity:0;transform:translateY(8px);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#iCap.on{opacity:1;transform:none}
+#iSkip{display:none;position:absolute;z-index:7;right:clamp(16px,3vw,36px);bottom:calc(min(11vh,96px)/2 - 17px);background:none;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.35);font:300 14px 'Chakra Petch',sans-serif;letter-spacing:.16em;text-transform:uppercase;padding:8px 16px;cursor:pointer;transition:color .2s,border-color .2s}
+#iSkip:hover,#iSkip:focus-visible{color:#fff;border-color:#fff;outline:none}
+#space.intro #iSkip{display:block}
+#iFade{position:fixed;inset:0;z-index:70;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}
+#iFade.on{opacity:1;pointer-events:auto}
+/* the story that opens a new file: text over the stars and solar systems, a dip to black between shots, a red vignette while the black hole fails, and the title over the galaxy */
+#pVig{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(120,0,16,0) 38%,rgba(150,10,24,.5) 100%)}
+#pFade{position:absolute;inset:0;z-index:4;pointer-events:none;background:#000;opacity:0}
+#pStory{position:absolute;left:0;right:0;bottom:calc(min(11vh,96px) + 7vh);z-index:6;padding:0 6vw;text-align:center;pointer-events:none;font:300 clamp(17px,2.3vw,31px)/1.6 'Chakra Petch',sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.9)}
+#pStory.mid{bottom:auto;top:50%;transform:translateY(-50%);font-size:clamp(28px,4.6vw,64px);letter-spacing:.14em}
+#pStory .pl{display:block;opacity:0;transform:translateY(10px);transition:opacity .8s,transform .8s}
+#pStory.on .pl{opacity:1;transform:none;transition:opacity 1.4s,transform 1.6s cubic-bezier(.2,.8,.2,1)}
+#pStory:not(.on) .pl{transition-delay:0s !important}
+#pTitle{position:absolute;left:50%;top:27%;z-index:6;transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;white-space:nowrap}
+#pTitle b{display:block;font:700 clamp(56px,11vw,150px)/1 'Chakra Petch',sans-serif;letter-spacing:.5px;text-shadow:0 0 28px rgba(0,0,0,.6)}
+#pTitle i{display:block;font-style:normal;font-weight:300;font-size:clamp(13px,1.7vw,22px);line-height:1.3;font-family:'Chakra Petch',sans-serif;letter-spacing:.12em;color:var(--dim);margin-top:clamp(8px,1.4vh,14px)}
+#space:not(.intro) #pStory,#space:not(.intro) #pTitle,#space:not(.intro) #pVig,#space:not(.intro) #pFade{display:none}
+@media (prefers-reduced-motion:reduce){.lbx,#iCap{transition-duration:.01s}#pStory .pl,#pStory.on .pl{transition-duration:.01s}}
 </style>
 </head>
 <body>
+<div id="loader"><svg id="ldSvg" viewBox="-1.7 -1.7 3.4 3.4"></svg></div>
+<style>
+#loader{position:fixed;inset:0;z-index:9999;background:#030816;display:flex;align-items:center;justify-content:center;transition:opacity .35s ease}
+#loader.out{opacity:0;pointer-events:none;transition-duration:.7s}
+#ldSvg{width:min(34vmin,230px);height:auto;overflow:visible}
+#ldSvg line{stroke:#fff;stroke-width:.05;stroke-linecap:round}
+</style>
+<script>
+// the loading animation (shown while the game starts, and as a short fake loading screen when a save is opened): the logo spins in 3d. the outer shape fades away outwards, the inner one is pushed out to take its place, and a new shape of the other kind is drawn inside it. it repeats until the game is ready
+(function(){
+  const svg=document.getElementById('ldSvg'),LD=document.getElementById('loader'),NS='http://www.w3.org/2000/svg',CYC=3.2,HOLD=.6,TR=2.4,MINMS=1900;let T0=performance.now(),running=true,hideT=0,booting=true;
+  const C=[],O=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],CE=[],OE=[];
+  for(let i=0;i<8;i++)C.push([i&1?1:-1,i&2?1:-1,i&4?1:-1]);
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const x=i^j;if(x===1||x===2||x===4)CE.push([i,j])}
+  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)if((i>>1)!==(j>>1))OE.push([i,j]);
+  const mkLines=sv=>{const a=[];for(let i=0;i<36;i++){const l=document.createElementNS(NS,'line');l.setAttribute('opacity',0);sv.appendChild(l);a.push(l)}return a};let lines=mkLines(svg);const mainLines=lines;
+  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10)},cl=x=>Math.max(0,Math.min(1,x)),D=3.4;
+  function inst(slot,type,size,alpha,draw,rot){ // one shape (cube: size = half side, octahedron: size = distance of its points), drawn into 12 of the lines
+    const P=(type?O:C).map(p=>rot(p[0]*size,p[1]*size,p[2]*size)),E=type?OE:CE;
+    const hide=new Array(8).fill(0);
+    if(!type){const z=P.map(p=>p[2]),o=z.map((_,i)=>i).sort((a,b)=>z[a]-z[b]),x=cl((z[o[1]]-z[o[0]])/(.36*Math.max(size,.2)));hide[o[0]]=x*x*(3-2*x)} // the corner furthest away takes its three edges with it
+    E.forEach((e,k)=>{
+      const l=lines[slot*12+k],a=P[e[0]],b=P[e[1]],p=cl(draw(k)),h=type?0:Math.max(hide[e[0]],hide[e[1]]),op=alpha*(1-h);
+      if(p<.002||op<.003){l.setAttribute('opacity',0);return}
+      const c=[a[0]+(b[0]-a[0])*p,a[1]+(b[1]-a[1])*p,a[2]+(b[2]-a[2])*p],ka=D/(D-a[2]),kc=D/(D-c[2]);
+      l.setAttribute('x1',(a[0]*ka).toFixed(3));l.setAttribute('y1',(-a[1]*ka).toFixed(3));l.setAttribute('x2',(c[0]*kc).toFixed(3));l.setAttribute('y2',(-c[1]*kc).toFixed(3));l.setAttribute('opacity',op.toFixed(3));
+    });
+  }
+  function frame(t){
+    const cyc=Math.floor(t/CYC),u=t-cyc*CYC,e=sm((u-HOLD)/TR),even=cyc%2===0;
+    const yaw=t*.9,pit=-.55,rol=.12,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),cr=Math.cos(rol),sr=Math.sin(rol);
+    const rot=(x,y,z)=>{let a=cy*x+sy*z,c=-sy*x+cy*z;x=a;z=c;a=cp*y-sp*z;c=sp*y+cp*z;y=a;z=c;a=cr*x-sr*y;c=sr*x+cr*y;return [a,c,z]};
+    const first=cyc===0?(k=>(t-k*.06)/.7):(()=>1); // the very first shapes are drawn in
+    const nd=k=>(e-.3)/.7*1.6-k*.05; // the new inner shape is drawn edge by edge
+    const fade=1-cl(e*1.5);
+    // even cycles: a cube holds an octahedron, and at the end an octahedron holds a cube. odd cycles go back
+    if(even){ // outer cube (half side .5) holds an octahedron whose points touch the middles of its sides
+      inst(0,0,.5*(1+.5*e),fade,first,rot); // outer cube drifts away
+      inst(1,1,.5+.3*e,1,first,rot);          // inner octahedron grows to be the outer one
+      inst(2,0,.8/3,1,nd,rot);            // a new cube is drawn inside it
+    }else{
+      inst(0,1,.8*(1+.5*e),fade,()=>1,rot);   // outer octahedron drifts away
+      inst(1,0,.8/3+.2333*e,1,()=>1,rot); // inner cube grows to be the outer one
+      inst(2,1,.5,1,nd,rot);                  // a new octahedron is drawn inside it
+    }
+  }
+  function tick(){frame((performance.now()-T0)/1000);if(running)requestAnimationFrame(tick)}
+  // the same logo animation, small, inside any svg (used on the file button while a save opens): runs until the svg leaves the page
+  let miniSvg=null,miniL=null,miniT0=0,miniRun=false;
+  function miniTick(){
+    if(!miniSvg||!miniSvg.isConnected){miniRun=false;miniSvg=null;return}
+    lines=miniL;frame((performance.now()-miniT0)/1000);lines=mainLines;requestAnimationFrame(miniTick);
+  }
+  window.Loader={
+    mini(sv){if(!sv)return;if(sv!==miniSvg){miniSvg=sv;miniL=mkLines(sv);miniT0=performance.now()}if(!miniRun){miniRun=true;miniTick()}},
+    show(){clearTimeout(hideT);LD.style.display='flex';void LD.offsetWidth;LD.classList.remove('out');T0=performance.now();if(!running){running=true;tick()}}, // the animation starts again from the drawn-in logo
+    hide(cb,min){clearTimeout(hideT);const wait=Math.max(0,(min==null?MINMS:min)-(performance.now()-T0));
+      hideT=setTimeout(()=>{LD.classList.add('out');try{cb&&cb()}catch(e){console.error(e)}hideT=setTimeout(()=>{running=false;LD.style.display='none'},800)},wait)}
+  };
+  window.loaderDone=function(cb){booting=false;Loader.hide(cb)};
+  setTimeout(()=>{if(booting){booting=false;Loader.hide()}},15000); // never leave the loading screen up if something goes wrong
+  tick();
+})();
+</script>
 <div id="app">
   <button class="gear" id="gear" aria-label="Settings" data-ia="aSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   
@@ -250,16 +372,30 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
   <button id="toGal" aria-label="Galaxy" data-ia="aGal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 9.2c3-.2 5.2 2 5.2 4.8 0 3.6-3.6 6-7.4 5.2M12 14.8c-3 .2-5.2-2-5.2-4.8 0-3.6 3.6-6 7.4-5.2"/></svg></button>
   <div id="setp"><h2 data-i="settings">settings</h2>
     <div class="sg"><div class="sl" data-i="mLang">language</div><div id="setLangs"></div></div>
-    <div class="sg"><div class="sl" data-i="setData">data</div><button id="setReset"></button></div>
+    <div class="sg"><div class="sl" data-i="setData">data</div><button id="setReset"></button><div class="sv" id="setFile"></div></div>
     <button class="mi" id="setBack" data-i="pBack"></button></div>
-  <div id="menu"><div id="mtitle">112123</div><div id="msub" data-i="msub"></div><button class="mi mm" id="mPlay" data-i="mPlay">play</button><button class="mi mm" id="mSys" data-i="mSys"></button><button class="mi mm" id="mSet" data-i="settings"></button><button class="mi mm" id="mLang"></button><button class="mi mm" id="mReset"></button><div id="pick"><button class="mi" id="pBack" data-i="pBack"></button><div id="pList"></div><button class="mi" id="pPlay" data-i="mPlay"></button></div></div></div>
+  <div id="files"><h2 data-i="fTitle"></h2><div id="fList"></div><button class="mi" id="fBack" data-i="pBack"></button></div>
+  <div id="pVig"></div><div id="pFade"></div><div id="iBlock"></div><div class="lbx" id="lbT"></div><div class="lbx" id="lbB"></div><div id="iCap"></div><button id="iSkip" data-i="iSkip"></button><div id="pStory"></div><div id="pTitle"><b id="pTt"></b><i id="pTs"></i></div>
+  <div id="menu"><div id="mtitle"><svg id="mLogo"></svg><span id="mTt">112123</span></div><div id="msub" data-i="msub"></div><button class="mi mm" id="mPlay" data-i="mPlay">play</button><button class="mi mm" id="mSet" data-i="settings"></button><button class="mi mm" id="mLang"></button><button class="mi mm" id="mReset" style="display:none"></button><div id="pick"><button class="mi" id="pBack" data-i="pBack"></button><div id="pList"></div><button class="mi" id="pPlay" data-i="mPlay"></button></div></div></div>
+<div id="iFade"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+// ---- save files: three of them. every game key lives under the current file's prefix; file 1 keeps the original un-prefixed keys, so progress from before files existed is simply file 1 ----
+const SLOTS=3,GLOBAL_KEYS=['112123-lang','112123-last'],slotPre=n=>n===1?'':'f'+n+':';
+let SLOT=1;
+try{const l=+localStorage.getItem('112123-last');if(l>=1&&l<=SLOTS)SLOT=l}catch(e){}
+const LS={getItem:k=>localStorage.getItem(GLOBAL_KEYS.includes(k)?k:slotPre(SLOT)+k),setItem:(k,v)=>localStorage.setItem(GLOBAL_KEYS.includes(k)?k:slotPre(SLOT)+k,v),removeItem:k=>localStorage.removeItem(GLOBAL_KEYS.includes(k)?k:slotPre(SLOT)+k)};
+let pvSlot=0,pvWant=0,pvT=0,pvK=0,pvOut=false,pvOutT=0,pvSwap=false,pvPick=null,pvQ,pvQt,pvA,pvB,pvE; // the galaxy of a saved file on a side of the menu cube: pvWant = the file the pointer is on, pvSlot = the file whose galaxy the cube carries, pvK = how far the cube has turned to it, pvSwap = the galaxy is drawn from that file's data, not the loaded one
+let fileOpen=false,fK=0,fxArm=0,fxT=0,fLoadN=0; // file list: open?, how far it has faded in, which delete button is armed
+let introOn=false,introK=0,introSkip=false,capT=0,iCap=0,iD0=190,iY0=0,iP0=0,iSw=0,iV,iT,introStage=0,iDive=false,iF=null; // the opening cutscene
+let proOn=false,proMs=0,pBi=0,pShown=-1,proCam,PRE,PRG,PV1,PV2; // the story before it: running?, its clock, which line is next / showing, its camera and colours
+// one timeline, in ms. every stage starts before the one before it has finished and hands over at speed, so nothing ever comes to rest between them
+const M1=1800,M2=8000,MD0=6400,MD1=9200,SYH=2800,TOT=12200+SYH; // M1: the cube has become the galaxy. M2: the flight has landed. MD0..MD1: the dive into the cube galaxy. MD1..TOT: down to the first cube
 let KEY='112123-save',csys=0; // csys: which of the six solar systems is loaded
 const DUAL=false; // true brings back the second (top) counter that the first max wraps into
 const DEF={cur:0,max:1,top:1,sps:2,grid:{},coins:0,life:0,pc:1,cps:0,mult:1,lv:{}};
 let s=JSON.parse(JSON.stringify(DEF)),tab='up',frac=0;
-try{const r=localStorage.getItem(KEY);if(r)s=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(r))}catch(e){}
+try{const r=LS.getItem(KEY);if(r)s=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(r))}catch(e){}
 if(s.top<s.max)s.top=s.max;
 
 const I18N={
@@ -325,9 +461,17 @@ Object.assign(I18N.en,{fGoal:'reach tier {t} on a spot to unlock the next planet
 Object.assign(I18N.es,{fGoal:'llega al nivel {t} en una casilla para desbloquear el siguiente planeta · mejor {b}',uTo:'planeta desbloqueado · {n}'});
 Object.assign(I18N.ja,{fGoal:'マスをランク{t}にして次の惑星を解放 · 最高 {b}',uTo:'惑星解放 · {n}'});
 Object.assign(I18N.zh,{fGoal:'将一个格子升到 {t} 级以解锁下一颗行星 · 最高 {b}',uTo:'行星已解锁 · {n}'});
+Object.assign(I18N.en,{fTitle:'choose a file',fFile:'file',fEmpty:'empty',fBegin:'begin',fCont:'continue',fDel:'delete',fSure:'sure?',iGal:'the galaxy',iSkip:'skip'});
+Object.assign(I18N.es,{fTitle:'elige un archivo',fFile:'archivo',fEmpty:'vacío',fBegin:'empezar',fCont:'continuar',fDel:'borrar',fSure:'¿seguro?',iGal:'la galaxia',iSkip:'omitir'});
+Object.assign(I18N.ja,{fTitle:'ファイルを選ぶ',fFile:'ファイル',fEmpty:'空き',fBegin:'はじめる',fCont:'つづきから',fDel:'削除',fSure:'本当に?',iGal:'銀河',iSkip:'スキップ'});
+Object.assign(I18N.zh,{fTitle:'选择存档',fFile:'存档',fEmpty:'空',fBegin:'开始',fCont:'继续',fDel:'删除',fSure:'确定?',iGal:'银河系',iSkip:'跳过'});
+Object.assign(I18N.en,{pr1:'this is a clicking game.',pr2a:'every planet is a cube.',pr2b:'tap anywhere inside one to click.',pr3a:'only the first planet starts unlocked.',pr3b:'the rest wait in the dark.',pr4a:'swipe left for the shop, right for the farm.',pr4b:'upgrade, grow your tiers, unlock the next planet.',pr5a:'unlock every planet, then every solar system,',pr5b:'all the way to the center of the galaxy.'});
+Object.assign(I18N.es,{pr1:'esto es un juego de clics.',pr2a:'cada planeta es un cubo.',pr2b:'toca en cualquier lugar dentro de uno para hacer clic.',pr3a:'solo el primer planeta empieza desbloqueado.',pr3b:'los demás esperan en la oscuridad.',pr4a:'desliza a la izquierda para la tienda, a la derecha para la granja.',pr4b:'mejora, sube de nivel y desbloquea el siguiente planeta.',pr5a:'desbloquea todos los planetas, y luego todos los sistemas solares,',pr5b:'hasta llegar al centro de la galaxia.'});
+Object.assign(I18N.ja,{pr1:'これはクリックのゲーム。',pr2a:'すべての惑星はキューブ。',pr2b:'中のどこでもタップしてクリック。',pr3a:'最初に解放されているのは最初の惑星だけ。',pr3b:'ほかは暗闇で待っている。',pr4a:'左にスワイプでショップ、右にスワイプでファーム。',pr4b:'強化してランクを上げ、次の惑星を解放しよう。',pr5a:'すべての惑星、そしてすべての太陽系を解放して、',pr5b:'銀河の中心を目指そう。'});
+Object.assign(I18N.zh,{pr1:'这是一款点击游戏。',pr2a:'每颗星球都是一个方块。',pr2b:'在方块内任意位置点击即可。',pr3a:'一开始只有第一颗星球是解锁的。',pr3b:'其余的都在黑暗中等待。',pr4a:'向左滑动进入商店，向右滑动进入农场。',pr4b:'升级、提升阶数，解锁下一颗星球。',pr5a:'解锁所有星球，再解锁所有太阳系，',pr5b:'一路前往银河系的中心。'});
 const LN={en:'English',es:'Español',ja:'日本語',zh:'中文'};
 let lang='en';
-try{const sv=localStorage.getItem('112123-lang'),nv=(navigator.language||'en').slice(0,2).toLowerCase();lang=I18N[sv]?sv:I18N[nv]?nv:'en'}catch(e){}
+try{const sv=LS.getItem('112123-lang'),nv=(navigator.language||'en').slice(0,2).toLowerCase();lang=I18N[sv]?sv:I18N[nv]?nv:'en'}catch(e){}
 const tr=k=>I18N[lang][k]!==undefined?I18N[lang][k]:I18N.en[k],wn=i=>csys?((WORLDS[i]&&WORLDS[i].n)||''):tr('w'+i);
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.floor(n).toLocaleString('en-US');
@@ -344,7 +488,7 @@ const ITEMS=[
 ];
 const cost=i=>Math.ceil(i.base*Math.pow(i.g,s.lv[i.id]||0));
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+function save(){try{LS.setItem(KEY,JSON.stringify(s))}catch(e){}}
 
 function add(n){
   s.cur+=n;s.life+=n;
@@ -537,15 +681,15 @@ let DOMEREF,STARREF,SUNREF,starU,sunU,sunG,sunL,domeU,corona,world=0,spaceOn=fal
 const ORIGIN=typeof THREE!=='undefined'?new THREE.Vector3():null,tgt=ORIGIN&&ORIGIN.clone(),rc=typeof THREE!=='undefined'?new THREE.Raycaster():null,ndc=typeof THREE!=='undefined'?new THREE.Vector2():null;
 const worldKey=i=>csys?'112123-s'+csys+'-save-'+i:(i?'112123-save-'+i:'112123-save'),unKey=()=>csys?'112123-s'+csys+'-unlocked':'112123-unlocked';
 // only the starting planet is unlocked. unlock(i) is the hook for whatever condition unlocks the others later.
-const seen=WORLDS.map((_,i)=>{try{return i===0||(JSON.parse(localStorage.getItem('112123-unlocked'))||[]).includes(i)}catch(e){return i===0}});
-function unlock(i){seen[i]=true;hudUpdate();try{localStorage.setItem(unKey(),JSON.stringify(seen.map((k,j)=>k?j:-1).filter(j=>j>0)))}catch(e){}if(cubes[i])paintLock(cubes[i]);refreshMinis()}
+const seen=WORLDS.map((_,i)=>{try{return i===0||(JSON.parse(LS.getItem('112123-unlocked'))||[]).includes(i)}catch(e){return i===0}});
+function unlock(i){seen[i]=true;hudUpdate();try{LS.setItem(unKey(),JSON.stringify(seen.map((k,j)=>k?j:-1).filter(j=>j>0)))}catch(e){}if(cubes[i])paintLock(cubes[i]);refreshMinis()}
 const dn=i=>seen[i]?wn(i):'???';
 const sysOpen=k=>{try{return k===0||gUnl[k]}catch(e){return k===0}}; // the first planet of a solar system opens together with the system
 const savKey=(k,i)=>k?'112123-s'+k+'-save-'+i:(i?'112123-save-'+i:'112123-save'),unKeyOf=k=>k?'112123-s'+k+'-unlocked':'112123-unlocked';
 const SYSGOAL=7; // tier G on the last planet's farm opens the next solar system
 // progression of the first solar system (the cube): each planet is opened by the farm of the one before it. reach tier GOAL[i] on any spot of planet i-1's farm and planet i unlocks.
 const GOAL=[0,2,3,4,5,6]; // B, C, D, E, F
-function topTier(j,k){if(k===undefined)k=csys;let g;if(k===csys&&j===world)g=s.grid;else try{g=(JSON.parse(localStorage.getItem(savKey(k,j)))||{}).grid}catch(e){}g=g||{};let m=0;for(const q in g)m=Math.max(m,g[q]);return m}
+function topTier(j,k){if(k===undefined)k=csys;let g;if(k===csys&&j===world)g=s.grid;else try{g=(JSON.parse(LS.getItem(savKey(k,j)))||{}).grid}catch(e){}g=g||{};let m=0;for(const q in g)m=Math.max(m,g[q]);return m}
 let toastT=0;
 function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;void e.offsetWidth;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)}
 function checkUnlocks(){
@@ -564,7 +708,7 @@ function theme(i){const r=document.documentElement.style,p=WORLDS[i].p;r.setProp
 function enterWorld(i){
   save();world=i;KEY=worldKey(i);
   s=JSON.parse(JSON.stringify(DEF));
-  try{const r=localStorage.getItem(KEY);if(r)Object.assign(s,JSON.parse(r))}catch(e){}
+  try{const r=LS.getItem(KEY);if(r)Object.assign(s,JSON.parse(r))}catch(e){}
   if(s.top<s.max)s.top=s.max;
   frac=0;fr=0;hits=[];sel=-1;tab='up';prev='home';
   theme(i);$('wname').textContent=wn(i);
@@ -572,9 +716,10 @@ function enterWorld(i){
   draw();paintFarm();checkUnlocks();
 }
 function wipeAll(){ // erases every planet: all saves, all unlocks, back to the first planet with fresh stats
-  try{for(let k=0;k<6;k++){for(let i=0;i<6;i++){localStorage.removeItem(k?'112123-s'+k+'-save-'+i:(i?'112123-save-'+i:'112123-save'));localStorage.removeItem('112123-seen-'+i)}localStorage.removeItem(k?'112123-s'+k+'-unlocked':'112123-unlocked')}}catch(e){}
+  try{LS.removeItem('112123-started')}catch(e){}
+  try{for(let k=0;k<6;k++){for(let i=0;i<6;i++){LS.removeItem(k?'112123-s'+k+'-save-'+i:(i?'112123-save-'+i:'112123-save'));LS.removeItem('112123-seen-'+i)}LS.removeItem(k?'112123-s'+k+'-unlocked':'112123-unlocked')}}catch(e){}
   if(csys!==0)applySystem(0);
-  seen.fill(false);seen[0]=true;hudUpdate();try{localStorage.removeItem('112123-sys-unlocked')}catch(e){}gUnl.fill(UNLOCK_ALL);gUnl[0]=true;gs.forEach((_,k)=>paintSys(k));
+  seen.fill(false);seen[0]=true;hudUpdate();try{LS.removeItem('112123-sys-unlocked')}catch(e){}gUnl.fill(UNLOCK_ALL);gUnl[0]=true;gs.forEach((_,k)=>paintSys(k));
   world=0;fc=0;KEY=worldKey(0);s=JSON.parse(JSON.stringify(DEF));
   frac=0;fr=0;hits=[];sel=-1;tab='up';prev='home';hov=-1;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='up'));
@@ -583,7 +728,7 @@ function wipeAll(){ // erases every planet: all saves, all unlocks, back to the 
 }
 function info(i){
   if(i===world)return tr('here')+' · '+tr('max')+' '+s.max+(DUAL?'/'+s.top:'');
-  try{const o=JSON.parse(localStorage.getItem(worldKey(i)));if(o)return tr('max')+' '+o.max+(DUAL?'/'+(o.top||o.max):'')}catch(e){}
+  try{const o=JSON.parse(LS.getItem(worldKey(i)));if(o)return tr('max')+' '+o.max+(DUAL?'/'+(o.top||o.max):'')}catch(e){}
   return tr('unv');
 }
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
@@ -598,6 +743,9 @@ function glowTexG(){ // the halo around a galaxy shape: a bright hug close to th
 }
 function sprite(gt,color,op,sz){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(sz,sz,1);return sp}
 const DIST=()=>72/Math.min(1,Math.sqrt(cam.aspect));
+const FACE_BASE=470; // the cube size (px) the face layouts were designed for
+function faceScale(){document.documentElement.style.setProperty('--z',Math.max(.5,Math.min(1,.92*Math.min(innerWidth,innerHeight)/FACE_BASE)).toFixed(3))}
+faceScale();addEventListener('resize',faceScale);
 function resize(){if(!R)return;R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 function initSpace(){
   if(ready||typeof THREE==='undefined')return;
@@ -707,7 +855,7 @@ function place(dt){cubes.forEach((c,i)=>{c.a+=dt*c.sp;c.g.position.set(Math.cos(
 // inner view: the camera rides in the cube's own frame (its real tumble in space, plus whatever face the css cube is turned to),
 // so the solar system behind the game turns exactly as the cube does. fov/distance copy the css perspective so the glow lines up.
 function inner(){
-  const c=cubes[fc],mob=matchMedia('(max-width:520px),(pointer:coarse) and (max-width:900px)').matches,S=mob?Math.max(innerWidth,innerHeight):.92*Math.min(innerWidth,innerHeight);
+  const c=cubes[fc],S=.92*Math.min(innerWidth,innerHeight);
   const t=getComputedStyle($('cube')).transform,m=t&&t!=='none'?t.slice(t.indexOf('(')+1).match(/-?[\d.]+(?:e[-+]?\d+)?/g).map(Number):null;
   if(!m)QR.identity();
   else if(m.length===16){M4.set(m[0],-m[4],m[8],0,-m[1],m[5],-m[9],0,m[2],-m[6],m[10],0,0,0,0,1);QR.setFromRotationMatrix(M4)} // css (y down) -> three (y up)
@@ -765,7 +913,7 @@ function tipHTML(tip,i,nm){ // diagonal + underline are one continuous path, as 
 }
 function stateOf(i){
   if(i===world)return s;
-  try{const o=JSON.parse(localStorage.getItem(worldKey(i)));if(o)return {cur:o.cur||0,max:o.max||1,top:o.top||o.max||1}}catch(e){}
+  try{const o=JSON.parse(LS.getItem(worldKey(i)));if(o)return {cur:o.cur||0,max:o.max||1,top:o.top||o.max||1}}catch(e){}
   return {cur:0,max:1,top:1};
 }
 function drawFace(i){ // paints the text of the cube's game screen onto a transparent overlay on its front face
@@ -781,8 +929,7 @@ function drawFace(i){ // paints the text of the cube's game screen onto a transp
   c.tex.needsUpdate=true;
 }
 function finalDist(c){ // camera distance at which the cube's front face fills the screen exactly like the game does
-  const mob=matchMedia('(max-width:520px),(pointer:coarse) and (max-width:900px)').matches;
-  const sp=mob?Math.max(innerWidth,innerHeight):.92*Math.min(innerWidth,innerHeight);
+  const sp=.92*Math.min(innerWidth,innerHeight);
   return c.size/2+c.size*innerHeight/(2*sp*.5206);
 }
 function leaveCube(){ // camera pulls out of the cube's own frame to the outer view
@@ -794,16 +941,17 @@ function leaveCube(){ // camera pulls out of the cube's own frame to the outer v
   $('space').classList.add('on');
   run(1900,e=>{c.g.getWorldPosition(wp);tgt.lerpVectors(wp,ORIGIN,e);dist=d0+(DIST()-d0)*e;az=.6*e;el=.38*e;bl=1-e},()=>{bl=0});
 }
-function flyTo(i){ // camera dives from the outer view into the cube's own frame
+function flyTo(i,dur,intro){ // camera dives from the outer view into the cube's own frame
   if(anim||!seen[i])return; // locked planets can't be entered
   const c=cubes[i],wp=new THREE.Vector3(),a0=((az+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,f={t:tgt.clone(),d:dist,el:el},d1=finalDist(c),A=$('app');
-  let sw=false,fd=false;hov=-1;fc=i;diving=true;$('space').classList.add('dv');drawFace(i);A.style.transition='none';A.style.opacity=0;
-  run(1500,(e,k)=>{
+  let sw=false,fd=false,ie=false;hov=-1;fc=i;diving=true;$('space').classList.add('dv');drawFace(i);A.style.transition='none';A.style.opacity=0;
+  run(dur||1500,(e,k)=>{
     c.g.getWorldPosition(wp);tgt.lerpVectors(f.t,wp,e);
     dist=f.d+(d1-f.d)*e;az=a0*(1-e);el=f.el*(1-e);bl=e;
     if(k>.6&&!sw){sw=true;enterWorld(i)}
+    if(intro&&k>.45&&!ie){ie=true;introEnd()} // the bars slide away while the game fades in
     if(k>.86&&!fd){fd=true;A.style.transition='opacity .35s';A.style.opacity='';$('space').classList.remove('on')} // game fades in over the live sky
-  },()=>{spaceOn=false;bl=0;tgt.set(0,0,0);dist=DIST()})
+  },()=>{spaceOn=false;bl=0;tgt.set(0,0,0);dist=DIST();if(intro&&!ie){ie=true;introEnd()}})
 }
 
 // ---- main menu: the solar system folds up into a cube at the side; every face looks into a different solar system ----
@@ -819,7 +967,7 @@ function sysWorlds(k){ // palettes of a system: its sun's hue, each planet drift
 }
 function applySystem(k){ // swaps in a system's planets, sun and unlocks without touching saves
   const old=csys;csys=k;const W=sysWorlds(k);WORLDS.splice(0,WORLDS.length,...W.map(w=>({n:w.n,p:w.p.slice()})));
-  let u=[];try{u=JSON.parse(localStorage.getItem(unKey()))||[]}catch(e){}
+  let u=[];try{u=JSON.parse(LS.getItem(unKey()))||[]}catch(e){}
   seen.forEach((_,i)=>{seen[i]=(i===0&&sysOpen(k))||u.includes(i)});hudUpdate();
   if(!ready)return;
   if(mMini&&mMini[old]&&cubes.length)mMini[old].cs.forEach((p,i)=>{p.a=cubes[i].a;p.q.copy(cubes[i].q)}); // the system we leave keeps its planets where they were
@@ -858,6 +1006,7 @@ const SYS=[{bg:'#030816',sun:0xffb347,sr:1.8,pl:[[5,.6,'#3cf0ff'],[9,.8,'#b04bff
  {bg:'#0a0903',sun:0xffd36b,sr:1.9,ring:2,pl:[[6,.6,'#e6c27a'],[10,.8,'#d89a4a'],[16,1.5,'#e8cf9a'],[23,.9,'#b07a3a']]},
  {bg:'#030d0b',sun:0xc8ffb0,sr:1.6,pl:[[4.5,.4,'#7fe3b0'],[7,.5,'#3bbf8f'],[10,.45,'#a6f0c8'],[13.5,.6,'#1f8f7a'],[17.5,.5,'#79d6a0'],[22,.7,'#2fa58a']]},
  {bg:'#0a0414',sun:0xd9a0ff,sr:2.0,ring:1,pl:[[7,1.1,'#c9a0ff'],[13,1.4,'#8a5cff'],[20,.7,'#e5b8ff']]}];
+let mLogo,mLg=0,mLgT=0,mFi=1,mLgO=1,mLgOn=false,QLg,ELg,mFar,mMx=1; // the opening logo: a wire cube with an octahedron inside, drawn in the menu scene. mLg: 1 = logo pose, 0 = the menu cube's own pose. mFi: how far the real cube has faded in
 let mOut=false,FXM=null,FXS,FXC,FXR,FXV,mDk=0,mVy=0,mVp=0,mLy=0,mLp=0,gPen=0,mDv=0,mDiving=false,mSetK=0,setOpen=false,menuOn=false,mU=1,mAz=.6,mEl=.38,mHov=-1,mG,mCube,mScene,mRT,mMini,mHex,mSpinQ,mQt,mAx,mTT=0,mEdges,mEdgeB,mEdgeW,rtCam,MGT,mats6,mdrag=null,QA,mEu,mQ,PX,mSpinA=0,mSpinAx,mSpinQ2,mFaceV,QAf,gGo=false,mGalFace=false,gPos,gQ,gOT=null,mGF=0,mGalIn=false,mBr=null; // mGF: the side of the cube that carries the galaxy while it opens or closes. mGalIn: it is opening (galaxy entry), so it must not be dropped when it is out of view. mBr: eased brightness of the six sides
 const mrot={yaw:.7,pitch:.45},mptr={x:0,y:0,in:false};
 const PRAD=[7,13,21,29,39,50],PSZ=[1.2,1,1.4,.9,1.3,1.1],PINC=[0,.35,-.28,.5,-.42,.22],PSPIN=[.6,-.25,.42,.9,-.5,.3]; // the same orbits, sizes, tilts and spins as the real system
@@ -884,10 +1033,42 @@ function miniPlace(m,dt,cp){ // same motion and lighting as place(), for a previ
   m.cs.forEach(c=>{c.a+=dt*c.sp;c.g.position.set(Math.cos(c.a)*c.rad,Math.sin(c.a)*c.rad*Math.sin(c.inc),Math.sin(c.a)*c.rad*Math.cos(c.inc));qE.setFromAxisAngle(c.ax,dt*c.spin);c.q.premultiply(qE);c.m.quaternion.copy(c.q);shadeCube(c,cp);c.gl.material.opacity=.45*c.gk});
   m.g1.scale.setScalar(14+Math.sin(tt*1.6)*.7);
 }
-function refreshMinis(){ // locked planets are grey in the previews too, exactly like in the real system
-  if(!mMini)return;
-  mMini.forEach((m,k)=>{if(!m)return;let u=[];try{u=JSON.parse(localStorage.getItem(k?'112123-s'+k+'-unlocked':'112123-unlocked'))||[]}catch(e){}const W=sysWorlds(k);
+function refreshMinis(n){ // locked planets are grey in the previews too, exactly like in the real system (n: another file's planets, for its preview)
+  if(!mMini)return;n=n||SLOT;
+  mMini.forEach((m,k)=>{if(!m)return;let u=[];try{u=JSON.parse(rawSlot(n,k?'112123-s'+k+'-unlocked':'112123-unlocked'))||[]}catch(e){}const W=sysWorlds(k);
     m.cs.forEach((c,i)=>{c.un=i===0||u.includes(i);c.edge.material.color.set(c.un?W[i].p[0]:'#b9bcc6');c.gl.material.color.set(c.un?W[i].p[0]:'#9a9ea8')})});
+}
+function logoSegs(){ // a cube and, inside it, an octahedron whose six points touch the centres of the cube's six sides. [from, to, draw delay in s]
+  const C=[],O=[[.5,0,0],[-.5,0,0],[0,.5,0],[0,-.5,0],[0,0,.5],[0,0,-.5]],S=[];let n=0;
+  for(let i=0;i<8;i++)C.push([i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5]);
+  for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const x=i^j;if(x===1||x===2||x===4)S.push([C[i],C[j],n++*.07,i,j])}
+  n=0;for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)if((i>>1)!==(j>>1))S.push([O[i],O[j],.95+n++*.05,-1,-1]);
+  return S;
+}
+function makeLogo(){ // the logo as thick lines in the menu scene (every segment is a screen-space ribbon, grown from its start to its end)
+  QLg=new THREE.Quaternion();ELg=new THREE.Euler();
+  const S=logoSegs(),n=S.length,pos=new Float32Array(n*12),ab=new Float32Array(n*12),q=new Float32Array(n*8),dl=new Float32Array(n*4),ij=new Float32Array(n*8),ix=[];
+  S.forEach((s,i)=>{for(let v=0;v<4;v++){const o=i*4+v;pos.set(s[0],o*3);ab.set(s[1],o*3);q[o*2]=v>>1;q[o*2+1]=v&1?1:-1;dl[o]=s[2];ij[o*2]=s[3];ij[o*2+1]=s[4]}const b=i*4;ix.push(b,b+1,b+2,b+1,b+3,b+2)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aB',new THREE.BufferAttribute(ab,3));g.setAttribute('aQ',new THREE.BufferAttribute(q,2));g.setAttribute('aD',new THREE.BufferAttribute(dl,1));g.setAttribute('aIJ',new THREE.BufferAttribute(ij,2));g.setIndex(ix);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendEquation:THREE.MaxEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,uniforms:{uH:{value:new Float32Array(8)},uRes:{value:new THREE.Vector2(1,1)},uT:{value:0},uW:{value:3},uO:{value:1}},
+    vertexShader:'attribute vec3 aB;attribute vec2 aQ,aIJ;attribute float aD;uniform float uH[8];uniform vec2 uRes;uniform float uT,uW;varying float vA,vL;varying vec2 vP;'
+    +'void main(){float p=clamp((uT-aD)/.8,0.,1.);p=1.-pow(1.-p,3.);mat4 M=projectionMatrix*modelViewMatrix;'
+    +'vec4 ca=M*vec4(position,1.),cf=M*vec4(aB,1.),cb=M*vec4(mix(position,aB,p),1.);'
+    +'vec2 sa=ca.xy/ca.w*uRes*.5,sf=cf.xy/cf.w*uRes*.5,sb=cb.xy/cb.w*uRes*.5;vec2 d=normalize(sf-sa),n=vec2(-d.y,d.x);float len=length(sb-sa),ex=uW+1.;'
+    +'bool e=aQ.x>.5;vec4 c=e?cb:ca;vec2 s=(e?sb:sa)+n*aQ.y*ex+d*(e?ex:-ex);vP=vec2(e?len+ex:-ex,aQ.y*ex);vL=len;'
+    +'float h=0.;if(aIJ.x>-.5)h=max(uH[int(aIJ.x+.5)],uH[int(aIJ.y+.5)]);vA=step(.001,p)*(1.-h);gl_Position=vec4(s/(uRes*.5)*c.w,c.z,c.w);}',
+    fragmentShader:'uniform float uO,uW;varying float vA,vL;varying vec2 vP;void main(){vec2 q=vec2(max(0.,max(-vP.x,vP.x-vL)),vP.y);float a=clamp(uW-length(q)+.5,0.,1.)*uO*vA;gl_FragColor=vec4(a,a,a,a);}'}));
+  m.frustumCulled=false;m.renderOrder=9;m.visible=false;return m;
+}
+function buildLogoSvg(){ // the same logo as flat lines, for beside the title: seen from a little below, with the three edges at the far corner left out
+  const S=logoSegs(),yaw=.7,pit=-.55,rol=.15,D=3;
+  const R=p=>{let [x,y,z]=p,c=Math.cos(yaw),s=Math.sin(yaw);[x,z]=[c*x+s*z,-s*x+c*z];c=Math.cos(pit);s=Math.sin(pit);[y,z]=[c*y-s*z,s*y+c*z];c=Math.cos(rol);s=Math.sin(rol);[x,y]=[c*x-s*y,s*x+c*y];return [x,y,z]};
+  let far=null,fz=1e9;for(let i=0;i<8;i++){const p=[i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5],z=R(p)[2];if(z<fz){fz=z;far=p}}
+  const P=p=>{const r=R(p),k=D/(D-r[2]);return [r[0]*k,-r[1]*k]},near=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<.01;
+  const L=S.filter(s=>!(s[3]&&(near(s[0],far)||near(s[1],far)))).map(s=>[P(s[0]),P(s[1]),s[2]]);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  L.forEach(l=>[l[0],l[1]].forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}));
+  const k=100/(y1-y0),pd=3,e=$('mLogo');e.setAttribute('viewBox',(-pd)+' '+(-pd)+' '+((x1-x0)*k+2*pd).toFixed(2)+' '+(100+2*pd));
+  e.innerHTML=L.map(l=>{const ax=(l[0][0]-x0)*k,ay=(l[0][1]-y0)*k,bx=(l[1][0]-x0)*k,by=(l[1][1]-y0)*k;return '<line x1="'+ax.toFixed(2)+'" y1="'+ay.toFixed(2)+'" x2="'+bx.toFixed(2)+'" y2="'+by.toFixed(2)+'" style="--l:'+(Math.hypot(bx-ax,by-ay)+.5).toFixed(2)+';--d:'+(l[2]*.6).toFixed(2)+'s"/>'}).join('');
 }
 function initMenu(){
   mSpinQ=new THREE.Quaternion();mQt=new THREE.Quaternion();mAx=new THREE.Vector3(0,1,0);MGT=glowTex();QA=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-Math.PI/2);QAf=PFACE.map(f=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(f[3],f[4],f[5]),new THREE.Vector3(f[6],f[7],f[8]),new THREE.Vector3(f[0],f[1],f[2]))).invert()); // the pose that turns face k square to the viewer
@@ -909,7 +1090,7 @@ function initMenu(){
     const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(c[0]-d[0],c[1]-d[1],c[2]-d[2]),new THREE.Vector3(c[0]+d[0],c[1]+d[1],c[2]+d[2])]),mEdgeB);
     ln.userData={i:i,j:j};mCube.add(ln);mEdges.push(ln);
   }
-  mG=new THREE.Group();mG.add(mCube);
+  mG=new THREE.Group();mG.add(mCube);mLogo=makeLogo();mG.add(mLogo);
   mScene=new THREE.Scene();mScene.background=new THREE.Color(0x030816);
   // hexagonal grid backdrop: a full-screen shader drawn first. very dark blue with a soft vignette, a grid exactly one device pixel wide,
   // and every cell shaded a little differently (fixed per cell, so nothing crawls or flickers)
@@ -950,7 +1131,7 @@ function mMove(e){if(galOn){gMove(e);return}
   }
   cv.style.cursor=mdrag?'grabbing':mHov>=0?(mHov===csys?'pointer':'not-allowed'):'grab';
 }
-function mUp(e){if(galOn){gUp(e);return}const d=mdrag;mdrag=null;if(!d||d.moved||anim)return;const f=mPick(e.clientX,e.clientY);if(f<0)return;if(f===csys)menuEnter()} // only the loaded system's side opens; other systems are entered from the galaxy view // with the picker open a click selects that side; clicking the selected live side enters it
+function mUp(e){if(galOn){gUp(e);return}const d=mdrag;mdrag=null;if(!d||d.moved||anim)return;const f=mPick(e.clientX,e.clientY);if(f<0)return;if(f===csys)menuPlay()} // only the loaded system's side opens; other systems are entered from the galaxy view // with the picker open a click selects that side; clicking the selected live side enters it
 // ---- portal faces ----
 // every side of the cube is a real window into its own 3D space. the world behind a face is drawn by a camera that is the viewer's own camera carried
 // through the face: same position and angle relative to the face, but expressed in the destination world's frame. the result is shown at the same screen
@@ -1018,7 +1199,7 @@ const GAL=[
  {geo:()=>new THREE.IcosahedronGeometry(1.1),c:['#a6f0c8','#3bbf8f','#0f6a5a'],r:37,s:4.6},
  {geo:()=>new THREE.CylinderGeometry(.85,.85,1.3,6,1),c:['#e5b8ff','#8a5cff','#3a1a9a'],r:30,s:4.2}];
 const UNLOCK_ALL=false; // all six solar systems can be entered; set to false to bring back the lock (unlockSys(k) opens one)
-const gUnl=GAL.map((_,k)=>{try{return UNLOCK_ALL||k===0||(JSON.parse(localStorage.getItem('112123-sys-unlocked'))||[]).includes(k)}catch(e){return k===0}});
+const gUnl=GAL.map((_,k)=>{try{return UNLOCK_ALL||k===0||(JSON.parse(LS.getItem('112123-sys-unlocked'))||[]).includes(k)}catch(e){return k===0}});
 let gLA=0,gLE=0,gMq=null,gcl=false,galOn=false,gb=0,gSel=-1,gk=0,gd=20,gT=0,gFO,gFO0,gDO=0,gDO0=0,gFT=9,gRamp=1,gUi=1,gLive=false,GS,gs=[],GSb,GBG,GLM,GQs,GQc,BH0,BHQ1,BHQ2,BHE1,BHE2,BLB,BLC,BQs,BQm,GV,GU,fp,GRT,GMAT,GVC,GM,GP,GQ,GQd,GSc,GZ,EV,gAz=.6,gEl=.38;
 const grot={yaw:.7,pitch:.42};
 let DRT,DRT2,DFXM,DFXS,gTk=0,gDiv=false; // gTk: the shape the camera is diving into (0 = the cube). DRT/DRT2/DFXM: buffers and shader of the dive's warp effect
@@ -1027,7 +1208,7 @@ let gHud=-1,gLand=false,GPT=null,GLN=null,gVPc=null,gVPp=null,gStT=0,gStOk=false
 const gDive=k=>{const t=Math.pow(k,1.2);return t*t*t*(t*(t*6-15)+10)}; // the dive's own curve: a hard push into a short burst, then a clean stop. same 2.5s, but the middle moves ~2x the average speed
 const gSm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 function paintSys(k){const g=gs[k];if(!g)return;const u=gUnl[k],c=GAL[k].c;if(g.mat.uniforms&&k)g.mat.uniforms.b.value=u?.85:.3;if(g.mat.color)g.mat.color.set(u?c[1]:'#7d818c');g.edge.material.color.set(u?c[0]:'#b9bcc6');g.gl.material.color.set(u?c[0]:'#9a9ea8')}
-function unlockSys(k){gUnl[k]=true;try{localStorage.setItem('112123-sys-unlocked',JSON.stringify(gUnl.map((u,j)=>u?j:-1).filter(j=>j>0)))}catch(e){}paintSys(k);pRender()}
+function unlockSys(k){gUnl[k]=true;try{LS.setItem('112123-sys-unlocked',JSON.stringify(gUnl.map((u,j)=>u?j:-1).filter(j=>j>0)))}catch(e){}paintSys(k);pRender()}
 function initGal(){
   GV=new THREE.Vector3();GU=new THREE.Vector3();fp=new THREE.Vector3();gFO=new THREE.Vector3();gFO0=new THREE.Vector3();EV=new THREE.Vector3();GM=new THREE.Matrix4();GP=new THREE.Vector3();GSc=new THREE.Vector3();GQ=new THREE.Quaternion();GQd=new THREE.Quaternion();GZ=new THREE.Vector2();GVC=new THREE.PerspectiveCamera(55,1,.1,3000);GRT=new THREE.WebGLRenderTarget(2,2);
   GMAT=new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,uniforms:{t:{value:GRT.texture},res:{value:new THREE.Vector2(1,1)},b:{value:.85},ctr:{value:new THREE.Vector2(0,0)},rad:{value:1e6},fx:{value:1}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 res,ctr;uniform float b,rad,fx;void main(){vec2 p=gl_FragCoord.xy-ctr;float r=length(p)/rad,f=smoothstep(.4,1.,r);f*=f*fx;float s=1.-.13*f,ca=.026*f;vec2 o=ctr/res,d=p/res;vec3 c=vec3(texture2D(t,o+d*(s-ca)).r,texture2D(t,o+d*s).g,texture2D(t,o+d*(s+ca)).b);gl_FragColor=vec4(c*b,1.);}'}); // the outermost cube's faces show this
@@ -1297,7 +1478,7 @@ function gPortal(A){ // the cube is a window: the live solar system is drawn thr
   GQd.setFromRotationMatrix(M4.lookAt(Vo.set(Math.cos(gEl)*Math.sin(gAz),Math.sin(gEl),Math.cos(gEl)*Math.cos(gAz)),ORIGIN,Y1));
   GVC.position.copy(GP).applyQuaternion(GQd).multiplyScalar(DIST()/(.5+.922/Math.max(1,A)));GVC.quaternion.copy(GQd).multiply(GQ);
   GVC.fov=cam.fov;GVC.aspect=A;GVC.updateProjectionMatrix();GVC.updateMatrixWorld(true);
-  if(csys!==0&&mMini&&mMini[0]){miniPlace(mMini[0],1/60,GVC.position);R.setRenderTarget(GRT);R.render(mMini[0].sc,GVC)}else{R.setRenderTarget(GRT);R.render(T,GVC)}
+  if((csys!==0||pvSwap)&&mMini&&mMini[0]){miniPlace(mMini[0],1/60,GVC.position);R.setRenderTarget(GRT);R.render(mMini[0].sc,GVC)}else{R.setRenderTarget(GRT);R.render(T,GVC)}
 }
 function gStars(back,h){ // back=1: the specks behind the black hole (drawn into the sky, so they bend); 0: the ones in front, drawn crisp on top
   if(!GPT)return;const u=GPT.material.uniforms,l=GLN.material.uniforms;
@@ -1407,6 +1588,7 @@ function galFrame(dt){
   const dd=Math.exp(Math.log(Dv)*(1-gk)+(Math.log(gd)+gDO)*gk),cp=Math.cos(grot.pitch);
   cam.position.set(Vt.x+dd*cp*Math.sin(grot.yaw),Vt.y+dd*Math.sin(grot.pitch),Vt.z+dd*cp*Math.cos(grot.yaw));
   cam.up.set(0,1,0);cam.fov=55;cam.updateProjectionMatrix();cam.lookAt(Vt);cam.updateMatrixWorld();
+  if(introOn&&introStage===2)introCam(); // the cutscene takes the camera, and hands it back exactly where the normal view would have it
   const w=0; // slide the view so the galaxy sits beside the menu text (landscape) or below it (portrait)
   if(A>=1)cam.position.addScaledVector(Vo.setFromMatrixColumn(cam.matrixWorld,0),-w*A*.4);else cam.position.addScaledVector(Vo.setFromMatrixColumn(cam.matrixWorld,1),w*.45);
   if(gb>0){ // gb: 0 = free view of the galaxy, 1 = riding the outermost cube's own frame, one face filling the screen (that is the real solar system view)
@@ -1418,7 +1600,7 @@ function galFrame(dt){
     Vu.applyQuaternion(ct.m.quaternion);Qa.setFromUnitVectors(Y1,Vu);Qb.identity().slerp(Qa,gSm(0,.9,gb));cam.up.set(0,1,0).applyQuaternion(Qb);cam.lookAt(Vt);
     cam.fov=55;cam.updateProjectionMatrix();
     { // the effects follow how fast the picture is really zooming (the shape's apparent size changing from frame to frame), so they peak, ease and stop exactly with the motion
-      const z=Math.log(ct.m.scale.x/Math.max(cam.position.distanceTo(IC),1e-3)),Zt=Math.max(.3,Math.log(lo/(ct.s*ct.h*dl))),pk=(gFast?2.1:3)*Zt/Math.max(.5,anim?anim.dur/1000:2.5);
+      const z=Math.log(ct.m.scale.x/Math.max(cam.position.distanceTo(IC),1e-3)),Zt=Math.max(.3,Math.log(lo/(ct.s*ct.h*dl))),pk=(gFast?2.1:3)*Zt/Math.max(.5,introOn?2.8:(anim?anim.dur/1000:2.5));
       const rate=gZp===null||dt<=0?0:Math.abs(z-gZp)/dt;gZp=z;
       gSpd+=(Math.min(1,rate/pk)-gSpd)*Math.min(1,dt*14);
     }
@@ -1458,7 +1640,7 @@ function galFrame(dt){
     tip.style.left=(mptr.x+12)+'px';tip.style.top=(mptr.y-8)+'px';tip.style.opacity=1;
   }else{tip.style.opacity=0;tip.dataset.i=-2}
 }
-function galEnter(){if(setOpen)return; // cube menu -> galaxy, the exact reverse of galExit: the side of the cube that is turned furthest away becomes the galaxy, swings round and opens until it fills the screen, and the galaxy view carries on from that same picture
+function galEnter(cb,manual){if(setOpen)return; // cube menu -> galaxy, the exact reverse of galExit: the side of the cube that is turned furthest away becomes the galaxy, swings round and opens until it fills the screen, and the galaxy view carries on from that same picture
   if(anim||!menuOn||galOn||!gs.length)return;
   if(csys!==0)loadSystem(0); // the cube inside the galaxy is the real system, so that is the one that has to be loaded
   const L=mLay(),A=cam.aspect,Dv=Math.max(180,100/(.5206*Math.min(1,A)));
@@ -1470,12 +1652,14 @@ function galEnter(){if(setOpen)return; // cube menu -> galaxy, the exact reverse
   }
   const cp=Math.cos(grot.pitch);gPos.set(Dv*cp*Math.sin(grot.yaw),Dv*Math.sin(grot.pitch),Dv*cp*Math.cos(grot.yaw));gQ.setFromRotationMatrix(M4.lookAt(gPos,ORIGIN,Y1)); // the galaxy view's own opening camera: the window shows exactly what the view will show
   mHov=-1;mGF=bk;mGalFace=true;mGalIn=true;mSpinA=1;gk=0;gSel=-1;
-  run(2000,e=>{mU=1-e},()=>{
+  const fin=()=>{
     mSpinA=0;mGalFace=false;mGalIn=false;
     galOn=true;gb=0;gk=0;mHov=-1;gSel=0;gd=gs[0].s*5.5;
     gFO.set(0,0,0);gFO0.set(0,0,0);gDO=0;gDO0=0;gFT=9;gRamp=0;gUi=0; // the camera starts its glide from rest and the picker fades in
-    $('menu').classList.add('pk');pRender();
-  });
+    $('menu').classList.add('pk');pRender();if(typeof cb==='function')cb();
+  };
+  if(manual)return fin; // the cutscene drives the turn itself, as part of one long move
+  run(2000,e=>{mU=1-e},fin);
 }
 function galExit(){ // galaxy -> cube menu: the galaxy becomes one face of the cube, which pulls away and spins until that face is out of view
   if(anim||!galOn)return;
@@ -1488,7 +1672,7 @@ function galEnterSys(k){ // another solar system: the galaxy turns into a face o
   if(anim||!galOn)return;
   loadSystem(k);gGo=true;galExit();
 }
-function galPlay(k){ // dive into a solar system straight from the galaxy: the camera rides into the shape, the system opens through it and takes over the whole screen, then the real view continues unchanged
+function galPlay(k,cb){ // dive into a solar system straight from the galaxy: the camera rides into the shape, the system opens through it and takes over the whole screen, then the real view continues unchanged
   if(anim||!galOn)return;
   k=typeof k==='number'?k:Math.max(0,gSel);if(k<0||k>=gs.length||!gUnl[k])return;
   mHov=-1;if(csys!==0)loadSystem(0);
@@ -1500,6 +1684,7 @@ function galPlay(k){ // dive into a solar system straight from the galaxy: the c
   gFast=true;run(2500,(e,k)=>{gb=gDive(k)},()=>{gFast=false;gPen=0;$('diskFx').style.opacity=0;gSel=-1;gk=0;if(k)loadSystem(k);pRender();
     galOn=false;menuOn=false;spaceOn=true;diving=false;$('space').classList.remove('dv');az=gLA;el=gLE;tgt.set(0,0,0);bl=0;dist=DIST();hov=-1;mHov=-1;gb=0;gTk=0;gDiv=false;gLive=false;hudUpdate();
     $('space').classList.remove('menu','land');gLand=false;$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;
+    if(typeof cb==='function')cb();
   });
 }
 function toGalaxy(){ // zoom out of the solar system (any of them): the very same view becomes the window of its shape, and the camera pulls straight away from it
@@ -1548,15 +1733,17 @@ function fxPass(sv){
   R.setRenderTarget(null);R.render(FXS,FXC);
 }
 function menuFrame(dt){
+  if(proOn){proFrame(dt);return}
   if(galOn){galFrame(dt);return}
   if(gPen){gPen=0;$('diskFx').style.opacity=0}
   const L=mLay(),A=cam.aspect;
   mAz+=dt*.035;
   // rotation momentum: the speed of a drag is remembered and carries on after letting go, and the idle spin keeps going into the dive, fading out over the first part of it instead of freezing the moment play is pressed
-  let mk=anim?0:1;if(anim&&mDiving){const kd=Math.min(1,(performance.now()-anim.s)/anim.dur);mk=mOut?Math.pow(Math.min(1,kd/.7),2):Math.pow(Math.max(0,1-kd/.7),2)}
+  let mk=anim&&!mLgOn?0:1;if(anim&&mDiving){const kd=Math.min(1,(performance.now()-anim.s)/anim.dur);mk=mOut?Math.pow(Math.min(1,kd/.7),2):Math.pow(Math.max(0,1-kd/.7),2)}
   if(mdrag){const iv=Math.min(1,dt*14);mVy+=((mrot.yaw-mLy)/Math.max(dt,1e-3)-mVy)*iv;mVp+=((mrot.pitch-mLp)/Math.max(dt,1e-3)-mVp)*iv;mVy=Math.max(-8,Math.min(8,mVy));mVp=Math.max(-8,Math.min(8,mVp))}
-  else if(anim&&!mDiving){mVy=mVp=0}
+  else if(anim&&!mDiving&&!mLgOn){mVy=mVp=0}
   mLy=mrot.yaw;mLp=mrot.pitch;
+  pvStep(dt);
   if(!mdrag&&mk>0){
     mrot.yaw+=mVy*dt*mk;mrot.pitch=Math.max(-1.2,Math.min(1.2,mrot.pitch+mVp*dt*mk));
     const dc=Math.exp(-dt*(anim?1.2:2.6));mVy*=dc;mVp*=dc; // lets go gently on its own, a little slower while diving so it is still turning as it goes in
@@ -1564,32 +1751,62 @@ function menuFrame(dt){
   } // idle spin: a slow turn about the vertical plus a tumble about an axis that keeps wandering, so the cube turns on all three axes
   mEu.set(mrot.pitch,mrot.yaw,0,'YXZ');mQ.setFromEuler(mEu).multiply(mSpinQ);
   const fk=mGalFace?mGF:csys; // the side that turns square to the viewer: the live system's, or the one carrying the galaxy
-  if(mSpinA>0&&mU<1){const th=mSpinA*1.0;mQt.setFromAxisAngle(mSpinAx,-th).multiply(QAf[fk]);mG.quaternion.copy(mQt).slerp(mQ,mU);mSpinQ2.setFromAxisAngle(mSpinAx,th*(1-mU));mG.quaternion.premultiply(mSpinQ2)}else mG.quaternion.copy(QAf[fk]).slerp(mQ,mU); // a gentle extra turn (about 60 degrees) that eases out to the resting pose; the start pose is pre-rotated so the live side still fills the screen at the first frame
+  if(mSpinA>0&&mU<1){const th=mSpinA*1.0;mQt.setFromAxisAngle(mSpinAx,-th).multiply(QAf[fk]);mG.quaternion.copy(mQt).slerp(mQ,mU);mSpinQ2.setFromAxisAngle(mSpinAx,th*(1-mU));mG.quaternion.premultiply(mSpinQ2)}else mG.quaternion.copy(QAf[fk]).slerp(mQ,mU);
+  if(pvK>0&&pvQ)mG.quaternion.slerp(pvQ,pvK); // while the pointer is on a saved file the cube turns to the side that carries its galaxy
+ // a gentle extra turn (about 60 degrees) that eases out to the resting pose; the start pose is pre-rotated so the live side still fills the screen at the first frame
   mG.position.set(L.x*mU,L.y*mU,L.zA*(1-mU));mG.scale.setScalar(L.S);
-  const dFill=L.S/(2*Math.max(A,1)*.5206); // how far the camera is from the live face when that face just fills the screen
+  const dFill=L.S/(2*Math.max(A,1)*.5206);
+  if(mLg>0){ // the opening logo: the cube is small and centred, and turns while it is drawn; it then moves straight to its resting place, growing and turning as it goes
+    const d=L.Dc-dFill,SL=.38*1.0412*d*Math.min(1,A)/1.5;
+    mG.position.multiplyScalar(1-mLg);mG.scale.setScalar(L.S*Math.pow(SL/L.S,mLg));
+    QLg.setFromEuler(ELg.set(-.55,.7+mLgT*.08,.15,'ZXY'));mG.quaternion.slerp(QLg,mLg);
+  }
   cam.fov=55+6*Math.pow(Math.sin(Math.PI*Math.min(1,mDk)),2); // a faint stretch of the lens as one bell over the whole dive, peaking with the speed and gone exactly on arrival
   cam.position.set(0,0,L.Dc-dFill*(1-Math.pow(1-DIVE_N,mDv)));cam.quaternion.identity();cam.up.set(0,1,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();mG.updateMatrixWorld(true);
   if(mptr.in&&!mdrag&&!anim)mHov=mPick(mptr.x,mptr.y);
   mFaceV.set(PFACE[fk][0],PFACE[fk][1],PFACE[fk][2]).applyQuaternion(mG.quaternion);const fcos=(mFaceV.x*(-mG.position.x)+mFaceV.y*(-mG.position.y)+mFaceV.z*(L.Dc-mG.position.z))/Math.max(1e-3,Math.hypot(mG.position.x,mG.position.y,L.Dc-mG.position.z)),fc=Math.max(0,Math.min(1,fcos*2.5-.2)); // how much the solar-system side still faces the viewer
+  if(pvOut&&(pvOutT+=dt)>2.5)mGalFace=false; // (never left hanging)
   if(mGalFace&&!mGalIn&&fcos<-.05)mGalFace=false; // the galaxy is not a real side of the cube: once it has turned out of view it is gone for good and the normal side takes its place
-  if(!mBr)mBr=[.95,.6,.6,.6,.6,.6];const kb=Math.min(1,dt*8);for(let k=0;k<6;k++){const r=k===csys?.95:.6;mBr[k]+=(r-mBr[k])*kb;mats6[k].uniforms.b.value=k===fk?mBr[k]+(1-mBr[k])*(1-mU)*fc:mBr[k]} // eased, so the live side changing hands never flashes // once it has turned away, every side is back to its normal look // no hover highlight on the faces: only the blue edge outline stands out // the live face is at full brightness once it fills the screen, like the real view
+  if(!mBr)mBr=[.95,.6,.6,.6,.6,.6];const kb=Math.min(1,dt*8);for(let k=0;k<6;k++){const r=k===csys||(pvSlot&&mGalFace&&k===mGF)?.95:.6;mBr[k]+=(r-mBr[k])*kb;mats6[k].uniforms.b.value=k===fk?mBr[k]+(1-mBr[k])*(1-mU)*fc:mBr[k]} // eased, so the live side changing hands never flashes // once it has turned away, every side is back to its normal look // no hover highlight on the faces: only the blue edge outline stands out // the live face is at full brightness once it fills the screen, like the real view
+  if(pvSlot&&!mGalFace)pvDrop(); // the galaxy side has turned out of view: the cube is the ordinary cube again
+  if(mLgOn){ // the real cube fades in as the logo's lines fade out
+    mCube.visible=mFi>.001;mLogo.visible=mLgO>.001;mats6.forEach(m=>m.uniforms.b.value*=mFi);mEdgeB.opacity=.8*mFi;mEdgeW.color.setRGB(.502*mFi,.502*mFi,.502*mFi);
+    const u=mLogo.material.uniforms;R.getDrawingBufferSize(PX.sz);u.uRes.value.copy(PX.sz);u.uW.value=Math.max(1,Math.min(PX.sz.x,PX.sz.y)*.0035);u.uT.value=Math.max(0,mLgT-.3);u.uO.value=mLgO;
+    const zc=[];for(let i=0;i<8;i++){PX.v.set(i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5).applyMatrix4(mG.matrixWorld).applyMatrix4(cam.matrixWorldInverse);zc.push(PX.v.z/mG.scale.x)}
+    const H=u.uH.value,o=zc.map((z,i)=>i).sort((i,j)=>zc[i]-zc[j]);H.fill(0);{const x=Math.max(0,Math.min(1,(zc[o[1]]-zc[o[0]])/.18));H[o[0]]=x*x*(3-2*x)} // the corner furthest from the eye hides its three edges; when another takes over, the hand-over is gradual
+  }
   portals(dt);
   R.getDrawingBufferSize(PX.sz);mHex.material.uniforms.res.value.copy(PX.sz);mHex.material.uniforms.cs.value=110*R.getPixelRatio(); // hexagons about 110 css pixels wide, grid lines 1 device pixel
   if(mDiving)fxPass(Math.pow(Math.sin(Math.PI*Math.min(1,mDk)),2));else{R.setRenderTarget(null);R.render(mScene,cam)}
-  $('menu').style.opacity=(Math.max(0,Math.min(1,(mU-.55)/.4))*(1-Math.min(1,mSetK*2.2))).toFixed(3);
+  fK+=((fileOpen?1:0)-fK)*Math.min(1,dt*9);const mvis=Math.max(0,Math.min(1,(mU-.55)/.4));
+  $('menu').style.opacity=(mMx*mvis*(1-Math.min(1,mSetK*2.2))*(1-Math.min(1,fK*2.2))).toFixed(3);
+  $('files').style.opacity=(mvis*Math.max(0,(fK-.45)/.55)).toFixed(3);
   $('setp').style.opacity=(Math.max(0,Math.min(1,(mU-.55)/.4))*Math.max(0,(mSetK-.45)/.55)).toFixed(3);
+  { // the ui moves with the cube: the menu slides away as it fades, the settings slide in as they fade in (sideways, or up and down on a tall screen)
+    const tall=innerWidth<innerHeight,mo=Math.min(1,mSetK*2.2),si=1-Math.max(0,Math.min(1,(mSetK-.45)/.55)),D=Math.round(Math.min(innerWidth,innerHeight)*.1),mv=-mo*D,sv=si*D;
+    $('menu').style.translate=tall?'0 '+mv.toFixed(1)+'px':mv.toFixed(1)+'px 0';
+    $('setp').style.translate=tall?'0 '+sv.toFixed(1)+'px':sv.toFixed(1)+'px 0';
+  }
   const tip=$('tip');
   if(mHov>=0&&gUnl[mHov]&&!anim&&!mdrag){ // locked sides get no tooltip at all
     if(tip.dataset.i!=='m'+mHov){tip.dataset.i='m'+mHov;tipHTML(tip,mHov,sysName(mHov))}
     tip.style.left=(mptr.x+12)+'px';tip.style.top=(mptr.y-8)+'px';tip.style.opacity=1;
   }else{tip.style.opacity=0;tip.dataset.i=-2}
 }
-function startMenu(intro){ // opens on the solar system view, which folds up into the cube and slides to the side
+function startMenu(intro){ // opens on the logo, which is drawn, turns and moves straight to the cube's place at the side; the title appears and a new logo is drawn beside it
   if(!ready||!mats6)return;
-  menuOn=true;spaceOn=false;hov=-1;mHov=-1;mU=intro?0:1;mAz=.6;mEl=.38;
+  menuOn=true;spaceOn=false;hov=-1;mHov=-1;mU=intro&&!mLogo?0:1;mAz=.6;mEl=.38;
   $('space').classList.add('on','menu');cubes.forEach((_,i)=>drawFace(i));
-  if(intro)run(2400,e=>{mU=e});
+  if(!intro)return;
+  if(!mLogo){run(2400,e=>{mU=e});return}
+  mLgOn=true;mLg=1;mLgT=0;mFi=0;mLgO=1;mMx=0;mLogo.visible=true;mCube.visible=false;$('mLogo').classList.add('pre');
+  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10)},P=6600;let lg=true; // quintic ease: no sudden start or stop anywhere
+  run(P,(e,k)=>{const t=k*P/1000;mLgT=t;mLg=1-sm((t-2.6)/3);mLgO=1-sm((t-3.4)/1.6);mFi=sm((t-3.2)/1.8);mMx=sm((t-4.6)/1);if(lg&&t>4.8){lg=false;$('mLogo').classList.replace('pre','dr')}},()=>{
+    mLgOn=false;mLg=0;mFi=1;mMx=1;mLogo.visible=false;mCube.visible=true;mEdgeB.opacity=.8;mEdgeW.color.set(0x808080);
+  });
 }
+function logoSkip(){if(mLgOn&&anim&&mLgT<2.6)anim.s=performance.now()-2600} // any click or key jumps to the turn
+addEventListener('pointerdown',logoSkip,true);addEventListener('keydown',logoSkip,true);
 function menuEnter(f){ // one continuous move: the cube swings square-on and the camera carries straight on through the glass, fastest as it crosses, easing out only on arrival
   if(anim||!menuOn||setOpen)return;
   if(typeof f==='number'&&f!==csys)loadSystem(f);
@@ -1604,9 +1821,9 @@ function menuEnter(f){ // one continuous move: the cube swings square-on and the
     $('space').classList.remove('menu');$('tip').style.opacity=0;$('tip').dataset.i=-2;
   });
 }
-$('toMenu').onclick=toMenu;$('toGal').onclick=toGalaxy;$('mPlay').onclick=menuEnter;$('mSys').onclick=galEnter;$('pBack').onclick=galExit;$('pPlay').onclick=galPlay;
+$('toMenu').onclick=toMenu;$('toGal').onclick=toGalaxy;$('mPlay').onclick=menuPlay;$('pBack').onclick=galExit;$('pPlay').onclick=galPlay;
 addEventListener('keydown',e=>{if(!galOn||anim)return;const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();gFocus((gSel+d+GAL.length)%GAL.length)}else if(e.key==='Escape')galExit()});
-$('mLang').onclick=()=>{const L=Object.keys(LN);lang=L[(L.indexOf(lang)+1)%L.length];try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()};
+$('mLang').onclick=()=>{const L=Object.keys(LN);lang=L[(L.indexOf(lang)+1)%L.length];try{LS.setItem('112123-lang',lang)}catch(e){}applyLang()};
 
 // settings: slide the cube to the left (and the settings in on the right), and back
 function setPanel(open){
@@ -1620,7 +1837,7 @@ $('mSet').onclick=()=>setPanel(true);$('setBack').onclick=()=>setPanel(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&setOpen&&!anim)setPanel(false)});
 $('setReset').onclick=wipeTap;
 $('setLangs').innerHTML=Object.keys(LN).map(k=>'<button class="lb" data-l="'+k+'">'+LN[k]+'</button>').join('');
-$('setLangs').querySelectorAll('.lb').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()});
+$('setLangs').querySelectorAll('.lb').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{LS.setItem('112123-lang',lang)}catch(e){}applyLang()});
 $('toSpace').onclick=leaveCube;
 addEventListener('beforeunload',save);
 // a very occasional shooting star: every minute or two (never during a transition, never with the tab hidden) a thin streak crosses a random patch of sky
@@ -1641,7 +1858,7 @@ function hudCount(from){const el=document.querySelector('#hud .n');if(!el)return
 function hudUpdate(sy){ // the close-up panel: the system's number and name, and how many of its planets are open (the squares are the planets, the percentage is open / all)
   const H=$('hud');if(!H)return;if(sy===undefined){sy=csys;gHud=-1}
   const n=WORLDS.length;let on=seen.slice(0,n);
-  if(sy!==csys){let u=[];try{u=JSON.parse(localStorage.getItem(unKeyOf(sy)))||[]}catch(e){}on=on.map((_,i)=>(i===0&&sysOpen(sy))||u.includes(i))} // another system: its own planets, not the loaded one's
+  if(sy!==csys){let u=[];try{u=JSON.parse(LS.getItem(unKeyOf(sy)))||[]}catch(e){}on=on.map((_,i)=>(i===0&&sysOpen(sy))||u.includes(i))} // another system: its own planets, not the loaded one's
   const got=on.filter(Boolean).length;
   H.className=lang==='ja'||lang==='zh'?'v':'h';
   $('hSys').textContent=tr('sysN')+String(sy+1).padStart(2,'0');$('hName').textContent=sysName(sy);$('hHere').textContent=tr('here');
@@ -1653,17 +1870,275 @@ function applyLang(){ // retranslates everything: static labels, aria labels, an
   document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=tr(e.dataset.i));
   document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.ia)));
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
-  $('wname').textContent=wn(world);$('mtitle').textContent=tr('gt');$('mLang').textContent=tr('mLang')+' · '+LN[lang];
+  $('wname').textContent=wn(world);$('mTt').textContent=tr('gt');$('mLang').textContent=tr('mLang')+' · '+LN[lang];
   [$('wipe'),$('mReset'),$('setReset')].forEach(b=>b.textContent=tr(armed?'wipe2':'wipe'));
-  draw();renderShop();paintFarm();pRender();hudUpdate();
+  draw();renderShop();paintFarm();pRender();hudUpdate();fileText();
   if(ready){cubes.forEach((_,i)=>drawFace(i));$('tip').dataset.i=-2}
 }
-document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()});
+document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{LS.setItem('112123-lang',lang)}catch(e){}applyLang()});
+// ---- save files ----
+const rawSlot=(n,k)=>{try{return localStorage.getItem(slotPre(n)+k)}catch(e){return null}};
+function fileInfo(n){ // what file n holds. a file that has never been played (no clicks at all, cutscene not seen) is 'fresh'
+  let life=0,mx=1;
+  for(let k=0;k<6;k++)for(let i=0;i<6;i++){
+    const r=rawSlot(n,k?'112123-s'+k+'-save-'+i:(i?'112123-save-'+i:'112123-save'));
+    if(!r)continue;try{const o=JSON.parse(r);life+=o.life||0;mx=Math.max(mx,o.max||1)}catch(e){}
+  }
+  return {fresh:life===0&&!rawSlot(n,'112123-started'),life:life,max:mx};
+}
+function rawWipe(n){try{const p=slotPre(n)+'112123-',del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p)&&!GLOBAL_KEYS.includes(k))del.push(k)}del.forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function deleteFile(n){if(n===SLOT)wipeAll();else rawWipe(n)}
+function renderFiles(){
+  const L=$('fList');if(!L)return;L.innerHTML='';
+  for(let n=1;n<=SLOTS;n++){
+    const f=fileInfo(n),w=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');
+    w.className='fw';b.className='fc'+(f.fresh?' new':'')+(n===SLOT?' last':'');
+    b.innerHTML='<span class="ft"><b>'+tr('fFile')+' '+n+'</b><i>'+(f.fresh?tr('fEmpty'):tr('max')+' '+fmt(f.max)+' · '+fmt(f.life)+' '+tr('life'))+'</i></span><span class="fa">'+(fLoadN===n?'<svg class="sp" viewBox="-1.7 -1.7 3.4 3.4" role="status" aria-label="Loading"></svg>':(f.fresh?tr('fBegin'):tr('fCont')))+'</span>';
+    if(fLoadN===n)Loader.mini(b.querySelector('.sp'));
+    b.onclick=()=>pickFile(n,f.fresh);
+    b.onpointerenter=e=>{if(e.pointerType!=='touch')pvWant=f.fresh?0:n};b.onpointerleave=()=>{if(pvWant===n)pvWant=0}; // a file with progress shows its galaxy on the cube while the pointer is on it
+    b.onfocus=()=>{pvWant=f.fresh||!b.matches(':focus-visible')?0:n};b.onblur=()=>{if(pvWant===n)pvWant=0};
+    x.className='fx'+(fxArm===n?' arm':'');x.textContent=fxArm===n?tr('fSure'):tr('fDel');x.style.visibility=f.fresh?'hidden':'visible';
+    x.onclick=()=>{ // two taps to delete
+      if(fxArm!==n){fxArm=n;clearTimeout(fxT);fxT=setTimeout(()=>{fxArm=0;renderFiles()},3000);renderFiles();return}
+      fxArm=0;clearTimeout(fxT);if(pvWant===n)pvWant=0;deleteFile(n);renderFiles();
+    };
+    w.append(b,x);L.appendChild(w);
+  }
+}
+function openFiles(){if(anim||!menuOn||galOn||setOpen||fileOpen||introOn)return;save();fxArm=0;renderFiles();fileOpen=true;mHov=-1;$('space').classList.add('fileOn')}
+function closeFiles(){fileOpen=false;fxArm=0;clearTimeout(fxT);$('space').classList.remove('fileOn')}
+function menuPlay(){openFiles()}
+function pickFile(n,fresh){
+  if(anim||!fileOpen)return;
+  closeFiles();pvWant=0;
+  if(pvSlot){pvPick={n:n,fresh:fresh};return} // the galaxy side of the cube spins away first (pvStep), then the file opens
+  pickFileGo(n,fresh);
+}
+function pickFileGo(n,fresh){
+  if(fresh){if(n!==SLOT)switchSlot(n);playIntro();return}
+  // opening a save: a short loading screen with the logo animation (the file really loads behind it), then the dive into the cube
+  // no full-screen loader: the list stays up and the button's text is swapped for a small spinner while the file loads
+  fLoadN=n;fileOpen=true;pvWant=0;$('space').classList.add('fileOn','fLoad');renderFiles();
+  setTimeout(()=>{if(n!==SLOT)switchSlot(n)},450);
+  setTimeout(()=>{fLoadN=0;$('space').classList.remove('fLoad');closeFiles();menuEnter()},1000);
+}
+function pvLoad(n){ // the galaxy as file n has it: which solar systems are open, and which planets of each
+  gUnl.forEach((_,k)=>{try{gUnl[k]=UNLOCK_ALL||k===0||(JSON.parse(rawSlot(n,'112123-sys-unlocked'))||[]).includes(k)}catch(e){gUnl[k]=k===0}});
+  gs.forEach((_,k)=>paintSys(k));refreshMinis(n);
+}
+function pvInit(n){ // the side facing away most becomes the galaxy of file n, and the cube turns to show it
+  pvSlot=n;pvOut=false;pvOutT=0;pvSwap=n!==SLOT||csys!==0;if(pvSwap)pvLoad(n);
+  const L=mLay(),A=cam.aspect,Dv=Math.max(180,100/(.5206*Math.min(1,A)));let bk=0,bc=9;
+  for(let k=0;k<6;k++){
+    mFaceV.set(PFACE[k][0],PFACE[k][1],PFACE[k][2]).applyQuaternion(mG.quaternion);
+    const cc=(mFaceV.x*(-mG.position.x)+mFaceV.y*(-mG.position.y)+mFaceV.z*(L.Dc-mG.position.z))/Math.max(1e-3,Math.hypot(mG.position.x,mG.position.y,L.Dc-mG.position.z));
+    if(cc<bc){bc=cc;bk=k}
+  }
+  const cp=Math.cos(grot.pitch);gPos.set(Dv*cp*Math.sin(grot.yaw),Dv*Math.sin(grot.pitch),Dv*cp*Math.cos(grot.yaw));gQ.setFromRotationMatrix(M4.lookAt(gPos,ORIGIN,Y1)); // the galaxy view's own camera, as in galEnter
+  mHov=-1;mGF=bk;mGalFace=true;mGalIn=true;gk=0;gSel=-1;
+  pvQ.copy(mG.quaternion);pvQt.setFromEuler(pvE.set(.1,-.18,0,'YXZ')).multiply(QAf[bk]);pvT=0;pvK=0; // the pose that turns that side to the viewer, a little askew so it still looks like a cube
+}
+function pvStep(dt){
+  if(!pvQ){pvQ=new THREE.Quaternion();pvQt=new THREE.Quaternion();pvA=new THREE.Quaternion();pvB=new THREE.Quaternion();pvE=new THREE.Euler()}
+  const can=fileOpen&&!anim&&!setOpen&&!galOn&&mU>.99,want=can?pvWant:0;
+  if(pvSlot&&!pvOut&&want!==pvSlot){ // the pointer left (or a file was picked): the cube's own turn carries on from the pose it is in, with a push that spins the galaxy side away
+    pvOut=true;pvOutT=0;
+    pvB.copy(mG.quaternion);pvA.setFromEuler(mEu.set(mrot.pitch,mrot.yaw,0,'YXZ')).invert();mSpinQ.copy(pvA).multiply(pvB).normalize();
+    pvK=0;mVy=8;mVp=0;mGalIn=false;
+  }
+  if(!pvSlot&&want&&!pvOut)pvInit(want);
+  if(pvSlot&&!pvOut){pvT=Math.min(1,pvT+dt/.9);pvK=gSm(0,1,pvT);pvQ.slerp(pvQt,1-Math.exp(-dt*4.5))}
+}
+function pvDrop(){ // the galaxy side is out of view: put the loaded file's galaxy back, and carry on with a file that was picked
+  pvOut=false;pvSlot=0;pvK=0;pvOutT=0;
+  if(pvSwap){pvSwap=false;pvLoad(SLOT)}
+  if(pvPick){const q=pvPick;pvPick=null;pickFileGo(q.n,q.fresh)}
+}
+function switchSlot(n){ // load another file into the running game: its planets, unlocks, solar systems and stats
+  if(n===SLOT)return;
+  save(); // the file we are leaving, still under its own prefix
+  SLOT=n;try{localStorage.setItem('112123-last',String(n))}catch(e){}
+  gUnl.forEach((_,k)=>{try{gUnl[k]=UNLOCK_ALL||k===0||(JSON.parse(LS.getItem('112123-sys-unlocked'))||[]).includes(k)}catch(e){gUnl[k]=k===0}});
+  applySystem(0); // back to the first solar system, with this file's unlocks
+  world=0;KEY=worldKey(0);s=JSON.parse(JSON.stringify(DEF));
+  try{const r=LS.getItem(KEY);if(r)Object.assign(s,JSON.parse(r))}catch(e){}
+  if(s.top<s.max)s.top=s.max;
+  gs.forEach((_,k)=>paintSys(k));
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='up'));
+  enterWorld(0); // KEY and s already belong to the new file, so the save inside it is harmless
+  if(ready)cubes.forEach((_,i)=>drawFace(i));
+  fileText();
+}
+function fileText(){const e=$('setFile');if(e)e.textContent=tr('fFile')+' '+SLOT;if(fileOpen)renderFiles()}
+$('fBack').onclick=closeFiles;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&fileOpen&&!anim)closeFiles()});
+
+// ---- the opening cutscene: a brand new file starts among the stars and is told what happened to the solar systems, then the galaxy appears with the game title, flies through it, into the cube galaxy, and down to the first cube ----
+const cr=(a,k)=>{const n=a.length-1,x=Math.max(0,Math.min(.99999,k))*n,i=Math.floor(x),t=x-i,p0=a[Math.max(0,i-1)],p1=a[i],p2=a[i+1],p3=a[Math.min(n,i+2)];return .5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)}; // smooth curve through a list of numbers
+function cap(t){clearTimeout(capT);const e=$('iCap');if(e.classList.contains('on')){e.classList.remove('on');capT=setTimeout(()=>cap(t),700);return}if(t){e.textContent=t;void e.offsetWidth;e.classList.add('on')}}
+const herm=(x,v0,v1)=>(x*x*x-2*x*x+x)*v0+(-2*x*x*x+3*x*x)+(x*x*x-x*x)*v1; // 0 -> 1 with a chosen speed at each end (0 = starts/ends at rest)
+// the story. one clock (ms). shots: [start, system, then azimuth, elevation and distance at the start and at the end]; the first one is the camera coming down out of the stars onto the first system
+const PRO_T=34000,PRO_SH=[[0,0],[10200,3,-.8,-.2,.14,.06,100,78],[14400,1,1.4,1.9,.62,.42,80,92],[18600,4,-2.2,-2.7,.34,.2,96,70],[22800,5,.3,.7,.26,.14,78,118]],PRO_CUTS=[10200,14400,18600,22800];
+const PRO_B=[[1700,5400,['pr1'],1],[7800,12800,['pr2a','pr2b']],[14400,20000,['pr3a','pr3b']],[20800,26800,['pr4a','pr4b']],[27600,33000,['pr5a','pr5b']]]; // lines: appear, leave, text keys, centred on screen
+const PRO_EM=6800; // the moment the starting cube is straight behind the sun, as the camera comes down onto the first system
+const HOLD=2800; // after the story the galaxy is held still for this long under the game title before the flight starts
+function playIntro(){
+  if(!ready||!gs.length||!mats6){menuEnter();return}
+  introOn=true;introSkip=false;introK=0;iCap=0;iDive=false;introStage=0;
+  $('space').classList.add('intro');
+  if(!anim&&mMini&&mMini.length&&mMini.every(Boolean))proStart();else playIntroMain();
+}
+function proStart(){
+  PRE=new THREE.Color('#b9bcc6');PRG=new THREE.Color('#9a9ea8');PV1=new THREE.Vector3();PV2=new THREE.Vector3();
+  if(!proCam)proCam=new THREE.PerspectiveCamera(55,1,.1,3000);
+  mMini.forEach(m=>{m._g0=m.g1.material.opacity;m.cs.forEach(c=>{c._p0=c.pal.map(x=>x.clone());c.un=true})}); // for the story every planet is awake, then they go out one by one
+  proOn=true;proMs=0;pBi=0;pShown=-1;
+  $('pStory').classList.remove('on');$('pTitle').style.opacity=0;$('pFade').style.opacity=1;$('pVig').style.opacity=0;
+  run(PRO_T,(e,k)=>{proMs=k*PRO_T;proTick(proMs)},proEnd);
+}
+function proReset(){ // puts the previews back exactly as the file has them (locked planets grey, suns at full glow)
+  proOn=false;
+  if(mMini)mMini.forEach(m=>{if(!m)return;m.cs.forEach(c=>{c.g.visible=true});m.cs.forEach(c=>{if(c._p0){c.pal.forEach((x,j)=>x.copy(c._p0[j]));c._p0=null}});if(m._g0!==undefined){m.g1.material.opacity=m._g0;m._g0=undefined}});
+  refreshMinis();
+  $('pStory').classList.remove('on');$('pTitle').style.opacity=0;$('pFade').style.opacity=0;$('pVig').style.opacity=0;
+}
+function proEnd(){proReset();$('pFade').style.opacity=1;playIntroMain()} // the story ends in black, and the galaxy comes up out of it
+function proSay(b){const E=$('pStory');E.classList.toggle('mid',!!b[3]);E.innerHTML=b[2].map((k,i)=>'<span class="pl" style="transition-delay:'+(i*1.3)+'s">'+tr(k)+'</span>').join('');void E.offsetWidth;E.classList.add('on')}
+function proTick(ms){ // words and dips to black between shots
+  if(pShown<0){if(pBi<PRO_B.length&&ms>=PRO_B[pBi][0]){proSay(PRO_B[pBi]);pShown=pBi++}}
+  else if(ms>=PRO_B[pShown][1]){$('pStory').classList.remove('on');pShown=-1}
+  let f=1-gSm(0,1500,ms);
+  PRO_CUTS.forEach(b=>{f=Math.max(f,ms<b?gSm(b-420,b,ms):1-gSm(b,b+560,ms))});
+  f=Math.max(f,gSm(PRO_T-1100,PRO_T,ms));
+  $('pFade').style.opacity=f.toFixed(3);
+  $('pVig').style.opacity=0;
+}
+function proFrame(dt){ // draws the shot of the story that is on: a solar system preview seen through the story's own camera
+  const ms=proMs,K=1/Math.min(1,Math.sqrt(cam.aspect));
+  $('menu').style.opacity=0;$('files').style.opacity=0;$('setp').style.opacity=0;$('tip').style.opacity=0;fK+=(0-fK)*Math.min(1,dt*9);
+  let i=0;while(i<PRO_SH.length-1&&ms>=PRO_SH[i+1][0])i++;
+  const S=PRO_SH[i],m=mMini[S[1]],end=i<PRO_SH.length-1?PRO_SH[i+1][0]:PRO_T,u=Math.max(0,Math.min(1,(ms-S[0])/(end-S[0])));
+  if(i===0){ // looks up at the stars, then slowly comes down and tilts toward the system until it is in view
+    const e=gSm(4200,10200,ms),el1=.3,az1=.5,d1=100*K,psi=.02*ms/1000,ph=.84;
+    PV1.set(0,120,250*K).lerp(PV2.set(d1*Math.cos(el1)*Math.sin(az1),d1*Math.sin(el1),d1*Math.cos(el1)*Math.cos(az1)),e);
+    PV2.set(Math.sin(psi)*Math.cos(ph),Math.sin(ph),-Math.cos(psi)*Math.cos(ph)).multiplyScalar(300).add(PV1).multiplyScalar(1-e);
+  }else{ // a slow drift round the system, always a little lower than it began
+    const az=S[2]+(S[3]-S[2])*u,el=S[4]+(S[5]-S[4])*u,d=(S[6]+(S[7]-S[6])*u)*K;
+    PV1.set(d*Math.cos(el)*Math.sin(az),d*Math.sin(el),d*Math.cos(el)*Math.cos(az));PV2.set(0,0,0);
+  }
+  if(i===0){ // the starting cube is hidden behind the sun when the system comes into view, and simply orbits out from behind it
+    const c0=m.cs[0],T0=PRO_EM,K0=K,e0=gSm(4200,10200,T0),el1=.3,az1=.5,d1=100*K0,ex=new THREE.Vector3(0,120,250*K0).lerp(new THREE.Vector3(d1*Math.cos(el1)*Math.sin(az1),d1*Math.sin(el1),d1*Math.cos(el1)*Math.cos(az1)),e0).normalize().negate(),rx=Math.cos(.22),ry=Math.sin(.22);
+    let best=-2,ba=0;for(let n=0;n<720;n++){const a=n/720*Math.PI*2,x=Math.cos(a),z=Math.sin(a),dp=(x*ex.x+(-z*ry)*ex.y+(z*rx)*ex.z);if(dp>best){best=dp;ba=a}} // the point on the orbit that is straight behind the sun, seen from the camera at that moment
+    c0.a=ba+c0.sp*(ms-T0)/1000-dt*c0.sp; // miniPlace adds this frame's step right after
+    c0.g.visible=ms>=T0; // before that the camera is still looking at the stars
+  }
+  proCam.aspect=cam.aspect;proCam.fov=55;proCam.up.set(0,1,0);proCam.position.copy(PV1);proCam.lookAt(PV2);proCam.updateProjectionMatrix();proCam.updateMatrixWorld(true);
+  m.cs.forEach((c,j)=>{const x=i>=2&&j>0?Math.max(0,Math.min(1,(ms-S[0]-700-(j-1)*350)/900)):0,k=x*x*(3-2*x);for(let q=0;q<3;q++)c.pal[q].copy(c._p0[q]).lerp(c.gray[q],k);c.edge.material.color.copy(c._p0[0]).lerp(PRE,k);c.gl.material.color.copy(c._p0[0]).lerp(PRG,k)}); // every planet but the first goes grey, one by one: that is what locked looks like
+  miniPlace(m,dt,proCam.position);
+  R.setRenderTarget(null);R.render(m.sc,proCam);
+}
+function playIntroMain(){ // the galaxy: held still under the title, then the flight
+  introStage=1;
+  $('pTt').textContent=tr('gt');$('pTs').textContent=tr('msub');
+  const fin=galEnter(null,true); // sets the cube-to-galaxy turn up and hands back its last step
+  if(typeof fin!=='function'||anim){introOn=false;introStage=0;$('space').classList.remove('intro');$('pFade').style.opacity=0;menuEnter();return}
+  const c=gs[0];
+  iD0=Math.max(180,100/(.5206*Math.min(1,cam.aspect)));iY0=grot.yaw;iP0=grot.pitch;
+  // which way round the black hole to fly: the shorter way to where the cube galaxy will be, but always a proper sweep
+  const a=c.a+c.sp*(M2-M1+HOLD)/1000*.85,yc=Math.atan2(Math.cos(a)*c.r,Math.sin(a)*c.r*Math.cos(c.inc));
+  let d=((yc-iY0)%6.2832+6.2832)%6.2832,sw=d<=Math.PI?d:d-6.2832;
+  if(Math.abs(sw)<1.4)sw+=sw<0?-6.2832:6.2832;
+  iSw=sw-(sw<0?-1:1)*.5; // stop a little to the side: the last stretch swings round to face the cube
+  const DUR=TOT-M1+HOLD;
+  mU=0; // the galaxy is already what is on screen: no cube to turn any more
+  run(DUR,(e,k)=>{const r=k*DUR;introFx(r);introTick(M1+Math.max(0,r-HOLD),fin)},()=>{
+    spaceOn=false;bl=0;tgt.set(0,0,0);dist=DIST();$('space').classList.remove('on');
+    if(introOn)introEnd();introStage=0;
+  });
+  anim.step(0,0); // the first step turns the galaxy on before another frame is drawn
+}
+function introFx(r){ // the galaxy comes up out of black, the title fades in over it and leaves as the flight begins
+  $('pFade').style.opacity=(1-gSm(0,1100,r)).toFixed(3);
+  $('pTitle').style.opacity=(gSm(350,1500,r)*(1-gSm(HOLD-100,HOLD+1000,r))).toFixed(3);
+}
+function introTick(ms,fin){ // the whole cutscene as one clock. no stage waits for the one before it to stop
+  if(introStage===1){ // the cube turns into the galaxy, still moving when the camera takes over
+    mU=1-herm(Math.min(1,ms/M1),0,.9);
+    if(ms>=M1){mU=0;fin();introStage=2}
+  }
+  if(introStage===2){
+    introK=Math.max(0,Math.min(1,(ms-M1)/(M2-M1)));
+    const p=gs[0].g.position;
+    grot.yaw=Math.atan2(p.x,p.z);grot.pitch=.3;gUi=0; // the normal view of the cube galaxy from outside: the flight lands exactly on it
+    if(ms>M1+300&&iCap<1){iCap=1;cap(tr('iGal'))}
+    if(ms>MD0-600&&iCap<2){iCap=2;cap(tr('sysN')+'01 · '+tr('gn'))}
+    if(ms>=MD0&&!iDive){iDive=true;mHov=-1;gTk=0;gDiv=true;gLive=true;gFast=true} // the dive begins while the flight is still arriving
+    if(iDive)gb=herm(Math.min(1,(ms-MD0)/(MD1-MD0)),0,1.6); // picks up speed all the way in
+    if(ms>=MD1){introLandSys();introStage=3}
+  }
+  if(introStage===3)introFly((ms-MD1)/(TOT-MD1),ms-MD1); // the first SYH ms are a pause on the whole solar system, then the fly to the cube
+}
+function introCam(){ // round the black hole between the inner shapes, then out and round to the cube galaxy, with the dive already starting on the way in
+  iV=iV||new THREE.Vector3();iT=iT||new THREE.Vector3();
+  const t=herm(introK,0,1.2),p=gs[0].g.position; // starts from rest (the title holds the galaxy still first), but never eases out: it is still moving when the dive takes over
+  const d=cr([iD0,150,88,60,52,70,100],t),pt=cr([iP0,.34,.1,-.05,.06,.14,.14],t),yw=iY0+iSw*cr([0,.1,.3,.58,.82,.95,1],t),cp=Math.cos(pt);
+  const g=gSm(.3,.75,t),w=gSm(.5,1,t); // g: eyes slide from the black hole to the cube galaxy. w: the body melts into the normal view
+  iT.copy(p).multiplyScalar(g);
+  iV.set(d*cp*Math.sin(yw),d*Math.sin(pt),d*cp*Math.cos(yw)).multiplyScalar(1-w).addScaledVector(cam.position,w);
+  iT.multiplyScalar(1-w).addScaledVector(Vt,w);
+  cam.position.copy(iV);
+  const rl=.16*Math.sin(6.2832*t)*(1-w);cam.up.set(Math.sin(rl),Math.cos(rl),0); // a little bank into the turns
+  cam.fov=55+14*Math.pow(Math.sin(Math.PI*t),2);cam.updateProjectionMatrix();
+  cam.lookAt(iT);cam.updateMatrixWorld();
+}
+function introLandSys(){ // the dive has filled the screen: the real cube galaxy takes over (same hand-over as a normal dive), and the fly to the first cube starts in the same breath
+  gFast=false;gPen=0;$('diskFx').style.opacity=0;gSel=-1;gk=0;pRender();
+  galOn=false;menuOn=false;spaceOn=true;diving=false;$('space').classList.remove('dv');az=gLA;el=gLE;tgt.set(0,0,0);bl=0;dist=DIST();hov=-1;mHov=-1;gb=0;gTk=0;gDiv=false;gLive=false;hudUpdate();
+  $('space').classList.remove('menu','land');gLand=false;$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;
+  const c=cubes[0],A=$('app');
+  iF={c:c,wp:new THREE.Vector3(),a0:((az+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,t:tgt.clone(),d:dist,el:el,d1:finalDist(c),sw:false,fd:false,ie:false};
+  hov=-1;fc=0;diving=true;$('space').classList.add('dv');drawFace(0);A.style.transition='none';A.style.opacity=0;
+  cap(wn(0));
+}
+function introFly(kf,ms){ // the solar system is shown whole for a moment, drifting slowly, and only then does the camera go down to the first cube
+  const F=iF,hk=Math.max(0,Math.min(1,ms/SYH)),dr=.3*gSm(0,1,hk); // the slow turn eases out, so the flight starts from rest
+  if(kf<=0||ms<SYH){az=F.a0+dr;el=F.el;dist=F.d;tgt.copy(F.t);bl=0;return}
+  kf=Math.max(0,Math.min(1,(ms-SYH)/(TOT-MD1-SYH)));const e=herm(kf,0,0);
+  const a0=F.a0+.3;
+  F.c.g.getWorldPosition(F.wp);tgt.lerpVectors(F.t,F.wp,e);
+  dist=F.d+(F.d1-F.d)*e;az=a0*(1-e);el=F.el*(1-e);bl=e;
+  if(kf>.4&&!F.ie){F.ie=true;introEnd()} // the bars slide away
+  if(kf>.55&&!F.sw){F.sw=true;enterWorld(0)}
+  if(kf>.84&&!F.fd){F.fd=true;const A=$('app');A.style.transition='opacity .35s';A.style.opacity='';$('space').classList.remove('on')} // the game fades in over the live sky
+}
+function introEnd(){introOn=false;$('space').classList.remove('intro');cap('');try{LS.setItem('112123-started','1')}catch(e){}}
+function introCut(){ // straight into the game, whatever the cutscene was doing
+  anim=null;proReset();clearTimeout(capT);$('iCap').classList.remove('on');
+  mSpinA=0;mGalFace=false;mGalIn=false;
+  gFast=false;gPen=0;$('diskFx').style.opacity=0;gSel=-1;gk=0;gb=0;gTk=0;gDiv=false;gLive=false;gLand=false;
+  galOn=false;menuOn=false;spaceOn=false;diving=false;bl=0;hov=-1;mHov=-1;tgt.set(0,0,0);dist=DIST();
+  $('space').classList.remove('on','menu','land','dv','intro','setOn','fileOn');$('menu').classList.remove('pk');
+  $('tip').style.opacity=0;$('tip').dataset.i=-2;
+  const A=$('app');A.style.transition='none';A.style.opacity='';void A.offsetWidth;A.style.transition='';
+  fc=0;introOn=false;introSkip=false;introStage=0;iDive=false;
+  enterWorld(0);hudUpdate();
+  try{LS.setItem('112123-started','1')}catch(e){}
+}
+function introSkipNow(){
+  if(!introOn||introSkip)return;introSkip=true;
+  const f=$('iFade');f.classList.add('on');
+  setTimeout(()=>{if(introOn)introCut();introSkip=false;requestAnimationFrame(()=>f.classList.remove('on'))},480);
+}
+$('iSkip').onclick=introSkipNow;
+addEventListener('keydown',e=>{if(introOn&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();introSkipNow()}},true);
+
 buildFarm();
 draw();
 initSpace();if(ready){lastT=performance.now();requestAnimationFrame(frame)}
 applyLang();
-if(ready)startMenu(true);
+buildLogoSvg();
+loaderDone(()=>{if(ready)startMenu(true)});
 </script>
 </body>
 </html>
