@@ -67,6 +67,14 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
 .cell.sel{background:rgba(255,255,255,.28)}
 .cell.hit{animation:ch .55s ease-out}
 @keyframes ch{from{background:rgba(255,255,255,.7)}to{background:transparent}}
+/* a very occasional shooting star across the sky */
+.ss{position:absolute;z-index:1;pointer-events:none;left:var(--x);top:var(--y);width:var(--l);height:2px;transform-origin:0 50%;opacity:0;background:linear-gradient(90deg,transparent,rgba(190,215,255,.35) 55%,rgba(255,255,255,.95));border-radius:2px;animation:ssfly var(--t) cubic-bezier(.3,.1,.5,1) forwards}
+.ss::after{content:"";position:absolute;right:-1px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(190,215,255,.8)}
+@keyframes ssfly{0%{opacity:0;transform:rotate(var(--a)) translateX(0)}10%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d))}}
+@media (prefers-reduced-motion:reduce){.ss{display:none}}
+#fGoal{font-size:13px;font-weight:300;color:var(--dim);text-align:center;min-height:1.3em;margin-top:6px;padding:0 12px}
+#toast{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:50%;z-index:60;transform:translate(-50%,-14px);opacity:0;pointer-events:none;padding:10px 18px;background:rgba(10,12,24,.82);border:1px solid var(--c1);color:#fff;font:300 15px 'Chakra Petch',sans-serif;letter-spacing:.5px;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 .fpanel{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:6px}
 .big{font-size:30px;font-weight:300;line-height:1}
 #buy{font:700 17px 'Chakra Petch',sans-serif;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.6);padding:12px 18px;cursor:pointer}
@@ -77,9 +85,53 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
 #space.menu #hint,#space.menu:not(.gal) #toMenu,#space.menu #toGal,#space:not(.menu) #menu{display:none}
 #toMenu,#toGal{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;background:none;border:0;padding:8px;cursor:pointer;z-index:3}
 #toGal{left:58px}
+/* close-up panel: which solar system this is, its name, and how many of its planets are open. english and spanish sit on the left (horizontal, label turned sideways beside a rule);
+   japanese and chinese sit on the right (vertical, label on top of a rule, columns running right to left) */
+#hud{--g:clamp(14px,1.5vw,20px);--tt:clamp(40px,5.4vw,72px);--dim2:rgba(255,255,255,.5);position:absolute;z-index:2;display:flex;pointer-events:none;color:#fff;mix-blend-mode:plus-lighter;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+#space.land #hud{opacity:1;visibility:visible;transition:opacity .5s}
+/* info panel animation: the rule draws itself, the lines slide in one after another, the squares pop in, and everything slips away quickly on exit */
+#hud .hb{position:relative}
+#hud .hb::before{content:"";position:absolute;background:#fff;transition:transform .3s ease-in}
+#hud.h .hb::before{left:0;top:0;bottom:0;width:2px;transform:scaleY(0);transform-origin:top}
+#hud.v .hb::before{left:0;right:0;top:0;height:2px;transform:scaleX(0);transform-origin:right}
+#space.land #hud.h .hb::before{transform:scaleY(1);transition:transform .8s cubic-bezier(.2,.8,.2,1) .1s}
+#space.land #hud.v .hb::before{transform:scaleX(1);transition:transform .8s cubic-bezier(.2,.8,.2,1) .1s}
+#hud .hl,#hud .hn,#hud .hp{opacity:0;transform:translateX(-24px);transition:opacity .25s ease-in,transform .3s ease-in}
+#hud.v .hl,#hud.v .hn,#hud.v .hp{transform:translateX(24px)}
+#hud .hs span{opacity:0;transform:scale(0);transition:opacity .2s,transform .25s ease-in}
+#space.land #hud .hl,#space.land #hud .hn,#space.land #hud .hp{opacity:1;transform:none;transition:opacity .6s ease-out var(--d,0s),transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+#space.land #hud .hl{--d:.05s}#space.land #hud .hn{--d:.2s}#space.land #hud .hp{--d:.4s}
+#space.land #hud .hs span{opacity:1;transform:none;transition:opacity .3s calc(.6s + var(--i,0)*70ms),transform .45s cubic-bezier(.2,1.4,.4,1) calc(.6s + var(--i,0)*70ms)}
+#hud[data-sw] .hl,#hud[data-sw] .hn,#hud[data-sw] .hp{animation:hudTick .45s ease-out} /* going from one system to another: the panel stays, only the text ticks over */
+@keyframes hudTick{from{opacity:.3;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#hud *,#hud *::before{transition-duration:.01s !important;transition-delay:0s !important}}
+#hud .hl{color:var(--dim2);font-weight:300;font-size:clamp(11px,1vw,13px);line-height:1;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+#hud .hn b{display:block;font-weight:400;line-height:.8;letter-spacing:.02em;font-size:var(--tt)}
+#hud .hp b{display:block;font-weight:300;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;font-size:clamp(22px,2.2vw,30px)}
+#hud i{display:block;font-style:normal;font-weight:300;color:var(--dim2);font-size:clamp(10px,.9vw,12px);line-height:1;letter-spacing:.22em;text-transform:uppercase}
+#hud .hs{display:flex;gap:8px;align-items:center}
+#hud .hs span{display:block;width:8px;height:8px;background:#434650}
+#hud .hs span.on{background:#1a6cff}
+#hud .n{text-combine-upright:all}
+#hud .pc{text-orientation:upright}
+#hud.h{left:clamp(48px,7.2vw,110px);top:clamp(80px,12vh,130px);flex-direction:row;align-items:flex-start}
+#hud.h .hl{writing-mode:vertical-rl;padding:0 var(--g) 0 0}
+#hud.h .hb{padding-left:var(--g)}
+#hud.h .hn i{margin-top:calc(var(--g)*.7)}#hud.h .hp i{margin-top:calc(var(--g)*.4)}
+#hud.h .hp{margin-top:calc(var(--g)*2)}#hud.h .hs{margin-top:calc(var(--g)*1.4)}
+#hud.v{right:clamp(48px,7.3vw,110px);top:clamp(46px,7vh,70px);flex-direction:column;align-items:flex-end}
+#hud.v .hl{padding:0 0 var(--g) 0}
+#hud.v .hb{writing-mode:vertical-rl;padding-top:var(--g)}
+#hud.v .hn b{font-size:clamp(34px,4.6vw,58px);line-height:1;letter-spacing:.04em}
+#hud.v i{font-size:clamp(10px,1vw,13px);letter-spacing:.18em}
+#hud.v .hn i{margin-right:calc(var(--g)*.7)}#hud.v .hp i{margin-right:calc(var(--g)*.4)}
+#hud.v .hp{margin-right:calc(var(--g)*2)}
+#hud.v .hs{writing-mode:horizontal-tb;flex-direction:column;margin-right:calc(var(--g)*1.4)}
+@media (max-aspect-ratio:1/1){#hud.h{left:clamp(28px,6vw,60px);top:calc(env(safe-area-inset-top,0px) + 84px)}#hud.v{right:clamp(20px,5vw,40px);top:calc(env(safe-area-inset-top,0px) + 24px)}}
 #toMenu svg,#toGal svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linejoin:round}
 #menu{position:absolute;z-index:2;left:clamp(24px,7vw,120px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;opacity:0}
-#mtitle{font:700 clamp(44px,8vw,104px)/1 'Chakra Petch',sans-serif;margin-bottom:clamp(16px,4vh,44px);letter-spacing:.5px}
+#mtitle{font:700 clamp(44px,8vw,104px)/1 'Chakra Petch',sans-serif;letter-spacing:.5px}
+#msub{font:300 clamp(13px,1.5vw,20px)/1.3 'Chakra Petch',sans-serif;letter-spacing:.12em;color:var(--dim);margin:clamp(8px,1.4vh,14px) 0 clamp(16px,4vh,44px)}
 .mi{pointer-events:auto;background:none;border:0;border-bottom:1.5px solid transparent;color:rgba(255,255,255,.65);font:300 clamp(22px,2.6vw,34px) 'Chakra Petch',sans-serif;padding:8px 0;cursor:pointer;text-align:left;transition:color .2s,border-color .2s}
 .mi:hover,.mi:focus-visible{color:#fff;border-bottom-color:rgba(255,255,255,.7);outline:none}
 @media (max-aspect-ratio:1/1){#menu{top:calc(env(safe-area-inset-top,0px) + 7vh);transform:none}#mtitle{font-size:clamp(40px,14vw,80px)}}
@@ -87,6 +139,25 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
 #pick{display:none;flex-direction:column;align-items:flex-start;pointer-events:auto}
 #menu.pk #pick{display:flex}
 #menu.pk{display:none}
+/* the camera passing through the accretion disk: the hot gas washes over the lens, streaked along the orbit */
+#diskFx{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;mix-blend-mode:screen;will-change:opacity;
+  background:repeating-linear-gradient(var(--dka,8deg),transparent 0 9px,rgba(255,236,200,.07) 9px 11px),
+  radial-gradient(ellipse 120% 70% at 50% 50%,rgba(255,226,170,.95) 0%,rgba(255,150,70,.7) 30%,rgba(190,60,120,.55) 62%,rgba(60,20,110,.6) 100%)}
+@media (prefers-reduced-motion:reduce){#diskFx{display:none}}
+
+/* settings: from the main menu the cube eases to the left and a settings panel opens on the right */
+#setp{position:absolute;z-index:2;right:clamp(24px,7vw,120px);top:50%;transform:translateY(-50%);width:min(440px,42vw);display:flex;flex-direction:column;gap:clamp(14px,2.6vh,26px);opacity:0;pointer-events:none}
+#space.setOn #setp{pointer-events:auto}
+#setp h2{font:700 clamp(36px,5vw,64px)/1 'Chakra Petch',sans-serif;margin:0}
+#setp .sg{display:flex;flex-direction:column;gap:10px}
+#setp .sl{font:300 13px 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#setLangs{display:flex;flex-wrap:wrap;gap:8px}
+#setp .lb{font-size:clamp(14px,1.4vw,18px)}
+#setReset{align-self:flex-start;font:700 clamp(15px,1.4vw,18px) 'Chakra Petch',sans-serif;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 20px;cursor:pointer}
+#setBack{align-self:flex-start;pointer-events:auto}
+#setp .sv{font:300 clamp(14px,1.3vw,17px)/1.5 'Chakra Petch',sans-serif;color:var(--dim)}
+@media (max-aspect-ratio:1/1){#setp{right:auto;left:clamp(20px,6vw,60px);right:clamp(20px,6vw,60px);width:auto;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 4vh);transform:none}#setp h2{font-size:clamp(30px,9vw,48px)}}
+#space.setOn #menu,#space.setOn .mi.mm{pointer-events:none}
 #pList{display:flex;flex-direction:column;margin:4px 0 10px}
 .ps{display:flex;align-items:center;gap:14px;width:min(400px,86vw);background:none;border:0;border-left:2px solid transparent;color:rgba(255,255,255,.6);font:300 clamp(18px,2vw,26px) 'Chakra Petch',sans-serif;padding:9px 0 9px 14px;cursor:pointer;text-align:left;transition:color .2s,border-color .2s,background .2s}
 .ps:hover,.ps:focus-visible{color:#fff;outline:none}
@@ -159,6 +230,7 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
       <h1 data-i="farm">farm</h1>
       <div class="nums"><span class="small" data-i="max">max</span><b id="fMax">1/1</b><span class="small" data-i="clicks">clicks</span><b id="fClicks">0</b></div>
     </div>
+    <div id="fGoal"></div>
     <div class="gridwrap"><div id="grid"></div></div>
     <div class="fpanel"><div><div class="small" data-i="coins">coins</div><div id="fCoins" class="big">0</div></div><button id="buy" disabled>tap a spot</button></div>
     <button class="nav" id="farmHome" aria-label="Back" data-ia="aBack" style="top:12px;left:12px;right:auto;bottom:auto"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -173,10 +245,14 @@ body{margin:0;height:100%;background:var(--page);font-family:'Chakra Petch','Tre
   </div>
 </div>
 
-<div id="space"><canvas id="sc"></canvas><div id="tip"></div><div id="hint" data-i="hint">drag to look around · click a cube to enter it</div>
+<div id="space"><canvas id="sc"></canvas><div id="diskFx"></div><div id="hud" class="h"><div class="hl" id="hSys"></div><div class="hb"><div class="hn"><b id="hName"></b><i id="hHere"></i></div><div class="hp"><b id="hPct"></b><i id="hProg"></i></div><div class="hs" id="hSq"></div></div></div><div id="tip"></div><div id="hint" data-i="hint">drag to look around · click a cube to enter it</div>
   <button id="toMenu" aria-label="Menu" data-ia="aMenu"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
   <button id="toGal" aria-label="Galaxy" data-ia="aGal"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 9.2c3-.2 5.2 2 5.2 4.8 0 3.6-3.6 6-7.4 5.2M12 14.8c-3 .2-5.2-2-5.2-4.8 0-3.6 3.6-6 7.4-5.2"/></svg></button>
-  <div id="menu"><div id="mtitle">112123</div><button class="mi mm" id="mPlay" data-i="mPlay">play</button><button class="mi mm" id="mSys" data-i="mSys"></button><button class="mi mm" id="mLang"></button><button class="mi mm" id="mReset"></button><div id="pick"><button class="mi" id="pBack" data-i="pBack"></button><div id="pList"></div><button class="mi" id="pPlay" data-i="mPlay"></button></div></div></div>
+  <div id="setp"><h2 data-i="settings">settings</h2>
+    <div class="sg"><div class="sl" data-i="mLang">language</div><div id="setLangs"></div></div>
+    <div class="sg"><div class="sl" data-i="setData">data</div><button id="setReset"></button></div>
+    <button class="mi" id="setBack" data-i="pBack"></button></div>
+  <div id="menu"><div id="mtitle">112123</div><div id="msub" data-i="msub"></div><button class="mi mm" id="mPlay" data-i="mPlay">play</button><button class="mi mm" id="mSys" data-i="mSys"></button><button class="mi mm" id="mSet" data-i="settings"></button><button class="mi mm" id="mLang"></button><button class="mi mm" id="mReset"></button><div id="pick"><button class="mi" id="pBack" data-i="pBack"></button><div id="pList"></div><button class="mi" id="pPlay" data-i="mPlay"></button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 let KEY='112123-save',csys=0; // csys: which of the six solar systems is loaded
@@ -228,10 +304,27 @@ Object.assign(I18N.en,{mPlay:'play',mLang:'language',aMenu:'Menu',aGal:'Galaxy'}
 Object.assign(I18N.es,{mPlay:'jugar',mLang:'idioma',aMenu:'Menú',aGal:'Galaxia'});
 Object.assign(I18N.ja,{mPlay:'プレイ',mLang:'言語',aMenu:'メニュー',aGal:'銀河'});
 Object.assign(I18N.zh,{mPlay:'开始',mLang:'语言',aMenu:'菜单',aGal:'星系'});
+Object.assign(I18N.en,{sysN:'solar system ',prog:'progress'});
+Object.assign(I18N.es,{sysN:'sistema solar ',prog:'progreso'});
+Object.assign(I18N.ja,{sysN:'太陽系',prog:'進行度'});
+Object.assign(I18N.zh,{sysN:'太阳系',prog:'进度'});
+Object.assign(I18N.en,{setData:'save data'});Object.assign(I18N.es,{setData:'datos guardados'});Object.assign(I18N.ja,{setData:'セーブデータ'});Object.assign(I18N.zh,{setData:'存档'});
 Object.assign(I18N.en,{mSys:'solar systems',pBack:'back',pLocked:'locked',gn:'cube'});
 Object.assign(I18N.es,{mSys:'sistemas solares',pBack:'atrás',pLocked:'bloqueado',gn:'cubo'});
 Object.assign(I18N.ja,{mSys:'太陽系',pBack:'戻る',pLocked:'ロック中',gn:'キューブ'});
 Object.assign(I18N.zh,{mSys:'太阳系',pBack:'返回',pLocked:'已锁定',gn:'立方体'});
+Object.assign(I18N.en,{sGoal:'reach tier {t} on a spot to unlock the next solar system · best {b}',uSys:'solar system unlocked · {n}'});
+Object.assign(I18N.es,{sGoal:'llega al nivel {t} en una casilla para desbloquear el siguiente sistema solar · mejor {b}',uSys:'sistema solar desbloqueado · {n}'});
+Object.assign(I18N.ja,{sGoal:'マスをランク{t}にして次の太陽系を解放 · 最高 {b}',uSys:'太陽系解放 · {n}'});
+Object.assign(I18N.zh,{sGoal:'将一个格子升到 {t} 级以解锁下一个太阳系 · 最高 {b}',uSys:'太阳系已解锁 · {n}'});
+Object.assign(I18N.en,{msub:'journey to the center of the galaxy'});
+Object.assign(I18N.es,{msub:'viaje al centro de la galaxia'});
+Object.assign(I18N.ja,{msub:'銀河の中心への旅'});
+Object.assign(I18N.zh,{msub:'前往银河系中心的旅程'});
+Object.assign(I18N.en,{fGoal:'reach tier {t} on a spot to unlock the next planet · best {b}',uTo:'planet unlocked · {n}'});
+Object.assign(I18N.es,{fGoal:'llega al nivel {t} en una casilla para desbloquear el siguiente planeta · mejor {b}',uTo:'planeta desbloqueado · {n}'});
+Object.assign(I18N.ja,{fGoal:'マスをランク{t}にして次の惑星を解放 · 最高 {b}',uTo:'惑星解放 · {n}'});
+Object.assign(I18N.zh,{fGoal:'将一个格子升到 {t} 级以解锁下一颗行星 · 最高 {b}',uTo:'行星已解锁 · {n}'});
 const LN={en:'English',es:'Español',ja:'日本語',zh:'中文'};
 let lang='en';
 try{const sv=localStorage.getItem('112123-lang'),nv=(navigator.language||'en').slice(0,2).toLowerCase();lang=I18N[sv]?sv:I18N[nv]?nv:'en'}catch(e){}
@@ -355,7 +448,7 @@ $('optsBack').onclick=()=>show(prev);
 $('gear').onclick=()=>show(face==='opts'?prev:'opts');
 let armed=0;
 const wipeTap=()=>{
-  const set=k=>[$('wipe'),$('mReset')].forEach(b=>b.textContent=tr(k));
+  const set=k=>[$('wipe'),$('mReset'),$('setReset')].forEach(b=>b.textContent=tr(k));
   if(!armed){armed=1;set('wipe2');setTimeout(()=>{armed=0;set('wipe')},3000);return}
   armed=0;wipeAll();set('wipe');
 };
@@ -398,7 +491,7 @@ function paintFarm(){
   renderPanel();
 }
 function renderPanel(){
-  $('fCoins').textContent=fmt(s.coins);
+  $('fCoins').textContent=fmt(s.coins);if(typeof paintGoal==='function')paintGoal();
   const b=$('buy');
   if(sel<0){b.textContent=tr('tapspot');b.disabled=true;return}
   const t=s.grid[sel]||0;
@@ -412,7 +505,7 @@ $('buy').onclick=()=>{
   if(sel<0)return;
   const t=s.grid[sel]||0,c=TC(t+1);
   if(t>=MAXT||s.coins<c)return;
-  s.coins-=c;s.grid[sel]=t+1;save();paintFarm();
+  s.coins-=c;s.grid[sel]=t+1;save();paintFarm();checkUnlocks();
 };
 function activate(){ // a random spot lights up; if it is upgraded it pays its amount
   const i=Math.floor(Math.random()*N*N),t=s.grid[i]||0,b=document.querySelector('.cell[data-i="'+i+'"]');
@@ -445,8 +538,27 @@ const ORIGIN=typeof THREE!=='undefined'?new THREE.Vector3():null,tgt=ORIGIN&&ORI
 const worldKey=i=>csys?'112123-s'+csys+'-save-'+i:(i?'112123-save-'+i:'112123-save'),unKey=()=>csys?'112123-s'+csys+'-unlocked':'112123-unlocked';
 // only the starting planet is unlocked. unlock(i) is the hook for whatever condition unlocks the others later.
 const seen=WORLDS.map((_,i)=>{try{return i===0||(JSON.parse(localStorage.getItem('112123-unlocked'))||[]).includes(i)}catch(e){return i===0}});
-function unlock(i){seen[i]=true;try{localStorage.setItem(unKey(),JSON.stringify(seen.map((k,j)=>k?j:-1).filter(j=>j>0)))}catch(e){}if(cubes[i])paintLock(cubes[i]);refreshMinis()}
+function unlock(i){seen[i]=true;hudUpdate();try{localStorage.setItem(unKey(),JSON.stringify(seen.map((k,j)=>k?j:-1).filter(j=>j>0)))}catch(e){}if(cubes[i])paintLock(cubes[i]);refreshMinis()}
 const dn=i=>seen[i]?wn(i):'???';
+const sysOpen=k=>{try{return k===0||gUnl[k]}catch(e){return k===0}}; // the first planet of a solar system opens together with the system
+const savKey=(k,i)=>k?'112123-s'+k+'-save-'+i:(i?'112123-save-'+i:'112123-save'),unKeyOf=k=>k?'112123-s'+k+'-unlocked':'112123-unlocked';
+const SYSGOAL=7; // tier G on the last planet's farm opens the next solar system
+// progression of the first solar system (the cube): each planet is opened by the farm of the one before it. reach tier GOAL[i] on any spot of planet i-1's farm and planet i unlocks.
+const GOAL=[0,2,3,4,5,6]; // B, C, D, E, F
+function topTier(j,k){if(k===undefined)k=csys;let g;if(k===csys&&j===world)g=s.grid;else try{g=(JSON.parse(localStorage.getItem(savKey(k,j)))||{}).grid}catch(e){}g=g||{};let m=0;for(const q in g)m=Math.max(m,g[q]);return m}
+let toastT=0;
+function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;void e.offsetWidth;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)}
+function checkUnlocks(){
+  for(let i=1;i<WORLDS.length;i++)if(!seen[i]&&seen[i-1]&&topTier(i-1)>=GOAL[i]){unlock(i);toast(tr('uTo').replace('{n}',wn(i)))}
+  try{const n=csys+1,last=WORLDS.length-1;if(n<gUnl.length&&!gUnl[n]&&seen[last]&&topTier(last)>=SYSGOAL){unlockSys(n);toast(tr('uSys').replace('{n}',sysName(n)))}}catch(e){}
+  paintGoal();
+}
+function paintGoal(){ // the line above the farm grid: what this planet's farm has to reach to open the next planet
+  const e=$('fGoal');if(!e)return;
+  try{const i=world+1,b=topTier(world),bl=b?L(b):'–';
+    if(i>=WORLDS.length){e.textContent=csys+1<gUnl.length&&!gUnl[csys+1]?tr('sGoal').replace('{t}',L(SYSGOAL)).replace('{b}',bl):'';return}
+    e.textContent=seen[i]?'':tr('fGoal').replace('{t}',L(GOAL[i])).replace('{b}',bl)}catch(err){}
+}
 function paintLock(c){const k=seen[c.i];c.edge.material.color.set(k?WORLDS[c.i].p[0]:'#b9bcc6');c.gl.material.color.set(k?WORLDS[c.i].p[0]:'#9a9ea8')}
 function theme(i){const r=document.documentElement.style,p=WORLDS[i].p;r.setProperty('--c1',p[0]);r.setProperty('--c2',p[1]);r.setProperty('--c3',p[2])}
 function enterWorld(i){
@@ -457,12 +569,12 @@ function enterWorld(i){
   frac=0;fr=0;hits=[];sel=-1;tab='up';prev='home';
   theme(i);$('wname').textContent=wn(i);
   const c=$('cube');c.style.transition='none';show('home');void c.offsetWidth;c.style.transition='';
-  draw();paintFarm();
+  draw();paintFarm();checkUnlocks();
 }
 function wipeAll(){ // erases every planet: all saves, all unlocks, back to the first planet with fresh stats
   try{for(let k=0;k<6;k++){for(let i=0;i<6;i++){localStorage.removeItem(k?'112123-s'+k+'-save-'+i:(i?'112123-save-'+i:'112123-save'));localStorage.removeItem('112123-seen-'+i)}localStorage.removeItem(k?'112123-s'+k+'-unlocked':'112123-unlocked')}}catch(e){}
   if(csys!==0)applySystem(0);
-  seen.fill(false);seen[0]=true;try{localStorage.removeItem('112123-sys-unlocked')}catch(e){}gUnl.fill(UNLOCK_ALL);gUnl[0]=true;gs.forEach((_,k)=>paintSys(k));
+  seen.fill(false);seen[0]=true;hudUpdate();try{localStorage.removeItem('112123-sys-unlocked')}catch(e){}gUnl.fill(UNLOCK_ALL);gUnl[0]=true;gs.forEach((_,k)=>paintSys(k));
   world=0;fc=0;KEY=worldKey(0);s=JSON.parse(JSON.stringify(DEF));
   frac=0;fr=0;hits=[];sel=-1;tab='up';prev='home';hov=-1;
   document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='up'));
@@ -475,6 +587,15 @@ function info(i){
   return tr('unv');
 }
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function glowTexG(){ // the halo around a galaxy shape: a bright hug close to the silhouette that falls away smoothly, with a long faint tail (light scattering), and no visible edge where it ends
+  const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const r=Math.hypot(x-(N-1)/2,y-(N-1)/2)/(N/2),e=Math.max(0,1-r);
+    let a=(.8*Math.exp(-Math.pow(r/.38,1.25))+.5/(1+Math.pow(r/.11,2))+.16*Math.exp(-Math.pow(r/.8,1.6)))*Math.pow(e,1.4)*e; // core + inner bloom + broad veil, all fading to exactly zero at the rim
+    a=Math.min(1,a*1.25);const i=(y*N+x)*4;d[i]=d[i+1]=d[i+2]=255;d[i+3]=Math.round(a*255);
+  }
+  g.putImageData(im,0,0);return new THREE.CanvasTexture(c);
+}
 function sprite(gt,color,op,sz){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(sz,sz,1);return sp}
 const DIST=()=>72/Math.min(1,Math.sqrt(cam.aspect));
 function resize(){if(!R)return;R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -486,14 +607,14 @@ function initSpace(){
   const gt=glowTex();
   domeU={tint:{value:new THREE.Color(1,1,1)}};
   const dome=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:domeU,
-    vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    vertexShader:'varying vec3 vD;void main(){vD=position;vec3 o=cameraPosition*smoothstep(500.,800.,length(cameraPosition));gl_Position=projectionMatrix*viewMatrix*vec4(position+o,1.);}', // the sky is only a sphere of radius 900: once the camera is carried out beyond it (the dive in and out of the galaxy) the sphere would be seen from outside and vanish, so it follows the camera out there
     fragmentShader:'uniform vec3 tint;varying vec3 vD;float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}'
     +'float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}'
     +'float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}'
     +'void main(){vec3 d=normalize(vD);float band=exp(-pow(dot(d,normalize(vec3(.3,1.,.2)))*3.2,2.));float c=fbm(d*2.2),c2=fbm(d*4.5+3.),c3=fbm(d*3.+11.);'
     +'vec3 col=vec3(.01,.012,.028)+vec3(.35,.12,.55)*pow(c,2.6)*1.7*(.3+band)+vec3(.04,.25,.62)*pow(c2,3.)*1.5*(.25+band)+vec3(.95,.42,.3)*pow(c3,4.)*.9*band+vec3(.9,.82,.75)*band*.07*fbm(d*16.);'
     +'gl_FragColor=vec4(col*tint,1.);}'}));
-  dome.renderOrder=-2;T.add(dome);DOMEREF=dome;
+  dome.renderOrder=-2;dome.frustumCulled=false;T.add(dome);DOMEREF=dome;
   const n=5000,pos=new Float32Array(n*3),col=new Float32Array(n*3),sz=new Float32Array(n),ph=new Float32Array(n),nb=new THREE.Vector3(.3,1,.2).normalize(),v=new THREE.Vector3(),kc=new THREE.Color();
   for(let i=0;i<n;i++){ // 60% of the stars crowd into the milky-way band
     v.set(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);if(v.lengthSq()>1||v.lengthSq()<.01){i--;continue}
@@ -666,7 +787,7 @@ function finalDist(c){ // camera distance at which the cube's front face fills t
 }
 function leaveCube(){ // camera pulls out of the cube's own frame to the outer view
   initSpace();if(!ready||spaceOn||menuOn)return;
-  spaceOn=true;diving=false;hov=-1;fc=world;
+  spaceOn=true;diving=false;$('space').classList.remove('dv');hov=-1;fc=world;
   cubes.forEach((_,i)=>drawFace(i));place(0);
   const c=cubes[world],wp=new THREE.Vector3(),d0=finalDist(c);
   c.g.getWorldPosition(wp);tgt.copy(wp);dist=d0;az=0;el=0;bl=1;
@@ -676,7 +797,7 @@ function leaveCube(){ // camera pulls out of the cube's own frame to the outer v
 function flyTo(i){ // camera dives from the outer view into the cube's own frame
   if(anim||!seen[i])return; // locked planets can't be entered
   const c=cubes[i],wp=new THREE.Vector3(),a0=((az+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,f={t:tgt.clone(),d:dist,el:el},d1=finalDist(c),A=$('app');
-  let sw=false,fd=false;hov=-1;fc=i;diving=true;drawFace(i);A.style.transition='none';A.style.opacity=0;
+  let sw=false,fd=false;hov=-1;fc=i;diving=true;$('space').classList.add('dv');drawFace(i);A.style.transition='none';A.style.opacity=0;
   run(1500,(e,k)=>{
     c.g.getWorldPosition(wp);tgt.lerpVectors(f.t,wp,e);
     dist=f.d+(d1-f.d)*e;az=a0*(1-e);el=f.el*(1-e);bl=e;
@@ -699,7 +820,7 @@ function sysWorlds(k){ // palettes of a system: its sun's hue, each planet drift
 function applySystem(k){ // swaps in a system's planets, sun and unlocks without touching saves
   const old=csys;csys=k;const W=sysWorlds(k);WORLDS.splice(0,WORLDS.length,...W.map(w=>({n:w.n,p:w.p.slice()})));
   let u=[];try{u=JSON.parse(localStorage.getItem(unKey()))||[]}catch(e){}
-  seen.forEach((_,i)=>{seen[i]=i===0||u.includes(i)});
+  seen.forEach((_,i)=>{seen[i]=(i===0&&sysOpen(k))||u.includes(i)});hudUpdate();
   if(!ready)return;
   if(mMini&&mMini[old]&&cubes.length)mMini[old].cs.forEach((p,i)=>{p.a=cubes[i].a;p.q.copy(cubes[i].q)}); // the system we leave keeps its planets where they were
   const {sc,core,gl}=sunCols(k);
@@ -737,7 +858,7 @@ const SYS=[{bg:'#030816',sun:0xffb347,sr:1.8,pl:[[5,.6,'#3cf0ff'],[9,.8,'#b04bff
  {bg:'#0a0903',sun:0xffd36b,sr:1.9,ring:2,pl:[[6,.6,'#e6c27a'],[10,.8,'#d89a4a'],[16,1.5,'#e8cf9a'],[23,.9,'#b07a3a']]},
  {bg:'#030d0b',sun:0xc8ffb0,sr:1.6,pl:[[4.5,.4,'#7fe3b0'],[7,.5,'#3bbf8f'],[10,.45,'#a6f0c8'],[13.5,.6,'#1f8f7a'],[17.5,.5,'#79d6a0'],[22,.7,'#2fa58a']]},
  {bg:'#0a0414',sun:0xd9a0ff,sr:2.0,ring:1,pl:[[7,1.1,'#c9a0ff'],[13,1.4,'#8a5cff'],[20,.7,'#e5b8ff']]}];
-let menuOn=false,mU=1,mAz=.6,mEl=.38,mHov=-1,mG,mCube,mScene,mRT,mMini,mHex,mSpinQ,mQt,mAx,mTT=0,mEdges,mEdgeB,mEdgeW,rtCam,MGT,mats6,mdrag=null,QA,mEu,mQ,PX,mSpinA=0,mSpinAx,mSpinQ2,mFaceV,QAf,gGo=false,mGalFace=false,gPos,gQ,gOT=null,mGF=0,mGalIn=false,mBr=null; // mGF: the side of the cube that carries the galaxy while it opens or closes. mGalIn: it is opening (galaxy entry), so it must not be dropped when it is out of view. mBr: eased brightness of the six sides
+let mOut=false,FXM=null,FXS,FXC,FXR,FXV,mDk=0,mVy=0,mVp=0,mLy=0,mLp=0,gPen=0,mDv=0,mDiving=false,mSetK=0,setOpen=false,menuOn=false,mU=1,mAz=.6,mEl=.38,mHov=-1,mG,mCube,mScene,mRT,mMini,mHex,mSpinQ,mQt,mAx,mTT=0,mEdges,mEdgeB,mEdgeW,rtCam,MGT,mats6,mdrag=null,QA,mEu,mQ,PX,mSpinA=0,mSpinAx,mSpinQ2,mFaceV,QAf,gGo=false,mGalFace=false,gPos,gQ,gOT=null,mGF=0,mGalIn=false,mBr=null; // mGF: the side of the cube that carries the galaxy while it opens or closes. mGalIn: it is opening (galaxy entry), so it must not be dropped when it is out of view. mBr: eased brightness of the six sides
 const mrot={yaw:.7,pitch:.45},mptr={x:0,y:0,in:false};
 const PRAD=[7,13,21,29,39,50],PSZ=[1.2,1,1.4,.9,1.3,1.1],PINC=[0,.35,-.28,.5,-.42,.22],PSPIN=[.6,-.25,.42,.9,-.5,.3]; // the same orbits, sizes, tilts and spins as the real system
 function mkPlanet(k,i,pal,gt){ // a planet built exactly like the real ones (lit gradient, edge highlight, halo), in the shape of system k
@@ -812,7 +933,7 @@ function initMenu(){
 }
 function mLay(){ // where the cube sits at rest (to the side, big, cropped by the screen) and the pose where one face fills the screen
   const A=cam.aspect,Dc=10,hh=Dc*.5206,hw=hh*A;let S,x,y;
-  if(A>=1){S=1.45*hh;x=.5*hw;y=0}else{S=Math.min(1.45*hh,hw*1.8);x=.1*hw;y=-.38*hh}
+  if(A>=1){S=1.45*hh;x=.5*hw*(1-2*mSetK);y=0}else{S=Math.min(1.45*hh,hw*1.8);x=.1*hw;y=-.38*hh*(1-2*mSetK*.9)}
   return {S:S,x:x,y:y,Dc:Dc,zA:Dc-S/(2*Math.max(A,1)*.5206)-S/2};
 }
 function mPick(x,y){
@@ -841,8 +962,12 @@ function pFrame(out,eye,up,dw,s){ // the window's frame inside a destination wor
   P.p.copy(eye).addScaledVector(P.z,-dw);
   out.makeBasis(P.x.multiplyScalar(s),P.y.multiplyScalar(s),P.z.multiplyScalar(s)).setPosition(P.p);
 }
+const DIVE_N=.85,DIVE_X=16*DIVE_N; // the camera ends .15 of the way from the glass, which carries the view DIVE_X units forward into the world
+function mExt(){ // how much further back the worlds behind the glass are seen from while the cube is a cube; it is all flown off during the dive, so the dive lands exactly on the real solar-system view
+  if(mDiving)return DIVE_X;const k=Math.max(0,Math.min(1,mU/.25));return DIVE_X*k*k*(3-2*k);
+}
 function portals(dt){
-  const P=PX,Ap=Math.max(cam.aspect,1),D=DIST(),ce=Math.cos(mEl);
+  const P=PX,Ap=Math.max(cam.aspect,1),D=DIST()+mExt(),ce=Math.cos(mEl);
   R.getDrawingBufferSize(P.sz);const W=P.sz.x,H=P.sz.y,k0=Math.min(1,1920/Math.max(W,H)),rw=Math.max(2,Math.round(W*k0)),rh=Math.max(2,Math.round(H*k0));
   mRT.forEach(r=>{if(r.width!==rw||r.height!==rh)r.setSize(rw,rh)});
   mats6.forEach(m=>m.uniforms.res.value.set(W,H));
@@ -892,40 +1017,71 @@ const GAL=[
  {geo:()=>new THREE.DodecahedronGeometry(1.1),c:['#ffe69a','#e0a04a','#8a5a1a'],r:46,s:5},
  {geo:()=>new THREE.IcosahedronGeometry(1.1),c:['#a6f0c8','#3bbf8f','#0f6a5a'],r:37,s:4.6},
  {geo:()=>new THREE.CylinderGeometry(.85,.85,1.3,6,1),c:['#e5b8ff','#8a5cff','#3a1a9a'],r:30,s:4.2}];
-const UNLOCK_ALL=true; // all six solar systems can be entered; set to false to bring back the lock (unlockSys(k) opens one)
+const UNLOCK_ALL=false; // all six solar systems can be entered; set to false to bring back the lock (unlockSys(k) opens one)
 const gUnl=GAL.map((_,k)=>{try{return UNLOCK_ALL||k===0||(JSON.parse(localStorage.getItem('112123-sys-unlocked'))||[]).includes(k)}catch(e){return k===0}});
-let gMq=null,gcl=false,galOn=false,gb=0,gSel=-1,gk=0,gd=20,gT=0,gFO,gFO0,gDO=0,gDO0=0,gFT=9,gRamp=1,gUi=1,gLive=false,GS,gs=[],GSb,GBG,GLM,GQs,GQc,BH0,BHQ1,BHQ2,BHE1,BHE2,BLB,BLC,BQs,BQm,GV,GU,fp,GRT,GMAT,GVC,GM,GP,GQ,GQd,GSc,GZ,EV,gAz=.6,gEl=.38;
+let gLA=0,gLE=0,gMq=null,gcl=false,galOn=false,gb=0,gSel=-1,gk=0,gd=20,gT=0,gFO,gFO0,gDO=0,gDO0=0,gFT=9,gRamp=1,gUi=1,gLive=false,GS,gs=[],GSb,GBG,GLM,GQs,GQc,BH0,BHQ1,BHQ2,BHE1,BHE2,BLB,BLC,BQs,BQm,GV,GU,fp,GRT,GMAT,GVC,GM,GP,GQ,GQd,GSc,GZ,EV,gAz=.6,gEl=.38;
 const grot={yaw:.7,pitch:.42};
 let DRT,DRT2,DFXM,DFXS,gTk=0,gDiv=false; // gTk: the shape the camera is diving into (0 = the cube). DRT/DRT2/DFXM: buffers and shader of the dive's warp effect
+let GTG=null,gZp=null,gSpd=0,gFast=false; // gZp: how big the shape looked last frame, gSpd: how fast the view is really zooming (0..1), which drives the blur, pinch and vignette
+let gHud=-1,gLand=false,GPT=null,GLN=null,gVPc=null,gVPp=null,gStT=0,gStOk=false; // GPT: the dust of near stars that sits in the galaxy's own 3D space (so it has parallax), see initGal and gStars
+const gDive=k=>{const t=Math.pow(k,1.2);return t*t*t*(t*(t*6-15)+10)}; // the dive's own curve: a hard push into a short burst, then a clean stop. same 2.5s, but the middle moves ~2x the average speed
 const gSm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 function paintSys(k){const g=gs[k];if(!g)return;const u=gUnl[k],c=GAL[k].c;if(g.mat.uniforms&&k)g.mat.uniforms.b.value=u?.85:.3;if(g.mat.color)g.mat.color.set(u?c[1]:'#7d818c');g.edge.material.color.set(u?c[0]:'#b9bcc6');g.gl.material.color.set(u?c[0]:'#9a9ea8')}
 function unlockSys(k){gUnl[k]=true;try{localStorage.setItem('112123-sys-unlocked',JSON.stringify(gUnl.map((u,j)=>u?j:-1).filter(j=>j>0)))}catch(e){}paintSys(k);pRender()}
 function initGal(){
   GV=new THREE.Vector3();GU=new THREE.Vector3();fp=new THREE.Vector3();gFO=new THREE.Vector3();gFO0=new THREE.Vector3();EV=new THREE.Vector3();GM=new THREE.Matrix4();GP=new THREE.Vector3();GSc=new THREE.Vector3();GQ=new THREE.Quaternion();GQd=new THREE.Quaternion();GZ=new THREE.Vector2();GVC=new THREE.PerspectiveCamera(55,1,.1,3000);GRT=new THREE.WebGLRenderTarget(2,2);
-  GMAT=new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,uniforms:{t:{value:GRT.texture},res:{value:new THREE.Vector2(1,1)},b:{value:.85}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 res;uniform float b;void main(){gl_FragColor=vec4(texture2D(t,gl_FragCoord.xy/res).rgb*b,1.);}'}); // the outermost cube's faces show this
+  GMAT=new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,uniforms:{t:{value:GRT.texture},res:{value:new THREE.Vector2(1,1)},b:{value:.85},ctr:{value:new THREE.Vector2(0,0)},rad:{value:1e6},fx:{value:1}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 res,ctr;uniform float b,rad,fx;void main(){vec2 p=gl_FragCoord.xy-ctr;float r=length(p)/rad,f=smoothstep(.4,1.,r);f*=f*fx;float s=1.-.13*f,ca=.026*f;vec2 o=ctr/res,d=p/res;vec3 c=vec3(texture2D(t,o+d*(s-ca)).r,texture2D(t,o+d*s).g,texture2D(t,o+d*(s+ca)).b);gl_FragColor=vec4(c*b,1.);}'}); // the outermost cube's faces show this
   const gt=glowTex();GS=new THREE.Scene();GSb=new THREE.Scene();GSb.background=new THREE.Color(0x02030a); // GSb: the far sky, bent by the black hole. GS: everything that sits in front of it
   const n=2600,pp=new Float32Array(n*3),cc=new Float32Array(n*3),v=new THREE.Vector3();
   for(let i=0;i<n;i++){v.set(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);if(v.lengthSq()>1||v.lengthSq()<.01){i--;continue}v.normalize().multiplyScalar(900+Math.random()*500);pp.set([v.x,v.y,v.z],i*3);const br=.22+.78*Math.pow(Math.random(),3),tn=Math.random();cc.set([br*(.8+.2*tn),br*(.88+.12*tn),br*(1-.25*tn)],i*3)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pp,3));sg.setAttribute('color',new THREE.BufferAttribute(cc,3));
   GSb.add(new THREE.Points(sg,new THREE.PointsMaterial({size:1.8,sizeAttenuation:false,vertexColors:true})));
+  { // a tiny bit of star dust in the galaxy's real 3D space: it is near enough to slide past as the camera orbits or flies in, unlike the far sky. each speck is drawn behind or in front of the black hole depending on which side of it it sits (see gStars), so it bends with the sky or stays crisp over it
+    const N=700,p3=new Float32Array(N*3),c3=new Float32Array(N*3),s1=new Float32Array(N),w=new THREE.Vector3();
+    for(let i=0;i<N;i++){w.set(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1);if(w.lengthSq()>1||w.lengthSq()<.01){i--;continue}w.normalize().multiplyScalar(22+280*Math.cbrt(Math.random()));p3.set([w.x,w.y,w.z],i*3);const br=(.3+.7*Math.pow(Math.random(),2.5))*.8,tn=Math.random();c3.set([br*(.8+.2*tn),br*(.88+.12*tn),br*(1-.25*tn)],i*3);s1[i]=.7+.7*Math.random()}
+    const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(p3,3));pg.setAttribute('aC',new THREE.BufferAttribute(c3,3));pg.setAttribute('aS',new THREE.BufferAttribute(s1,1));
+    GPT=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{F:{value:new THREE.Vector3(0,0,-1)},back:{value:1},px:{value:1}},
+      vertexShader:'attribute vec3 aC;attribute float aS;uniform vec3 F;uniform float back,px;varying vec3 vc;void main(){float side=dot(position,F);vec4 mv=modelViewMatrix*vec4(position,1.);float d=-mv.z;bool cull=back>.5?side<=0.:side>0.;if(cull||d<.5){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vc=vec3(0.);return;}gl_Position=projectionMatrix*mv;gl_PointSize=max(1.,clamp(150./d*aS,1.,3.4)*px);vc=aC*smoothstep(.5,6.,d)*(.4+.6*(1.-clamp(d/420.,0.,1.)));}',
+      fragmentShader:'varying vec3 vc;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(vc*smoothstep(.5,.05,r),1.);}'}));
+    GPT.frustumCulled=false;GS.add(GPT);
+    { // the same specks again as short comet tails: while we dive, each one is drawn from where it was a moment ago to where it is now (the camera's real motion, seen as a long exposure), so the stars stream past in true perspective
+      const lp=new Float32Array(N*6),lc=new Float32Array(N*6),le=new Float32Array(N*2);
+      for(let i=0;i<N;i++){const a=p3.subarray(i*3,i*3+3),b=c3.subarray(i*3,i*3+3);lp.set(a,i*6);lp.set(a,i*6+3);lc.set(b,i*6);lc.set(b,i*6+3);le[i*2+1]=1}
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));lg.setAttribute('aC',new THREE.BufferAttribute(lc,3));lg.setAttribute('aE',new THREE.BufferAttribute(le,1));
+      gVPc=new THREE.Matrix4();gVPp=new THREE.Matrix4();
+      GLN=new THREE.LineSegments(lg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{F:{value:new THREE.Vector3(0,0,-1)},back:{value:1},VPp:{value:new THREE.Matrix4()},st:{value:1},k:{value:0},asp:{value:1}},
+        vertexShader:'attribute vec3 aC;attribute float aE;uniform vec3 F;uniform mat4 VPp;uniform float back,st,k,asp;varying vec3 vc;void main(){float side=dot(position,F);vec4 hd=projectionMatrix*modelViewMatrix*vec4(position,1.);vec4 tl=VPp*vec4(position,1.);bool cull=(back>.5?side<=0.:side>0.)||hd.w<.5||tl.w<.5||k<.01;if(cull){gl_Position=vec4(2.,2.,2.,1.);vc=vec3(0.);return;}vec2 h=hd.xy/hd.w,dv=(tl.xy/tl.w-h)*st;float L=length(dv*vec2(asp,1.));dv*=min(1.,.45/max(L,1e-4));gl_Position=vec4((h+dv*aE)*hd.w,hd.z,hd.w);float d=hd.w;vc=aC*(1.-aE)*k*2.4*smoothstep(.5,6.,d)*(.4+.6*(1.-clamp(d/420.,0.,1.)));}',
+        fragmentShader:'varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.);}'}));
+      GLN.frustumCulled=false;GLN.visible=false;GS.add(GLN);
+    }
+  }
   GS.add(new THREE.PointLight(0xffc890,2.2,0,0),new THREE.AmbientLight(0x7080b0,1));
   // black hole: no model at all. a full-screen pass fires every pixel's ray through curved space (Schwarzschild null geodesics), so the sky bends around the
   // shadow, a thin photon ring forms at its edge, and the accretion disk is seen lensed over and under the hole. shapes behind the hole are drawn into that sky so they bend around it too;
   // shapes in front of it are drawn on top, untouched.
   GBG=new THREE.WebGLRenderTarget(2,2);
   // the picture is built to look like Gargantua: a thin, hot, streaky disk seen nearly edge-on, its far side lensed into a bright arch over the shadow and its underside into a second arc below,
-  // thin photon rings hugging the shadow, a warm white -> gold -> orange -> deep red colour ramp, doppler brightening on the approaching side, then a soft bloom (see gLens). BHS scales the whole hole.
+  // thin photon rings hugging the shadow, then a soft bloom (see gLens). BHS scales the whole hole.
+  // the disk is a true 3D volume: density is turbulence that differs at every height, carried round by differential rotation (two copies on staggered clocks, crossfaded, so the shear never winds up),
+  // emitting and absorbing along the ray. colour walks round the wheel by temperature (ice-blue white -> warm white -> gold -> orange -> vermilion -> crimson -> magenta -> violet), with doppler
+  // brightening and blue/red shift (approaching side hotter and bluer, receding side redder), a cool violet-blue skin on the faces of the slab, violet ambient light (the complement of the gold),
+  // and a bloom whose wide halo drifts to rose-violet.
   const FS=`
 uniform sampler2D t;uniform vec2 res;uniform vec3 cp,cr,cu,cf,nr;uniform float th,asp,tm;
-const float KE=3.0,S=1.8,RS=1.23*S,RIN=3.7*S,ROUT=15.*S,BC=3.2*S,RL=16.*S,RW=14.*S,RMAX=24.*S;
+const float KE=2.2,S=1.8,RS=1.23*S,RIN=3.7*S,ROUT=15.*S,BC=3.2*S,RL=16.*S,RW=14.*S,RMAX=24.*S;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n1(float p){float i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(hs(vec2(i,3.7)),hs(vec2(i+1.,3.7)),f);}
 float pn(vec2 p,float N){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,N),c=mod(i.x+1.,N);return mix(mix(hs(vec2(a,i.y)),hs(vec2(c,i.y)),f.x),mix(hs(vec2(a,i.y+1.)),hs(vec2(c,i.y+1.)),f.x),f.y);}
-float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
-// real 3D turbulence for the disk gas: 4 octaves of value noise in (x,y,z) space, finer octaves fade out when a pixel is too big to resolve them (a1..a3)
-float fld(vec3 p,float a1,float a2,float a3){float s=n3(p*.3)*.5+a1*n3(p*.75+11.3)*.3+a2*n3(p*1.8+5.7)*.2+a3*n3(p*4.+2.1)*.12;return s/(.5+.3*a1+.2*a2+.12*a3);}
-vec3 bb(float T){vec3 c=mix(vec3(.30,.05,.01),vec3(.95,.32,.06),smoothstep(.1,.45,T));c=mix(c,vec3(1.,.62,.2),smoothstep(.4,.75,T));c=mix(c,vec3(1.,.86,.55),smoothstep(.7,1.,T));return mix(c,vec3(1.,.97,.9),smoothstep(.95,1.5,T));}
+float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float pn3(vec3 p,float N){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mod(i.x,N),c=mod(i.x+1.,N),y0=i.y,y1=i.y+1.,z0=i.z,z1=i.z+1.;
+  return mix(mix(mix(h13(vec3(a,y0,z0)),h13(vec3(c,y0,z0)),f.x),mix(h13(vec3(a,y1,z0)),h13(vec3(c,y1,z0)),f.x),f.y),mix(mix(h13(vec3(a,y0,z1)),h13(vec3(c,y0,z1)),f.x),mix(h13(vec3(a,y1,z1)),h13(vec3(c,y1,z1)),f.x),f.y),f.z);}
+// one layer of disk turbulence at one moment. a = turns round the hole, lr = log radius, z = height in scale heights. cells are stretched along the orbit (shear), thin in height, and
+// fine octaves fade out when a pixel is bigger than they are. the azimuth axis wraps, so there is no seam.
+float turb(float a,float lr,float z,float sd,float f2,float f3){
+  float s=pn3(vec3(a*12.,lr*6.+sd,z*1.3+sd*1.7),12.)*.55+f2*pn3(vec3(a*24.+3.1,lr*13.+sd,z*2.7+sd),24.)*.3+f3*pn3(vec3(a*48.+7.7,lr*27.+sd,z*5.3+sd*.6),48.)*.15;
+  return s/(.55+.3*f2+.15*f3);}
+// colour by temperature, walking round the wheel instead of fading one hue: deep violet, magenta, vermilion, orange, gold, warm white, ice blue (about 60% warm, 30% crimson/magenta, 10% cool highlights)
+vec3 bb(float T){vec3 c=vec3(.2,.05,.46);c=mix(c,vec3(.7,.07,.42),smoothstep(.06,.2,T));c=mix(c,vec3(.98,.2,.14),smoothstep(.18,.34,T));c=mix(c,vec3(1.,.5,.12),smoothstep(.32,.5,T));c=mix(c,vec3(1.,.78,.34),smoothstep(.48,.7,T));c=mix(c,vec3(1.,.94,.78),smoothstep(.7,1.,T));return mix(c,vec3(.78,.9,1.),smoothstep(1.,1.7,T));}
 void main(){
   vec2 uv=gl_FragCoord.xy/res;
   vec3 d=normalize(cf+cr*((uv.x*2.-1.)*asp*th)+cu*((uv.y*2.-1.)*th));
@@ -935,48 +1091,49 @@ void main(){
   vec3 e1=normalize(cross(nr,abs(nr.x)<.9?vec3(1.,0.,0.):vec3(0.,1.,0.))),e2=cross(nr,e1);
   vec3 x=cp,v=d,acc=vec3(0.);
   if(length(cp)>RMAX)x=cp+d*(-dot(cp,d)-sqrt(RMAX*RMAX-b*b));
-  float h2=b*b,rmin=1e9,tr=1.;bool hit=false,esc=false;
-  for(int i=0;i<380;i++){
+  float h2=b*b,rmin=1e9,tr=1.,jt=hs(gl_FragCoord.xy);bool hit=false,esc=false;
+  float fa=fract(tm/16.),fb=fract(tm/16.+.5),wa=.5-.5*cos(6.2832*fa),wb=1.-wa,wn=1./sqrt(wa*wa+wb*wb); // two copies of the turbulence on staggered clocks, crossfaded, so orbital shear never winds up forever
+  for(int i=0;i<260;i++){
     float r=length(x);rmin=min(rmin,r);
     if(r<RS){hit=true;break;}
     if(r>RMAX&&dot(x,v)>0.){esc=true;break;}
-    float hh=dot(x,nr),ri=length(x-nr*hh),Hh=.05*ri+.04*S,q=r/(6.*S),dt=clamp(r*.045,.04*S,3.*S),g=1./(1.+q*q*q*q);
-    bool inR=ri>RIN*.9&&ri<ROUT*1.05;bool sl=inR&&abs(hh)<Hh*3.2;
-    if(inR){float sd=abs(hh)-Hh*3.2;if(sd>0.)dt=min(dt,sd*.8+.15*S);else dt=min(dt,clamp(Hh*.6,.12*S,.45*S));} // never step over the slab; inside it, take several samples across its thickness
+    float hh=dot(x,nr),ri=length(x-nr*hh),Hh=.028*ri+.06*S,q=r/(6.*S),dt=clamp(r*.045,.04*S,3.*S),g=1./(1.+q*q*q*q);
+    bool inR=ri>RIN*.9&&ri<ROUT*1.05,sl=inR&&abs(hh)<Hh*3.;
+    if(sl)dt=min(dt,clamp(.75*Hh,.2*S,.45*S));else if(inR)dt=min(dt,(abs(hh)-Hh*3.)*.8+.15*S); // never step over the slab: outside it, a step is never longer than the gap to it
     vec3 vn=normalize(v-1.5*RS*h2*g*x/(r*r*r*r*r)*dt),xn=x+(v+vn)*.5*dt;
-    if(sl&&ri>RIN&&abs(hh)<Hh*3.){
-      vec3 xi=x-nr*hh;
-      float rr=ri/RIN,lr=log(rr);
-      float an=atan(dot(xi,e2),dot(xi,e1));
-      // 3D gas: the noise is sampled at the ray's actual (x,y,z) inside the disk, so every depth along the ray sees different gas, instead of one flat texture stacked up.
-      // the disk turns differentially (inner gas faster); to stop the shear winding up forever two phases of it are cross-faded
-      float om=.5*pow(1./rr,1.5),PP=50.,ph=mod(tm,PP)/PP,w1=1.-abs(2.*ph-1.),t1=ph*PP,t2=fract(ph+.5)*PP;
-      float aA=an+1.3*lr-t1*om,aB=an+1.3*lr-t2*om,rS=ri/S;
-      float mg=1.+5.*(1.-dot(v,d)),fp=pw/S*mg;
-      float a1=1.-smoothstep(.12,.4,fp*.75),a2=1.-smoothstep(.12,.4,fp*1.8),a3=1.-smoothstep(.12,.4,fp*4.);
-      float nz=mix(fld(vec3(cos(aB)*rS,sin(aB)*rS,hh/S*1.7),a1,a2,a3),fld(vec3(cos(aA)*rS,sin(aA)*rS,hh/S*1.7),a1,a2,a3),w1);
-      nz=clamp((nz-.5)*2.4+.5,0.,1.);
-      float Hl=Hh*(.55+.9*nz);                       // puffy: the disk is thicker where the gas is
-      float dz=exp(-hh*hh/(Hl*Hl));
-      float dens=dz*(smoothstep(.12,.85,nz)*1.7+.1); // clumps and gaps in 3D
-      float tx=.8+.2*(n1(lr*6.)-.5)*2.;              // faint radial banding
-      vec3 vel=normalize(cross(nr,xi));float be=sqrt(RS*.5/(ri-RS)),dp=sqrt(1.-RS/ri)*sqrt(1.-be*be)/(1.-be*dot(vel,-v));
-      float T=pow(1./rr,.85)*dp*1.3*(.8+.4*nz);       // denser gas runs hotter
-      float fo=smoothstep(ROUT,ROUT*.42,ri);
-      float prof=pow(rr,-1.45),rim=1.+2.2*exp(-pow((rr-1.06)/.12,2.));
-      float I=prof*rim*tx*pow(dp,1.5)*smoothstep(1.,1.04,rr)*fo;
-      acc+=bb(T)*I*KE*dens/(1.77*Hl)*dt*tr;tr*=exp(-.75*dens/Hl*dt*fo);
+    if(sl){
+      vec3 xs=x+v*dt*(jt-.5);float hz=dot(xs,nr);vec3 xi=xs-nr*hz;float rs=length(xi),H2=.028*rs+.06*S,dzb=exp(-hz*hz/(H2*H2));
+      if(rs>RIN&&dzb>.02){
+        float rr=rs/RIN,lr=log(rr),an=atan(dot(xi,e2),dot(xi,e1)),om=.5*pow(1./rr,1.5),zz=hz/H2;
+        // how big one pixel is on the disk along the radial direction (grazing views stretch it), so fine detail fades out instead of shimmering
+        vec3 er=xi/rs,vp=v-nr*dot(v,nr);vp/=max(length(vp),1e-4);float ca=dot(er,vp),cn=max(abs(dot(v,nr)),.05);
+        float fl=pw*sqrt(1.-ca*ca+ca*ca/(cn*cn))/rs*(1.+5.*(1.-dot(v,d)));
+        float vr=abs(dot(v,er)),vz=abs(dot(v,nr)),vph=abs(dot(v,cross(nr,er))),kz=dt*vz/H2,kr=dt*vr/rs,ka=dt*vph/(6.2832*rs); // how many noise cells one ray step crosses, per octave: if it is more than about one, the octave is too fine to sample cleanly
+        float f2=(1.-smoothstep(.25,.7,fl*13.))*(1.-smoothstep(.3,.8,kz*2.7+kr*13.+ka*24.)),f3=(1.-smoothstep(.25,.7,fl*27.))*(1.-smoothstep(.3,.8,kz*5.3+kr*27.+ka*48.)),f1=1.-smoothstep(.25,.7,fl*20.);
+        float sp=an*.159155+.2*lr;
+        // real 3D density: turbulence that differs from one height to the next, carried round by differential rotation
+        float cA=turb(sp-fa*16.*om*.159155,lr,zz,0.,f2,f3),cB=turb(sp-fb*16.*om*.159155,lr,zz,11.3,f2,f3);
+        float c=clamp(.5+(wa*cA+wb*cB-.5)*wn*1.25,0.,1.);
+        float dens=.04+2.4*pow(smoothstep(.25,.8,c),1.9);
+        float rb=.7+.26*(n1(lr*7.+zz*.15)-.5)*2.+.16*f1*(n1(lr*19.+4.+zz*.4)-.5)*2.; // concentric bands, nudged by height so they are not a stack of the same ring
+        vec3 vel=normalize(cross(nr,xi));float be=sqrt(RS*.5/(rs-RS)),dp=sqrt(1.-RS/rs)*sqrt(1.-be*be)/(1.-be*dot(vel,-v));
+        float T=pow(1./rr,1.65)*pow(dp,1.3)*1.4*(.62+.76*c)*(.92+.16*dzb);
+        float fo=smoothstep(ROUT,ROUT*.42,rs),prof=pow(rr,-1.1),rim=1.+2.2*exp(-pow((rr-1.06)/.12,2.));
+        float I=prof*rim*dens*clamp(rb,.15,1.6)*pow(dp,1.5)*smoothstep(1.,1.04,rr)*fo;
+        vec3 cc=bb(T);cc=mix(cc,cc*vec3(.5,.6,1.9),smoothstep(.5,1.9,abs(zz))*.75);
+        acc+=cc*I*KE*dzb/(1.77*H2)*dt*tr;tr*=exp(-1.4*min(dens,1.6)*dzb/H2*dt*fo);
+      }
     }
     x=xn;v=vn;
-    if(tr<.015)break;
+    if(tr<.015)break; // the disk has become opaque: nothing behind it can show
   }
   float bw=smoothstep(BC-pw,BC+pw,b),wt=smoothstep(RW,RW*.45,b);
-  vec3 em=1.-exp(-acc*1.25);
+  float al=max(max(acc.r,acc.g),acc.b);vec3 em=mix(1.-exp(-acc*1.25),acc*(1.-exp(-al*1.25))/max(al,1e-4),.6);em=max(mix(vec3(dot(em,vec3(.3,.59,.11))),em,1.35),0.); // slightly punchier colour
   // photon rings: the disk's light that wound round the hole once, twice, ... piles up in thin bright lines hugging the shadow
   float eb=max(b-BC,0.),w1=max(.035*BC,pw*1.2),w2=max(.14*BC,pw*2.4);
-  float ring=(exp(-eb/w1)+.35*exp(-eb/w2))*bw;
-  if(!hit)em+=vec3(1.,.9,.72)*ring*1.5*wt*tr;
-  em+=vec3(1.,.55,.22)*exp(-b/(.9*S))*.1*wt;
+  float rg1=exp(-eb/w1)*bw,rg2=exp(-eb/(w2*1.8))*bw,rg3=exp(-eb/(w2*5.))*bw;
+  if(!hit)em+=(vec3(.9,.95,1.)*rg1*1.5+vec3(1.,.62,.26)*rg2*.5+vec3(.72,.2,.62)*rg3*.2)*wt*tr;
+  em+=vec3(.5,.17,.75)*exp(-b/(.9*S))*.1*wt;
   vec3 col=em;
   if(esc&&!hit){vec2 qq=uv;float z=dot(v,cf);if(z>.02)qq=mix(uv,vec2(dot(v,cr)/(z*th*asp),dot(v,cu)/(z*th))*.5+.5,wt);
     vec3 bgc=(qq.x<0.||qq.x>1.||qq.y<0.||qq.y>1.)?vec3(.008,.012,.04):texture2D(t,qq).rgb;col+=bgc*mix(1.,bw,wt)*tr;}
@@ -1000,7 +1157,10 @@ uniform sampler2D t,q,e;uniform vec2 res;uniform float k1,k2;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
   vec2 uv=gl_FragCoord.xy/res;
-  vec3 c=texture2D(t,uv).rgb+texture2D(q,uv).rgb*k1+texture2D(e,uv).rgb*k2;
+  vec3 gq=texture2D(q,uv).rgb*k1,ge=texture2D(e,uv).rgb*k2;float lq=dot(gq,vec3(.3,.59,.11)),le=dot(ge,vec3(.3,.59,.11));
+  gq=mix(gq,lq*vec3(1.,.74,.44)*1.2,.3);ge=mix(ge,le*vec3(.92,.46,.98)*1.3,.6); // near glow keeps its hue, the wide halo drifts to rose-violet: a cool complement around the warm core
+  vec3 gl=gq+ge;
+  vec3 c=texture2D(t,uv).rgb+gl;
   gl_FragColor=vec4(c+(hs(gl_FragCoord.xy)-.5)/255.,1.);
 }
 `; // glow: bright parts of the hole are blurred at two sizes and added back on top
@@ -1014,41 +1174,45 @@ void main(){
   BLC=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},q:{value:null},e:{value:null},res:{value:new THREE.Vector2(1,1)},k1:{value:.6},k2:{value:.65}},vertexShader:bvs,fragmentShader:CMP});
   BQm=new THREE.Mesh(new THREE.PlaneGeometry(2,2),BLB);BQm.frustumCulled=false;BQs=new THREE.Scene();BQs.add(BQm);
   DRT=new THREE.WebGLRenderTarget(2,2);DRT2=new THREE.WebGLRenderTarget(2,2);
-  DFXM=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t0:{value:null},t1:{value:null},res:{value:new THREE.Vector2(1,1)},c:{value:new THREE.Vector2(.5,.5)},tint:{value:new THREE.Color(1,1,1)},w:{value:0},bl:{value:0},fl:{value:0},rg:{value:0},vig:{value:0},asp:{value:1},tm:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`
-uniform sampler2D t0,t1;uniform vec2 res,c;uniform vec3 tint;uniform float w,bl,fl,rg,vig,asp,tm;
+  DFXM=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t0:{value:null},t1:{value:null},res:{value:new THREE.Vector2(1,1)},c:{value:new THREE.Vector2(.5,.5)},tint:{value:new THREE.Color(1,1,1)},w:{value:0},bl:{value:0},fl:{value:0},rg:{value:0},vig:{value:0},pn:{value:0},spl:{value:0},asp:{value:1},tm:{value:0}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`
+uniform sampler2D t0,t1;uniform vec2 res,c;uniform vec3 tint;uniform float w,bl,fl,rg,vig,pn,spl,asp,tm;
 float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 smp(vec2 q){return mix(texture2D(t0,q).rgb,texture2D(t1,q).rgb,w);}
 void main(){
-  vec2 uv=gl_FragCoord.xy/res,d=uv-c;
-  float j=hs(gl_FragCoord.xy+tm),ca=bl*.12;vec3 acc=vec3(0.);
-  for(int i=0;i<10;i++){ // zoom streaks toward the point we dive at, with the colours pulled slightly apart
-    float f=(float(i)+j)/10.;
+  vec2 uv=gl_FragCoord.xy/res;
+  vec2 pp=uv-.5;float r2=dot(pp*vec2(asp,1.),pp*vec2(asp,1.));
+  uv=.5+pp*(1.-.4*pn*smoothstep(.04,.6,r2)); // pinch: the centre keeps its scale, the further out, the more the picture is stretched outward (the edges expand)
+  vec2 d=uv-c;
+  float j=hs(gl_FragCoord.xy+tm),ca=bl*(.12+.1*spl);vec3 acc=vec3(0.);
+  for(int i=0;i<12;i++){ // zoom streaks toward the point we dive at, with the colours pulled slightly apart
+    float f=(float(i)+j)/12.;
     acc.r+=smp(uv-d*(bl*f+ca)).r;acc.g+=smp(uv-d*bl*f).g;acc.b+=smp(uv-d*(bl*f-ca)).b;
   }
-  vec3 col=acc/10.;
+  vec3 col=acc/12.;
   float r=length(d*vec2(asp,1.));
   col*=1.-vig*smoothstep(.3,1.15,r);
   gl_FragColor=vec4(col,1.);
 }`});
   const dq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),DFXM);dq.frustumCulled=false;DFXS=new THREE.Scene();DFXS.add(dq);
   GAL.forEach((G,k)=>{
-    const geo=G.geo(),win=k&&mats6&&mMini&&mMini[k],mat=k?(win?new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,uniforms:{t:{value:null},res:{value:new THREE.Vector2(1,1)},b:{value:.85}},vertexShader:GMAT.vertexShader,fragmentShader:GMAT.fragmentShader}):new THREE.MeshPhongMaterial({color:G.c[1],flatShading:true,shininess:12,specular:0x1a1a1a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})):GMAT,m=new THREE.Mesh(geo,mat),g=new THREE.Group(),inc=[0,.3,-.25,.45,-.35,.2][k];
+    const geo=G.geo(),win=k&&mats6&&mMini&&mMini[k],mat=k?(win?new THREE.ShaderMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,uniforms:{t:{value:null},res:{value:new THREE.Vector2(1,1)},b:{value:.85},ctr:{value:new THREE.Vector2(0,0)},rad:{value:1e6},fx:{value:1}},vertexShader:GMAT.vertexShader,fragmentShader:GMAT.fragmentShader}):new THREE.MeshPhongMaterial({color:G.c[1],flatShading:true,shininess:12,specular:0x1a1a1a,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})):GMAT,m=new THREE.Mesh(geo,mat),g=new THREE.Group(),inc=[0,.3,-.25,.45,-.35,.2][k];
     m.scale.setScalar(G.s);// outlines follow the main menu's rule, per edge: where a visible face meets a hidden one (the silhouette) the line is the system's colour; where two visible faces meet it is a half-white line, screen-blended onto what is behind it
     const E=edgeData(geo,28),eg=new THREE.BufferGeometry(),eg2=new THREE.BufferGeometry(),aS=new THREE.BufferAttribute(new Float32Array(E.n*2),1),aI=new THREE.BufferAttribute(new Float32Array(E.n*2),1);
-    eg.setAttribute('position',new THREE.BufferAttribute(E.pos,3));eg2.setAttribute('position',new THREE.BufferAttribute(E.pos,3));eg.setAttribute('al',aS);eg2.setAttribute('al',aI);
+    eg.setAttribute('position',new THREE.BufferAttribute(E.pos,3));eg2.setAttribute('position',new THREE.BufferAttribute(E.pos,3));eg.setAttribute('al',aS);eg2.setAttribute('al',aI);const aE=new Float32Array(E.n*2);for(let e=0;e<E.n;e++)aE[e*2+1]=1;eg.setAttribute('ev',new THREE.BufferAttribute(aE,1));eg2.setAttribute('ev',new THREE.BufferAttribute(aE,1)); // ev: 0 at one end of an edge, 1 at the other, so the lines can glow near the corners
     const evs='attribute float al;varying float va;void main(){va=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-    const sm=new THREE.ShaderMaterial({uniforms:{color:{value:new THREE.Color(G.c[0])}},transparent:true,depthWrite:false,vertexShader:evs,fragmentShader:'uniform vec3 color;varying float va;void main(){gl_FragColor=vec4(color,va*.9);}'});sm.color=sm.uniforms.color.value;
-    const im=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneMinusDstColorFactor,blendDst:THREE.OneFactor,vertexShader:evs,fragmentShader:'varying float va;void main(){gl_FragColor=vec4(vec3(.5)*va,1.);}'});
-    const ed=new THREE.LineSegments(eg,sm);m.add(ed,new THREE.LineSegments(eg2,im));
-    const gl=sprite(gt,G.c[0],.4,G.s*5);g.add(m,gl);GS.add(g);
-    if(win){geo.computeBoundingBox();const bb=geo.boundingBox;mat.userData.bb=[0,1,2,3,4,5,6,7].map(j=>new THREE.Vector3(j&1?bb.max.x:bb.min.x,j&2?bb.max.y:bb.min.y,j&4?bb.max.z:bb.min.z));mat.userData.rt=new THREE.WebGLRenderTarget(2,2);mat.uniforms.t.value=mat.userData.rt.texture;mMini[k].vc=new THREE.PerspectiveCamera(55,1,.1,3000)}
-    gs.push({R:(geo.computeBoundingSphere(),geo.boundingSphere.radius),g:g,m:m,mat:mat,edge:ed,E:E,aS:aS,aI:aI,gz:G.s*5,gl:gl,r:G.r,s:G.s,a:k*1.9+.5,inc:inc,h:1,sp:30/Math.pow(G.r,1.5),ax:new THREE.Vector3(Math.sin(k*2.3+1),Math.cos(k*1.7+.4),Math.sin(k*3.1+.5)).normalize(),spin:[.25,-.2,.3,-.15,.22,.18][k]});
+    const sm=new THREE.ShaderMaterial({uniforms:{color:{value:new THREE.Color(G.c[0])},fd:{value:1}},transparent:true,depthWrite:false,vertexShader:'attribute float al;attribute float ev;varying float va;varying float ve;void main(){va=al;ve=ev;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 color;uniform float fd;varying float va;varying float ve;vec3 r2h(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.),p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)),q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x);}vec3 h2r(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}void main(){float h=smoothstep(.5,1.,abs(ve*2.-1.));vec3 hsv=r2h(color);hsv.y=mix(hsv.y,min(1.,hsv.y*.8+.2),h);hsv.z=min(1.,hsv.z*(1.+.12*h));vec3 u=hsv,w=hsv;u.x+=.06*h;w.x-=.06*h;vec3 ca=h2r(u),cb=h2r(w);vec3 L=vec3(.299,.587,.114);vec3 c=dot(ca,L)>=dot(cb,L)?ca:cb;float l0=dot(color,L),l1=dot(c,L);c*=clamp(l0*(1.+.18*h)/max(l1,1e-3),1.,2.);gl_FragColor=vec4(min(c,vec3(1.)),va*(.9+.1*h)*fd);}'});sm.color=sm.uniforms.color.value;
+    const im=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,uniforms:{fd:{value:1}},vertexShader:'attribute float al;attribute float ev;varying float va;varying float ve;void main(){va=al;ve=ev;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float fd;varying float va;varying float ve;void main(){float h=smoothstep(.5,1.,abs(ve*2.-1.));gl_FragColor=vec4(vec3(mix(.3,.6,h))*va*fd,1.);}'});
+    const ed=new THREE.LineSegments(eg,sm);
+    m.add(ed,new THREE.LineSegments(eg2,im));
+    const gl=sprite(GTG||(GTG=glowTexG()),G.c[0],.4,G.s*5);g.add(m,gl);GS.add(g);
+    if(win){geo.computeBoundingBox();const bb=geo.boundingBox;mat.userData.vp=geo.attributes.position.array;mat.userData.bb=[0,1,2,3,4,5,6,7].map(j=>new THREE.Vector3(j&1?bb.max.x:bb.min.x,j&2?bb.max.y:bb.min.y,j&4?bb.max.z:bb.min.z));mat.userData.rt=new THREE.WebGLRenderTarget(2,2);mat.uniforms.t.value=mat.userData.rt.texture;mMini[k].vc=new THREE.PerspectiveCamera(55,1,.1,3000)}
+    gs.push({sm:sm,im:im,R:(geo.computeBoundingSphere(),geo.boundingSphere.radius),g:g,m:m,mat:mat,edge:ed,E:E,aS:aS,aI:aI,gz:G.s*5,gl:gl,r:G.r,s:G.s,a:k*1.9+.5,inc:inc,h:1,sp:30/Math.pow(G.r,1.5),ax:new THREE.Vector3(Math.sin(k*2.3+1),Math.cos(k*1.7+.4),Math.sin(k*3.1+.5)).normalize(),spin:[.25,-.2,.3,-.15,.22,.18][k]});
     paintSys(k);
   });
 }
 function edgeData(geo,thr){ // every sharp edge of a shape with the normals of the two faces that meet there
   const g=geo.index?geo.toNonIndexed():geo,P=g.attributes.position.array,H=new Map(),L=[],ct=Math.cos(thr*Math.PI/180),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
-  const K=i=>P[i*3].toFixed(4)+','+P[i*3+1].toFixed(4)+','+P[i*3+2].toFixed(4);
+  const q4=v=>(Math.round(v*1e4)/1e4+0).toFixed(4),K=i=>q4(P[i*3])+','+q4(P[i*3+1])+','+q4(P[i*3+2]); // rounded first: a seam vertex at -1e-16 would otherwise print as "-0.0000", never match its twin at 0, and that edge would lose its line
   for(let f=0;f<P.length/9;f++){
     a.fromArray(P,f*9);b.fromArray(P,f*9+3);c.fromArray(P,f*9+6);const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
     for(let e=0;e<3;e++){
@@ -1093,7 +1257,7 @@ function pRender(){ // the list on the menu: one row per solar system
   for(let k=0;k<GAL.length;k++){
     const b=document.createElement('button'),c=gUnl[k]?[GAL[k].c[0],GAL[k].c[2]]:[LOCKP[0],LOCKP[2]];
     b.className='ps'+(k===gSel?' on':'');
-    b.innerHTML='<span class="sw" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"></span><span class="pn">'+(gUnl[k]?sysName(k):'???')+'</span><i>'+(k?tr('pLocked'):info(0))+'</i>';
+    b.innerHTML='<span class="sw" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"></span><span class="pn">'+(gUnl[k]?sysName(k):'???')+'</span><i>'+(gUnl[k]?(k===csys?info(0):tr('unv')):tr('pLocked'))+'</i>';
     b.onclick=()=>gFocus(k);L.appendChild(b);
   }
   $('pPlay').style.visibility=gSel>=0&&gUnl[gSel]?'visible':'hidden';
@@ -1103,6 +1267,15 @@ function gFocus(k){if(!galOn||anim||!gs.length||k===gSel)return;
   gFO0.copy(gFO).add(fp).sub(gs[k].g.position);gDO0=gDO+Math.log(gd)-Math.log(nd);gFT=0; // the camera stays exactly where it is and glides over to the new system, instead of cutting to it
   if(gSel<0&&gk<.5)gRamp=0;
   gSel=k;gd=nd;pRender()}
+const gEF=new Float32Array(2400);
+function gEdgeFx(mat,mw,W,H,full){ // the shape's mask in pixels: its centre and reach, so the picture inside can bulge and split colours toward the mask's edge
+  const u=mat.uniforms,P=mat.userData.vp;
+  if(full||!P){u.rad.value=1e6;return}
+  const n=Math.min(P.length/3,1200);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(let i=0;i<n;i++){GV.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(mw).project(cam);const x=(GV.x*.5+.5)*W,y=(GV.y*.5+.5)*H;gEF[i*2]=x;gEF[i*2+1]=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;let r=1;for(let i=0;i<n;i++)r=Math.max(r,Math.hypot(gEF[i*2]-cx,gEF[i*2+1]-cy));
+  u.ctr.value.set(cx,cy);u.rad.value=r;
+}
 function gPortal(A){ // the cube is a window: the live solar system is drawn through the viewer's own camera carried into the cube, and shown on its faces at the same screen pixels
   const c=gs[0],mw=c.m.matrixWorld;
   R.getDrawingBufferSize(GZ);const W=GZ.x,H=GZ.y,k0=Math.min(1,3000/Math.max(W,H)),rw=Math.max(2,Math.round(W*k0)),rh=Math.max(2,Math.round(H*k0)); // nearly the screen's own resolution, so the hand-over to the real view does not sharpen
@@ -1117,18 +1290,31 @@ function gPortal(A){ // the cube is a window: the live solar system is drawn thr
   if(x1<-1||x0>1||y1<-1||y0>1)return;
   const sx=Math.max(0,Math.floor((x0*.5+.5)*rw)-2),sy=Math.max(0,Math.floor((y0*.5+.5)*rh)-2),ex=Math.min(rw,Math.ceil((x1*.5+.5)*rw)+2),ey=Math.min(rh,Math.ceil((y1*.5+.5)*rh)+2);
   GRT.scissor.set(sx,sy,Math.max(1,ex-sx),Math.max(1,ey-sy));GRT.scissorTest=true;
+  if(!GMAT.userData.vp)GMAT.userData.vp=c.m.geometry.attributes.position.array;
+  gEdgeFx(GMAT,mw,W,H,full);GMAT.uniforms.fx.value=gDiv&&gTk===0?1-gSm(.3,.8,gb):1;
   // viewer's pose in the cube's own frame (the cube is 1 wide there), re-expressed in the solar system: the cube's middle is the sun, and a viewer filling the screen with one face sits exactly where the real solar system camera does
   GM.copy(mw).invert().multiply(cam.matrixWorld).decompose(GP,GQ,GSc);
   GQd.setFromRotationMatrix(M4.lookAt(Vo.set(Math.cos(gEl)*Math.sin(gAz),Math.sin(gEl),Math.cos(gEl)*Math.cos(gAz)),ORIGIN,Y1));
   GVC.position.copy(GP).applyQuaternion(GQd).multiplyScalar(DIST()/(.5+.922/Math.max(1,A)));GVC.quaternion.copy(GQd).multiply(GQ);
   GVC.fov=cam.fov;GVC.aspect=A;GVC.updateProjectionMatrix();GVC.updateMatrixWorld(true);
-  R.setRenderTarget(GRT);R.render(T,GVC);
+  if(csys!==0&&mMini&&mMini[0]){miniPlace(mMini[0],1/60,GVC.position);R.setRenderTarget(GRT);R.render(mMini[0].sc,GVC)}else{R.setRenderTarget(GRT);R.render(T,GVC)}
+}
+function gStars(back,h){ // back=1: the specks behind the black hole (drawn into the sky, so they bend); 0: the ones in front, drawn crisp on top
+  if(!GPT)return;const u=GPT.material.uniforms,l=GLN.material.uniforms;
+  u.F.value.setFromMatrixColumn(cam.matrixWorld,2).negate();u.back.value=back;u.px.value=h/800;
+  l.F.value.copy(u.F.value);l.back.value=back;l.asp.value=cam.aspect;
+  if(back){ // once per picture: how far the camera moved since the last one, turned into the length of the tails
+    const dt=(performance.now()-gStT)/1000;
+    gVPc.copy(cam.matrixWorld).invert().premultiply(cam.projectionMatrix);
+    l.VPp.value.copy(gVPp);l.st.value=Math.max(1,Math.min(10,.06/Math.max(dt,.008)));
+    l.k.value=gFast&&gStOk&&dt<.12?gSm(.05,.6,gSpd):0;GLN.visible=l.k.value>0;
+  }else{gVPp.copy(gVPc);gStT=performance.now();gStOk=true}
 }
 function gLens(A){ // sky into a buffer, bent by the black hole on its way to the screen, then the shapes on top
   R.getDrawingBufferSize(GZ);const W=gOT?gOT.width:GZ.x,H=gOT?gOT.height:GZ.y,k0=Math.min(1,3000/Math.max(W,H)),rw=Math.max(2,Math.round(W*k0)),rh=Math.max(2,Math.round(H*k0));
   if(GBG.width!==rw||GBG.height!==rh)GBG.setSize(rw,rh);
   Vo.setFromMatrixColumn(cam.matrixWorld,2).negate();gs.forEach(c=>{c.bk=c.g.position.dot(Vo)>0}); // behind the hole = further along the view direction than its centre
-  R.setRenderTarget(GBG);R.render(GSb,cam);R.autoClear=false;gs.forEach(c=>c.g.visible=c.bk);R.render(GS,cam);R.autoClear=true; // sky + orbit lines + shapes behind the hole
+  R.setRenderTarget(GBG);R.render(GSb,cam);R.autoClear=false;gs.forEach(c=>c.g.visible=c.bk);gStars(1,rh);R.render(GS,cam);R.autoClear=true; // sky + orbit lines + shapes behind the hole
   const u=GLM.uniforms;u.res.value.set(W,H);u.cp.value.copy(cam.position);u.cr.value.setFromMatrixColumn(cam.matrixWorld,0);u.cu.value.setFromMatrixColumn(cam.matrixWorld,1);u.cf.value.setFromMatrixColumn(cam.matrixWorld,2).negate();u.asp.value=A;u.th.value=Math.tan(cam.fov*.0087266);
   const q4=Math.max(2,Math.ceil(W/4)),h4=Math.max(2,Math.ceil(H/4)),q16=Math.max(2,Math.ceil(W/16)),h16=Math.max(2,Math.ceil(H/16));
   if(BH0.width!==W||BH0.height!==H){BH0.setSize(W,H);BHQ1.setSize(q4,h4);BHQ2.setSize(q4,h4);BHE1.setSize(q16,h16);BHE2.setSize(q16,h16)}
@@ -1138,7 +1324,7 @@ function gLens(A){ // sky into a buffer, bent by the black hole on its way to th
   BQm.material=BLB;bp(BH0,BHQ1,2.2*bs/W,0,1);bp(BHQ1,BHQ2,0,1.1*bs/h4,0);bp(BHQ2,BHE1,2.2*bs/q4,0,0);bp(BHE1,BHE2,0,1.1*bs/h16,0);
   const cb=BLC.uniforms;cb.t.value=BH0.texture;cb.q.value=BHQ2.texture;cb.e.value=BHE2.texture;cb.res.value.set(W,H);
   BQm.material=BLC;R.setRenderTarget(gOT);R.render(BQs,GQc); // picture + glow onto the screen (or into a cube face's buffer)
-  R.autoClear=false;gs.forEach(c=>c.g.visible=!c.bk);R.render(GS,cam);R.autoClear=true;gs.forEach(c=>c.g.visible=true);
+  R.autoClear=false;gs.forEach(c=>c.g.visible=!c.bk);gStars(0,H);R.render(GS,cam);R.autoClear=true;gs.forEach(c=>c.g.visible=true);
 }
 function gPortalK(A){ // every other shape is a window into its own solar system: the viewer's camera carried into the shape's frame, drawn at the same screen pixels
   R.getDrawingBufferSize(GZ);const W=GZ.x,H=GZ.y,k0=Math.min(1,1280/Math.max(W,H)),rw=Math.max(2,Math.round(W*k0)),rh=Math.max(2,Math.round(H*k0)),dt=Math.min(.1,Math.max(0,gT-(gPortalK.t===undefined?gT:gPortalK.t)));gPortalK.t=gT;
@@ -1154,34 +1340,46 @@ function gPortalK(A){ // every other shape is a window into its own solar system
     if(x1<-1||x0>1||y1<-1||y0>1)continue; // off screen: nothing to draw
     const rt=ud.rt;if(rt.width!==rw||rt.height!==rh)rt.setSize(rw,rh);
     const sx=Math.max(0,Math.floor((x0*.5+.5)*rw)-2),sy=Math.max(0,Math.floor((y0*.5+.5)*rh)-2),ex=Math.min(rw,Math.ceil((x1*.5+.5)*rw)+2),ey=Math.min(rh,Math.ceil((y1*.5+.5)*rh)+2);
+    gEdgeFx(c.mat,mw,W,H,full);c.mat.uniforms.fx.value=gDiv&&k===gTk?1-gSm(.3,.8,gb):1; // the effect melts away as we dive in, so the hand-over to the real view is clean
     rt.scissor.set(sx,sy,Math.max(1,ex-sx),Math.max(1,ey-sy));rt.scissorTest=true;
     GM.copy(mw).invert().multiply(cam.matrixWorld).decompose(GP,GQ,GSc); // the viewer in the shape's own frame (the shape is about 1 wide there)
     const K=DIST()/(.5+.922/Math.max(1,A)),len=GP.length();GP.multiplyScalar(Math.min(len*K,420)/Math.max(len,1e-4)); // same mapping as the cube's window: a shape that fills the screen shows its system exactly like the real view // the same pose, in the solar system's frame, never so far that its sky shell shows
-    m.vc.position.copy(GP);m.vc.quaternion.copy(GQ);m.vc.fov=cam.fov;m.vc.aspect=A;m.vc.updateProjectionMatrix();m.vc.updateMatrixWorld(true);miniPlace(m,dt,m.vc.position);
-    R.setRenderTarget(rt);R.render(m.sc,m.vc);
+    m.vc.position.copy(GP);m.vc.quaternion.copy(GQ);m.vc.fov=cam.fov;m.vc.aspect=A;m.vc.updateProjectionMatrix();m.vc.updateMatrixWorld(true);
+    const live=gLive&&k===gTk&&csys===k; // the system we are zooming out of: its window is the real scene, so the hand-over shows no change
+    if(live)cubes.forEach(c=>shadeCube(c,m.vc.position));else miniPlace(m,dt,m.vc.position);
+    R.setRenderTarget(rt);R.render(live?T:m.sc,m.vc);
   }
 }
-function gMiniPose(c,m,A,s){ // the camera for the system of the shape we dive into: the viewer carried into the shape (as in its window), eased onto the exact camera of the real solar-system view (s: 0 -> 1)
+function gMiniPose(c,m,A,s){ // the camera for the system we dive into: the viewer carried into the shape (as in its window), then turned upright about the sun and eased onto the real solar-system camera (s: 0 -> 1). the real view simply continues from the direction we came in from, so the dive never has to swing round to a side
+  if(!m.vc)m.vc=new THREE.PerspectiveCamera(55,1,.1,3000);
   GM.copy(c.m.matrixWorld).invert().multiply(cam.matrixWorld).decompose(GP,GQ,GSc);
-  const K=DIST()/(.5+.922/Math.max(1,A)),len=GP.length();GP.multiplyScalar(Math.min(len*K,420)/Math.max(len,1e-4));
-  Vo.set(Math.cos(gEl)*Math.sin(gAz),Math.sin(gEl),Math.cos(gEl)*Math.cos(gAz));GQd.setFromRotationMatrix(M4.lookAt(Vo,ORIGIN,Y1));
-  // the camera swings round the sun as one rigid piece: position and aim turn by the same rotation, so the sun stays where it is on screen the whole way.
-  // (easing the position in a straight line while the aim turns separately cuts a chord that drifts the system off-centre)
+  const K=DIST()/(.5+.922/Math.max(1,A)),len=GP.length();
+  if(c===gs[0]){ // the cube's window shows its system turned to the viewer's last orientation, exactly as gPortal draws it
+    Vo.set(Math.cos(gEl)*Math.sin(gAz),Math.sin(gEl),Math.cos(gEl)*Math.cos(gAz));GQd.setFromRotationMatrix(M4.lookAt(Vo,ORIGIN,Y1));
+    GP.applyQuaternion(GQd).multiplyScalar(K);GQ.premultiply(GQd);
+  }else GP.multiplyScalar(Math.min(len*K,420)/Math.max(len,1e-4));
+  const l0=Math.max(GP.length(),1e-4);
+  GU.copy(GP).multiplyScalar(1/l0);gLA=Math.atan2(GU.x,GU.z);gLE=Math.max(-1.45,Math.min(1.45,Math.asin(Math.max(-1,Math.min(1,GU.y))))); // the direction we came in from becomes the real view's own angle
+  Vo.set(Math.cos(gLE)*Math.sin(gLA),Math.sin(gLE),Math.cos(gLE)*Math.cos(gLA));GQd.setFromRotationMatrix(M4.lookAt(Vo,ORIGIN,Y1));
   if(!gMq)gMq=[new THREE.Quaternion(),new THREE.Quaternion()];
-  const rr=gMq[0].copy(GQd).multiply(gMq[1].copy(GQ).invert()),qs=gMq[1].identity().slerp(rr,s),l0=Math.max(GP.length(),1e-4);
+  const rr=gMq[0].copy(GQd).multiply(gMq[1].copy(GQ).invert()),qs=gMq[1].identity().slerp(rr,s);
   GU.copy(Vo).multiplyScalar(DIST()); // the real view's camera position
   GP.applyQuaternion(qs).multiplyScalar((l0+(DIST()-l0)*s)/l0).lerp(GU,gSm(.7,1,s)); // lands exactly on it
   m.vc.position.copy(GP);m.vc.quaternion.copy(qs).multiply(GQ);
-  m.vc.fov=cam.fov;m.vc.aspect=A;m.vc.updateProjectionMatrix();m.vc.updateMatrixWorld(true);
+  m.vc.fov=cam.fov+(gFast?26*Math.pow(gSpd,1.3):0);m.vc.aspect=A; // the view widens at speed, and settles back to the real fov as the dive ends
+m.vc.updateProjectionMatrix();m.vc.updateMatrixWorld(true);
 }
 function gFx(A,dk,w){ // the dive's warp: galaxy and (once it opens) the new system go into buffers, then one pass streaks them toward the entry point, rings it with light and fades the edges
   R.getDrawingBufferSize(GZ);const W=GZ.x,H=GZ.y;
   if(DRT.width!==W||DRT.height!==H){DRT.setSize(W,H);DRT2.setSize(W,H)}
   if(w<.999){gOT=DRT;gLens(A);gOT=null}
-  if(dk&&w>.001){R.setRenderTarget(DRT2);R.render(gLive?T:dk.sc,dk.vc)}
+  if(dk&&w>.001){if(gLive)cubes.forEach(c=>shadeCube(c,dk.vc.position));R.setRenderTarget(DRT2);R.render(gLive?T:dk.sc,dk.vc)}
   GV.copy(gs[gTk].g.position).project(cam);const ok=GV.z<1,sg=Math.sin(Math.PI*gb),u=DFXM.uniforms;
   u.t0.value=DRT.texture;u.t1.value=DRT2.texture;u.res.value.set(W,H);u.c.value.set(ok?GV.x*.5+.5:.5,ok?GV.y*.5+.5:.5);u.tint.value.set(GAL[gTk].c[0]);
-  u.w.value=w;u.bl.value=.34*Math.pow(Math.sin(Math.PI*Math.pow(gb,1.6)),1.2);u.vig.value=.3*sg; // gentle streaks: enough to feel the speed, not enough to smear the pictureu.asp.value=A;u.tm.value=gT;
+  u.w.value=w;
+  if(gFast){u.bl.value=.56*Math.pow(gSpd,1.05);u.vig.value=.46*gSpd;u.pn.value=1.3*Math.pow(gSpd,1.05);u.spl.value=Math.pow(gSpd,1.5)} // the dive in: much harder warp, so it reads as far quicker than it is
+  else{u.bl.value=.34*Math.pow(gSpd,1.2);u.vig.value=.3*gSpd;u.pn.value=Math.pow(gSpd,1.1);u.spl.value=0} // gentle streaks plus the edge pinch
+  u.asp.value=A;u.tm.value=gT;
   R.setRenderTarget(null);R.render(DFXS,GQc);
 }
 function galFaceRender(vc,rt,dt,A){ // the galaxy seen through one face of the menu cube: same scene, the face's carried camera, drawn into that face's buffer
@@ -1200,11 +1398,11 @@ function galFrame(dt){
   gs.forEach((c,i)=>{ // orbit the black hole, tumble, and swell a little under the pointer
     const mv=i===gTk?(1-gb)*(1-gb):1;c.a+=dt*c.sp*mv;c.g.position.set(Math.cos(c.a)*c.r,Math.sin(c.a)*c.r*Math.sin(c.inc),Math.sin(c.a)*c.r*Math.cos(c.inc));
     qE.setFromAxisAngle(c.ax,dt*c.spin*mv);c.m.quaternion.premultiply(qE);
-    c.h+=((mHov===i?1.25:1)-c.h)*Math.min(1,dt*10);c.m.scale.setScalar(c.s*c.h);c.gl.material.opacity+=((mHov===i?.8:.4)-c.gl.material.opacity)*Math.min(1,dt*8);
+    c.h+=((mHov===i?1.25:1)-c.h)*Math.min(1,dt*10);c.m.scale.setScalar(c.s*c.h*(i===gTk?1+1.6*(1-Math.pow(1-gb,2.2)):1));c.gl.material.opacity+=((mHov===i?.8:.4)-c.gl.material.opacity)*Math.min(1,dt*8);
   });
   gRamp=Math.min(1,gRamp+dt/.7);gUi=Math.min(1,gUi+dt/.8);
   gk+=((gSel>=0?1:0)-gk)*(1-Math.exp(-dt*3*gSm(0,1,gRamp)));if(gSel>=0)fp.copy(gs[gSel].g.position); // the glide in starts from rest
-  gFT+=dt;{const u=Math.min(1,gFT/1.1),e=u*u*u*(u*(u*6-15)+10);gFO.copy(gFO0).multiplyScalar(1-e);gDO=gDO0*(1-e)} // offset left over from the previous target, eased out
+  gFT+=dt*(1-.7*gPen);{const u=Math.min(1,gFT/1.1),e=u*u*u*(u*(u*6-15)+10);gFO.copy(gFO0).multiplyScalar(1-e);gDO=gDO0*(1-e)} // offset left over from the previous target, eased out
   Vt.copy(fp).add(gFO).multiplyScalar(gk); // whole galaxy <-> the picked system
   const dd=Math.exp(Math.log(Dv)*(1-gk)+(Math.log(gd)+gDO)*gk),cp=Math.cos(grot.pitch);
   cam.position.set(Vt.x+dd*cp*Math.sin(grot.yaw),Vt.y+dd*Math.sin(grot.pitch),Vt.z+dd*cp*Math.cos(grot.yaw));
@@ -1212,30 +1410,47 @@ function galFrame(dt){
   const w=0; // slide the view so the galaxy sits beside the menu text (landscape) or below it (portrait)
   if(A>=1)cam.position.addScaledVector(Vo.setFromMatrixColumn(cam.matrixWorld,0),-w*A*.4);else cam.position.addScaledVector(Vo.setFromMatrixColumn(cam.matrixWorld,1),w*.45);
   if(gb>0){ // gb: 0 = free view of the galaxy, 1 = riding the outermost cube's own frame, one face filling the screen (that is the real solar system view)
-    const ct=gs[gTk],dl=gTk?ct.R*1.3:.5+.922/Math.max(1,A); // the cube is entered face-on; every other shape is approached until it nearly fills the view
-    IC.copy(ct.g.position);IP.set(0,0,ct.m.scale.x*dl).applyQuaternion(ct.m.quaternion).add(IC);IU.set(0,1,0).applyQuaternion(ct.m.quaternion);
-    Vo.copy(cam.position).sub(IC);Vi.copy(IP).sub(IC);const lo=Vo.length(),li=Vi.length();Vo.normalize();Vi.normalize();
-    Qa.setFromUnitVectors(Vo,Vi);Qb.identity().slerp(Qa,gb);Vo.applyQuaternion(Qb);cam.position.copy(IC).addScaledVector(Vo,lo*Math.pow(li/lo,gb));
-    Vu.copy(cam.up);Qa.setFromUnitVectors(Vu,IU);Qb.identity().slerp(Qa,gb);cam.up.copy(Vu.applyQuaternion(Qb));Vt.lerp(IC,gb);cam.lookAt(Vt);
-    cam.fov=55;cam.updateProjectionMatrix(); // the lens never changes during the dive: no banking and no stretching, so the perspective stays the same all the way in
-  }
+    const ct=gs[gTk],dl=gTk?ct.R*1.3:.5+.922/Math.max(1,A); // straight in: the camera goes along the line to the shape's centre, whatever side it faces; no turning to fit a face
+    IC.copy(ct.g.position);Vo.copy(cam.position).sub(IC);const lo=Vo.length(),li=ct.m.scale.x*dl;Vo.normalize();
+    cam.position.copy(IC).addScaledVector(Vo,lo*Math.pow(li/lo,gb));Vt.lerp(IC,gb);
+    // the roll that makes the view upright in the system's own frame is spread over the whole dive (and the whole pull-out), so nothing is left to turn at the end
+    Vu.set(0,1,0);if(gTk===0){Vo.set(Math.cos(gEl)*Math.sin(gAz),Math.sin(gEl),Math.cos(gEl)*Math.cos(gAz));Qa.setFromRotationMatrix(M4.lookAt(Vo,ORIGIN,Y1)).invert();Vu.applyQuaternion(Qa)}
+    Vu.applyQuaternion(ct.m.quaternion);Qa.setFromUnitVectors(Y1,Vu);Qb.identity().slerp(Qa,gSm(0,.9,gb));cam.up.set(0,1,0).applyQuaternion(Qb);cam.lookAt(Vt);
+    cam.fov=55;cam.updateProjectionMatrix();
+    { // the effects follow how fast the picture is really zooming (the shape's apparent size changing from frame to frame), so they peak, ease and stop exactly with the motion
+      const z=Math.log(ct.m.scale.x/Math.max(cam.position.distanceTo(IC),1e-3)),Zt=Math.max(.3,Math.log(lo/(ct.s*ct.h*dl))),pk=(gFast?2.1:3)*Zt/Math.max(.5,anim?anim.dur/1000:2.5);
+      const rate=gZp===null||dt<=0?0:Math.abs(z-gZp)/dt;gZp=z;
+      gSpd+=(Math.min(1,rate/pk)-gSpd)*Math.min(1,dt*14);
+    }
+  }else{gZp=null;gSpd=0}
   gs.forEach(c=>{ // the glow sits behind each shape along the line of sight (a flat sprite at its centre would cut through the shape), grown to look the same size
     GV.copy(c.g.position).sub(cam.position);const dz=Math.max(GV.length(),1e-3),off=c.s*c.h*1.5;
     c.gl.position.copy(GV).multiplyScalar(off/dz);c.gl.scale.setScalar(c.gz*(1+off/Math.max(dz,off)));c.gl.visible=gb<.6;
   });
   cam.updateMatrixWorld();GS.updateMatrixWorld();
+  { // special case: the camera going through the accretion disk. the lens shader just flips from one side of the slab to the other, so the crossing is covered by the gas itself:
+    // the nearer the camera is to the disk's mid-plane (inside its radii) the more the picture is washed with hot plasma, and the glide between systems slows while it is in there
+    const nr=GLM.uniforms.nr.value,hh=cam.position.dot(nr),ri=Vo.copy(cam.position).addScaledVector(nr,-hh).length(),Sx=1.8;
+    const ring=gSm(6.66*.9,6.66*1.4,ri)*(1-gSm(27*.9,27*1.1,ri)),Hc=.028*ri+.06*Sx;
+    const pen=ring*(1-gSm(Hc*.8,Hc*6,Math.abs(hh)));
+    gPen+=(pen-gPen)*Math.min(1,dt*9);
+    const fx=$('diskFx');fx.style.opacity=(Math.pow(gPen,1.4)*.8).toFixed(3);
+    if(gPen>.01){fx.style.setProperty('--dka',(Math.atan2(nr.x,nr.y)*57.3+90).toFixed(1)+'deg')}
+  }
   if(mptr.in&&!mdrag&&!anim)mHov=gPick(mptr.x,mptr.y);
+  gs.forEach((c,i)=>{const f=i===gTk&&gb>0?1-gSm(0,.5,gb):1;c.sm.uniforms.fd.value=f;c.im.uniforms.fd.value=f}); // the white highlights fade out as the dive closes in
   gs.forEach(edgeShade);
-  const dk=gTk>0&&mMini&&mMini[gTk]?mMini[gTk]:null,dw=dk?gSm(.5,.8,gb):0,fxOn=gb>.002&&gb<.998;
+  const dk=mMini&&mMini[gTk]?mMini[gTk]:null,dw=dk?gSm(.5,.8,gb):0,fxOn=gb>.002&&gb<.998;
   if(dk&&(gb>=.998||dw>=.999)){ // the system has taken over the whole screen: draw it alone, through the camera the real view will use
     gMiniPose(gs[gTk],dk,A,gb>=.998?1:gSm(.55,1,gb));
-    if(!gLive){gLive=true;loadSystem(gTk);place(0);T.updateMatrixWorld()} // the real system is loaded and swapped in here, hidden under the warp: when the dive ends it is already on screen, so nothing changes and nothing has to load on the last frame
+    if(!gLive){gLive=true;if(gTk>0){if(csys!==gTk)loadSystem(gTk);else dk.cs.forEach((p,i)=>{cubes[i].a=p.a;cubes[i].q.copy(p.q)})}place(0);T.updateMatrixWorld()} // the real system is loaded and swapped in here, hidden under the warp: when the dive ends it is already on screen, so nothing changes and nothing has to load on the last frame
     cubes.forEach(c=>shadeCube(c,dk.vc.position));
     if(fxOn)gFx(A,dk,dw);else{R.setRenderTarget(null);R.render(T,dk.vc)}
   }else{
     gPortal(A);gPortalK(A);
     if(fxOn){if(dk)gMiniPose(gs[gTk],dk,A,gSm(.55,1,gb));gFx(A,dk,dw)}else gLens(A);
   }
+  {const ld=(gFast&&gb>.9)||(galOn&&!gFast&&gSel>=0&&gk>.7&&gb<.02);if(ld&&gSel>=0&&gHud!==gSel){const sy=gSel,H=$('hud');gHud=sy;if(gLand){const pv=+(document.querySelector('#hud .n')||{dataset:{}}).dataset.v||0;hudUpdate(sy);gHud=sy;delete H.dataset.sw;void H.offsetWidth;H.dataset.sw=1;hudCount(pv)}else hudUpdate(sy)}if(ld!==gLand){gLand=ld;$('space').classList.toggle('land',ld);if(ld)hudCount()}} // the panel fades in over the last stretch of the dive, so it is already there when we arrive
   $('menu').style.opacity=Math.max(0,Math.min(gUi,(1-gb-.55)/.4)).toFixed(3);
   const tip=$('tip');
   if(mHov>=0&&!anim&&!mdrag){
@@ -1243,7 +1458,7 @@ function galFrame(dt){
     tip.style.left=(mptr.x+12)+'px';tip.style.top=(mptr.y-8)+'px';tip.style.opacity=1;
   }else{tip.style.opacity=0;tip.dataset.i=-2}
 }
-function galEnter(){ // cube menu -> galaxy, the exact reverse of galExit: the side of the cube that is turned furthest away becomes the galaxy, swings round and opens until it fills the screen, and the galaxy view carries on from that same picture
+function galEnter(){if(setOpen)return; // cube menu -> galaxy, the exact reverse of galExit: the side of the cube that is turned furthest away becomes the galaxy, swings round and opens until it fills the screen, and the galaxy view carries on from that same picture
   if(anim||!menuOn||galOn||!gs.length)return;
   if(csys!==0)loadSystem(0); // the cube inside the galaxy is the real system, so that is the one that has to be loaded
   const L=mLay(),A=cam.aspect,Dv=Math.max(180,100/(.5206*Math.min(1,A)));
@@ -1265,7 +1480,7 @@ function galEnter(){ // cube menu -> galaxy, the exact reverse of galExit: the s
 function galExit(){ // galaxy -> cube menu: the galaxy becomes one face of the cube, which pulls away and spins until that face is out of view
   if(anim||!galOn)return;
   gPos.copy(cam.position);gQ.copy(cam.quaternion);
-  galOn=false;gSel=-1;mHov=-1;$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;pRender();cv.style.opacity='';
+  galOn=false;gSel=-1;mHov=-1;gLand=false;$('space').classList.remove('land');$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;pRender();cv.style.opacity='';
   mU=0;mGF=csys;mGalIn=false;mGalFace=true;mSpinA=1;
   run(1900,e=>{mU=e},()=>{mSpinA=0;mGalFace=false;if(gGo){gGo=false;menuEnter()}});
 }
@@ -1277,47 +1492,95 @@ function galPlay(k){ // dive into a solar system straight from the galaxy: the c
   if(anim||!galOn)return;
   k=typeof k==='number'?k:Math.max(0,gSel);if(k<0||k>=gs.length||!gUnl[k])return;
   mHov=-1;if(csys!==0)loadSystem(0);
-  gTk=k;gDiv=true;gLive=false;
-  run(2500,e=>{gb=e},()=>{gSel=-1;gk=0;if(k)loadSystem(k);pRender();
-    galOn=false;menuOn=false;spaceOn=true;diving=false;az=gAz;el=gEl;tgt.set(0,0,0);bl=0;dist=DIST();hov=-1;mHov=-1;gb=0;gTk=0;gDiv=false;gLive=false;
-    $('space').classList.remove('menu');$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;
+  gTk=k;gDiv=true;gLive=k===0;
+  if(k>0){ // the heavy part of entering a system (new geometry, repainted faces, first GPU upload) happens now, before the camera starts moving, not in the middle of the dive
+    loadSystem(k);place(0);T.updateMatrixWorld();
+    const dk0=mMini&&mMini[k];if(dk0){R.getDrawingBufferSize(GZ);if(DRT2.width!==GZ.x||DRT2.height!==GZ.y){DRT.setSize(GZ.x,GZ.y);DRT2.setSize(GZ.x,GZ.y)}gMiniPose(gs[k],dk0,cam.aspect,0);R.setRenderTarget(DRT2);R.render(T,dk0.vc);R.setRenderTarget(null)}
+  }
+  gFast=true;run(2500,(e,k)=>{gb=gDive(k)},()=>{gFast=false;gPen=0;$('diskFx').style.opacity=0;gSel=-1;gk=0;if(k)loadSystem(k);pRender();
+    galOn=false;menuOn=false;spaceOn=true;diving=false;$('space').classList.remove('dv');az=gLA;el=gLE;tgt.set(0,0,0);bl=0;dist=DIST();hov=-1;mHov=-1;gb=0;gTk=0;gDiv=false;gLive=false;hudUpdate();
+    $('space').classList.remove('menu','land');gLand=false;$('menu').classList.remove('pk');$('tip').style.opacity=0;$('tip').dataset.i=-2;
   });
 }
-function toGalaxy(){ // zoom out of the solar system: the very same view becomes the face of the outermost cube, and the camera pulls away from it
-  if(csys!==0&&!anim&&spaceOn&&!menuOn&&!diving){toMenu();return}
+function toGalaxy(){ // zoom out of the solar system (any of them): the very same view becomes the window of its shape, and the camera pulls straight away from it
   if(anim||!spaceOn||menuOn||diving||!gs.length)return;
-  gAz=az;gEl=el;hov=-1;gb=1;gTk=0;gk=0;gSel=-1;mHov=-1;
+  const k=csys;if(k<0||k>=gs.length)return;
+  gAz=az;gEl=el;hov=-1;gb=1;gTk=k;gk=1;gSel=k;mHov=-1;gLive=true;gDiv=true; // the pull-out ends in the focused view of this shape, not the view of the whole galaxy
+  { // the galaxy's own camera is set so that pulling straight back from the shape leaves exactly the way we came: no arc, no turning to a face
+    const c=gs[k];gd=c.s*5.5;gFO.set(0,0,0);gFO0.set(0,0,0);gDO=0;gDO0=0;gFT=9;gRamp=1;gUi=0;fp.copy(c.g.position);
+    const d=k?new THREE.Vector3(Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az)):new THREE.Vector3(0,0,1); // the cube's window is turned to the real view's orientation, the other shapes show their system as it is
+    d.applyQuaternion(c.m.quaternion).normalize();
+    grot.yaw=Math.atan2(d.x,d.z);grot.pitch=Math.max(-1.3,Math.min(1.3,Math.asin(Math.max(-1,Math.min(1,d.y)))));
+  }
   $('space').classList.add('menu');$('tip').style.opacity=0;$('tip').dataset.i=-2;$('menu').classList.add('pk');pRender();
   menuOn=true;spaceOn=false;galOn=true;
-  run(3600,e=>{gb=1-e},()=>{gb=0});
+  run(2800,e=>{gb=1-e},()=>{ // the system we left keeps its planets where they were, in its window
+    const m=mMini&&mMini[gTk];if(gTk>0&&m)m.cs.forEach((p,i)=>{p.a=cubes[i].a;p.q.copy(cubes[i].q)});
+    gb=0;gDiv=false;gLive=false;gTk=0;
+  });
 }
 function toMenu(){ // cube icon: from the solar system view it folds up into the cube; from the galaxy it goes back to the cube
   if(galOn){galExit();return}
   if(anim||!spaceOn||menuOn||diving)return;
-  mAz=az;mEl=el;menuOn=true;spaceOn=false;hov=-1;mHov=-1;mU=0;
+  mAz=az;mEl=el;menuOn=true;spaceOn=false;hov=-1;mHov=-1;mU=0;mDv=1;mDk=0;mDiving=true;mOut=true; // the exact reverse of the dive: we start on the far side of the glass, at the real view
   $('space').classList.add('menu');$('tip').style.opacity=0;$('tip').dataset.i=-2;
-  mSpinA=1;run(1900,e=>{mU=e},()=>{mSpinA=0}); // the cube pulls away from the solar-system face and spins once while it settles to the side
+  mSpinA=1;run(3000,(e,k)=>{ // the camera backs out through the glass while the cube turns away to the side, on the same overlapping curves as the dive, played backwards; same blur and colour split
+    const q=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10)};
+    mDk=k;mDv=1-q(k/.8);mU=q((k-.2)/.8);
+  },()=>{mU=1;mDv=0;mDk=0;mDiving=false;mOut=false;mSpinA=0});
+}
+// the dive's finishing pass: the menu picture is drawn into a buffer, then onto the screen with a soft zoom blur (streaks run in toward the centre, strongest at the edges) and a thin split of
+// red and blue that grows toward the edges, both following one bell over the dive so they swell with the speed and are gone exactly on arrival
+function fxPass(sv){
+  if(!FXM){
+    FXM=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},s:{value:0}},
+      vertexShader:'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:'uniform sampler2D t;uniform float s;varying vec2 vUv;const int N=10;void main(){vec2 c=vUv-.5;float bl=s*.035,ca=s*.008;vec3 acc=vec3(0.);'+
+        'for(int i=0;i<N;i++){float f=float(i)/float(N-1);float k=1.-bl*(f-.5);vec2 p=.5+c*k;acc+=vec3(texture2D(t,.5+(p-.5)*(1.+ca)).r,texture2D(t,p).g,texture2D(t,.5+(p-.5)*(1.-ca)).b);}'+
+        'gl_FragColor=vec4(acc/float(N),1.);}'});
+    const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),FXM);q.frustumCulled=false;FXS=new THREE.Scene();FXS.add(q);FXC=new THREE.Camera();FXV=new THREE.Vector2();
+    const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
+    try{FXR=THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(2,2,o):new THREE.WebGLRenderTarget(2,2,o);if(FXR.samples!==undefined)FXR.samples=4}catch(e){FXR=new THREE.WebGLRenderTarget(2,2,o)}
+  }
+  R.getDrawingBufferSize(FXV);if(FXR.width!==FXV.x||FXR.height!==FXV.y)FXR.setSize(FXV.x,FXV.y);
+  R.setRenderTarget(FXR);R.render(mScene,cam);
+  FXM.uniforms.t.value=FXR.texture;FXM.uniforms.s.value=sv;
+  R.setRenderTarget(null);R.render(FXS,FXC);
 }
 function menuFrame(dt){
   if(galOn){galFrame(dt);return}
+  if(gPen){gPen=0;$('diskFx').style.opacity=0}
   const L=mLay(),A=cam.aspect;
-  mAz+=dt*.035;if(!anim&&!mdrag){mrot.yaw+=dt*.06;mTT+=dt;mAx.set(Math.sin(mTT*.11+1),Math.cos(mTT*.07),Math.sin(mTT*.05+2)).normalize();mSpinQ.multiply(mQt.setFromAxisAngle(mAx,dt*.14)).normalize()} // idle spin: a slow turn about the vertical plus a tumble about an axis that keeps wandering, so the cube turns on all three axes
+  mAz+=dt*.035;
+  // rotation momentum: the speed of a drag is remembered and carries on after letting go, and the idle spin keeps going into the dive, fading out over the first part of it instead of freezing the moment play is pressed
+  let mk=anim?0:1;if(anim&&mDiving){const kd=Math.min(1,(performance.now()-anim.s)/anim.dur);mk=mOut?Math.pow(Math.min(1,kd/.7),2):Math.pow(Math.max(0,1-kd/.7),2)}
+  if(mdrag){const iv=Math.min(1,dt*14);mVy+=((mrot.yaw-mLy)/Math.max(dt,1e-3)-mVy)*iv;mVp+=((mrot.pitch-mLp)/Math.max(dt,1e-3)-mVp)*iv;mVy=Math.max(-8,Math.min(8,mVy));mVp=Math.max(-8,Math.min(8,mVp))}
+  else if(anim&&!mDiving){mVy=mVp=0}
+  mLy=mrot.yaw;mLp=mrot.pitch;
+  if(!mdrag&&mk>0){
+    mrot.yaw+=mVy*dt*mk;mrot.pitch=Math.max(-1.2,Math.min(1.2,mrot.pitch+mVp*dt*mk));
+    const dc=Math.exp(-dt*(anim?1.2:2.6));mVy*=dc;mVp*=dc; // lets go gently on its own, a little slower while diving so it is still turning as it goes in
+    mrot.yaw+=dt*.06*mk;mTT+=dt*mk;mAx.set(Math.sin(mTT*.11+1),Math.cos(mTT*.07),Math.sin(mTT*.05+2)).normalize();mSpinQ.multiply(mQt.setFromAxisAngle(mAx,dt*.14*mk)).normalize();
+  } // idle spin: a slow turn about the vertical plus a tumble about an axis that keeps wandering, so the cube turns on all three axes
   mEu.set(mrot.pitch,mrot.yaw,0,'YXZ');mQ.setFromEuler(mEu).multiply(mSpinQ);
   const fk=mGalFace?mGF:csys; // the side that turns square to the viewer: the live system's, or the one carrying the galaxy
   if(mSpinA>0&&mU<1){const th=mSpinA*1.0;mQt.setFromAxisAngle(mSpinAx,-th).multiply(QAf[fk]);mG.quaternion.copy(mQt).slerp(mQ,mU);mSpinQ2.setFromAxisAngle(mSpinAx,th*(1-mU));mG.quaternion.premultiply(mSpinQ2)}else mG.quaternion.copy(QAf[fk]).slerp(mQ,mU); // a gentle extra turn (about 60 degrees) that eases out to the resting pose; the start pose is pre-rotated so the live side still fills the screen at the first frame
   mG.position.set(L.x*mU,L.y*mU,L.zA*(1-mU));mG.scale.setScalar(L.S);
-  cam.fov=55;cam.position.set(0,0,L.Dc);cam.quaternion.identity();cam.up.set(0,1,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();mG.updateMatrixWorld(true);
+  const dFill=L.S/(2*Math.max(A,1)*.5206); // how far the camera is from the live face when that face just fills the screen
+  cam.fov=55+6*Math.pow(Math.sin(Math.PI*Math.min(1,mDk)),2); // a faint stretch of the lens as one bell over the whole dive, peaking with the speed and gone exactly on arrival
+  cam.position.set(0,0,L.Dc-dFill*(1-Math.pow(1-DIVE_N,mDv)));cam.quaternion.identity();cam.up.set(0,1,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();mG.updateMatrixWorld(true);
   if(mptr.in&&!mdrag&&!anim)mHov=mPick(mptr.x,mptr.y);
   mFaceV.set(PFACE[fk][0],PFACE[fk][1],PFACE[fk][2]).applyQuaternion(mG.quaternion);const fcos=(mFaceV.x*(-mG.position.x)+mFaceV.y*(-mG.position.y)+mFaceV.z*(L.Dc-mG.position.z))/Math.max(1e-3,Math.hypot(mG.position.x,mG.position.y,L.Dc-mG.position.z)),fc=Math.max(0,Math.min(1,fcos*2.5-.2)); // how much the solar-system side still faces the viewer
   if(mGalFace&&!mGalIn&&fcos<-.05)mGalFace=false; // the galaxy is not a real side of the cube: once it has turned out of view it is gone for good and the normal side takes its place
   if(!mBr)mBr=[.95,.6,.6,.6,.6,.6];const kb=Math.min(1,dt*8);for(let k=0;k<6;k++){const r=k===csys?.95:.6;mBr[k]+=(r-mBr[k])*kb;mats6[k].uniforms.b.value=k===fk?mBr[k]+(1-mBr[k])*(1-mU)*fc:mBr[k]} // eased, so the live side changing hands never flashes // once it has turned away, every side is back to its normal look // no hover highlight on the faces: only the blue edge outline stands out // the live face is at full brightness once it fills the screen, like the real view
   portals(dt);
   R.getDrawingBufferSize(PX.sz);mHex.material.uniforms.res.value.copy(PX.sz);mHex.material.uniforms.cs.value=110*R.getPixelRatio(); // hexagons about 110 css pixels wide, grid lines 1 device pixel
-  R.setRenderTarget(null);R.render(mScene,cam);
-  $('menu').style.opacity=Math.max(0,Math.min(1,(mU-.55)/.4)).toFixed(3);
+  if(mDiving)fxPass(Math.pow(Math.sin(Math.PI*Math.min(1,mDk)),2));else{R.setRenderTarget(null);R.render(mScene,cam)}
+  $('menu').style.opacity=(Math.max(0,Math.min(1,(mU-.55)/.4))*(1-Math.min(1,mSetK*2.2))).toFixed(3);
+  $('setp').style.opacity=(Math.max(0,Math.min(1,(mU-.55)/.4))*Math.max(0,(mSetK-.45)/.55)).toFixed(3);
   const tip=$('tip');
-  if(mHov>=0&&!anim&&!mdrag){
-    if(tip.dataset.i!=='m'+mHov){tip.dataset.i='m'+mHov;tipHTML(tip,mHov,gUnl[mHov]?sysName(mHov):'???')}
+  if(mHov>=0&&gUnl[mHov]&&!anim&&!mdrag){ // locked sides get no tooltip at all
+    if(tip.dataset.i!=='m'+mHov){tip.dataset.i='m'+mHov;tipHTML(tip,mHov,sysName(mHov))}
     tip.style.left=(mptr.x+12)+'px';tip.style.top=(mptr.y-8)+'px';tip.style.opacity=1;
   }else{tip.style.opacity=0;tip.dataset.i=-2}
 }
@@ -1327,27 +1590,72 @@ function startMenu(intro){ // opens on the solar system view, which folds up int
   $('space').classList.add('on','menu');cubes.forEach((_,i)=>drawFace(i));
   if(intro)run(2400,e=>{mU=e});
 }
-function menuEnter(f){ // the cube unfolds back into the full solar system view (of face f if one was clicked, else the loaded system)
-  if(anim||!menuOn)return;
+function menuEnter(f){ // one continuous move: the cube swings square-on and the camera carries straight on through the glass, fastest as it crosses, easing out only on arrival
+  if(anim||!menuOn||setOpen)return;
   if(typeof f==='number'&&f!==csys)loadSystem(f);
-  run(1700,e=>{mU=1-e},()=>{
-    menuOn=false;spaceOn=true;diving=false;az=mAz;el=mEl;dist=DIST();tgt.set(0,0,0);bl=0;hov=-1;mHov=-1;
+  mDiving=true;mDv=0;
+  run(3000,(e,k)=>{ // everything hangs off the one timeline k and is a smooth bell in speed, heavily overlapped: the cube settling, the camera pushing through, the lens, the spin fading.
+    // no separate stages and no extra easing on top, so there is no point where one thing stops while another starts
+    const q=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(x*6-15)+10)};
+    mDk=k;mU=1-q(k/.8);mDv=q((k-.2)/.8);
+  },()=>{
+    mU=0;mDv=1;mDk=0;mDiving=false;
+    menuOn=false;spaceOn=true;diving=false;$('space').classList.remove('dv');az=mAz;el=mEl;dist=DIST();tgt.set(0,0,0);bl=0;hov=-1;mHov=-1;mDv=0;
     $('space').classList.remove('menu');$('tip').style.opacity=0;$('tip').dataset.i=-2;
   });
 }
 $('toMenu').onclick=toMenu;$('toGal').onclick=toGalaxy;$('mPlay').onclick=menuEnter;$('mSys').onclick=galEnter;$('pBack').onclick=galExit;$('pPlay').onclick=galPlay;
 addEventListener('keydown',e=>{if(!galOn||anim)return;const d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();gFocus((gSel+d+GAL.length)%GAL.length)}else if(e.key==='Escape')galExit()});
 $('mLang').onclick=()=>{const L=Object.keys(LN);lang=L[(L.indexOf(lang)+1)%L.length];try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()};
+
+// settings: slide the cube to the left (and the settings in on the right), and back
+function setPanel(open){
+  if(anim||!menuOn||galOn||setOpen===open)return;
+  setOpen=open;const a=mSetK,b=open?1:0;
+  if(open){$('space').classList.add('setOn');mHov=-1}
+  else $('space').classList.remove('setOn');
+  run(open?900:800,e=>{mSetK=a+(b-a)*e});
+}
+$('mSet').onclick=()=>setPanel(true);$('setBack').onclick=()=>setPanel(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&setOpen&&!anim)setPanel(false)});
+$('setReset').onclick=wipeTap;
+$('setLangs').innerHTML=Object.keys(LN).map(k=>'<button class="lb" data-l="'+k+'">'+LN[k]+'</button>').join('');
+$('setLangs').querySelectorAll('.lb').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()});
 $('toSpace').onclick=leaveCube;
 addEventListener('beforeunload',save);
+// a very occasional shooting star: every minute or two (never during a transition, never with the tab hidden) a thin streak crosses a random patch of sky
+function shootingStar(){
+  setTimeout(shootingStar,45000+Math.random()*90000);
+  try{if(document.hidden||anim||diving||gFast||!(spaceOn||menuOn||galOn))return}catch(e){return}
+  const e=document.createElement('div'),W=innerWidth,H=innerHeight,dir=Math.random()<.5?1:-1,ang=14+Math.random()*26;
+  e.className='ss';
+  e.style.setProperty('--x',(dir>0?8+Math.random()*50:42+Math.random()*50)+'%');e.style.setProperty('--y',(6+Math.random()*40)+'%');
+  e.style.setProperty('--l',(90+Math.random()*80)+'px');e.style.setProperty('--d',(Math.min(W,H)*(.45+Math.random()*.35))+'px');
+  e.style.setProperty('--a',(dir>0?ang:180-ang)+'deg');e.style.setProperty('--t',(.9+Math.random()*.6)+'s');
+  e.onanimationend=()=>e.remove();$('space').appendChild(e);
+}
+setTimeout(shootingStar,20000+Math.random()*30000);
+
+let hudCT=0;
+function hudCount(from){const el=document.querySelector('#hud .n');if(!el)return;from=from||0;const to=+el.dataset.v||0,t0=performance.now()+(from?0:450),id=++hudCT;el.textContent=from;(function f(t){if(id!==hudCT)return;const k=Math.max(0,Math.min(1,(t-t0)/800));el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)} // the percentage counts up while the panel slides in
+function hudUpdate(sy){ // the close-up panel: the system's number and name, and how many of its planets are open (the squares are the planets, the percentage is open / all)
+  const H=$('hud');if(!H)return;if(sy===undefined){sy=csys;gHud=-1}
+  const n=WORLDS.length;let on=seen.slice(0,n);
+  if(sy!==csys){let u=[];try{u=JSON.parse(localStorage.getItem(unKeyOf(sy)))||[]}catch(e){}on=on.map((_,i)=>(i===0&&sysOpen(sy))||u.includes(i))} // another system: its own planets, not the loaded one's
+  const got=on.filter(Boolean).length;
+  H.className=lang==='ja'||lang==='zh'?'v':'h';
+  $('hSys').textContent=tr('sysN')+String(sy+1).padStart(2,'0');$('hName').textContent=sysName(sy);$('hHere').textContent=tr('here');
+  $('hPct').innerHTML='<span class="n" data-v="'+Math.round(got/n*100)+'">'+Math.round(got/n*100)+'</span><span class="pc">%</span>';$('hProg').textContent=tr('prog');
+  $('hSq').innerHTML=on.map((k,j)=>'<span'+(k?' class="on"':'')+' style="--i:'+j+'"></span>').join('');
+}
 function applyLang(){ // retranslates everything: static labels, aria labels, and anything the game draws itself
   document.documentElement.lang=lang==='zh'?'zh-Hans':lang;document.title=tr('gt');
   document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=tr(e.dataset.i));
   document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',tr(e.dataset.ia)));
   document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   $('wname').textContent=wn(world);$('mtitle').textContent=tr('gt');$('mLang').textContent=tr('mLang')+' · '+LN[lang];
-  [$('wipe'),$('mReset')].forEach(b=>b.textContent=tr(armed?'wipe2':'wipe'));
-  draw();renderShop();paintFarm();pRender();
+  [$('wipe'),$('mReset'),$('setReset')].forEach(b=>b.textContent=tr(armed?'wipe2':'wipe'));
+  draw();renderShop();paintFarm();pRender();hudUpdate();
   if(ready){cubes.forEach((_,i)=>drawFace(i));$('tip').dataset.i=-2}
 }
 document.querySelectorAll('.lb').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('112123-lang',lang)}catch(e){}applyLang()});
