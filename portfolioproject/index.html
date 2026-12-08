@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robert Gordon — Portfolio</title>
+<meta name="claude:search" content="An animated portfolio home page for Robert Gordon. Nine bold colour blocks with long diagonal extruded shadows act as navigation to sections like introduction, baseline, community leadership and book project. Neo-brutalist, pop-colour look; blocks slide in, follow the pointer and open with a colour wipe. Each piece’s page has a button that opens its Google Doc.">
+<meta name="description" content="Robert Gordon’s writing portfolio: essays, poems, memoir and a book project.">
+<meta name="theme-color" content="#4285f4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libertinus+Sans:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+@property --len{syntax:"<length>";inherits:true;initial-value:0px}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#000;--ink:#000;--side:#4285f4;--font:"Chakra Petch",ui-sans-serif,system-ui,sans-serif;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E")}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);font-family:var(--font);overflow:hidden}
+body{display:grid;place-items:center}
+.page{display:grid;grid-template-columns:20.47% 1fr;grid-template-rows:minmax(0,1fr);width:min(100vw,calc(100dvh*1070/600));aspect-ratio:1070/600;container-type:size;position:relative;background-color:#fdfdfc;background-image:var(--grain)}
+.side{background:linear-gradient(160deg,var(--side),#6a3df0);position:relative;display:flex;justify-content:center;align-items:center;overflow:visible;z-index:5;animation:sidein 1s cubic-bezier(.2,.8,.2,1) both}
+.side h1{writing-mode:vertical-rl;transform:rotate(180deg);color:#fff;display:flex;flex-direction:column;gap:.25em;white-space:nowrap;align-items:flex-end;height:92%;font-size:4.4cqw;line-height:1;font-weight:300}
+.side h1 b{font-size:6.5cqw}
+.side b{font-weight:600}
+.bars{position:absolute;left:60.3%;top:48.2%;width:47%;height:19.8%;display:flex;flex-direction:column;justify-content:space-between}
+.bars i{display:block;height:4px;background:linear-gradient(90deg,#fff 84%,var(--ink) 84.5%);transform-origin:left;animation:bar 1.2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.6s + var(--k)*.07s)}
+
+.stage{position:relative;z-index:6;isolation:isolate;container-type:size;clip-path:inset(0 0 0 -30%);--px:0;--py:0}
+.t{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);--len:150cqmax;
+ color:var(--fg,#fff);font-size:min(4.4cqw,6.2cqh);font-weight:400;
+ display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:0 .55em 0 .38em;line-height:1.02;
+ text-decoration:none;cursor:pointer;z-index:var(--zi);
+ transform:translate(calc(var(--px)*var(--z)*1cqmin),calc(var(--py)*var(--z)*1cqmin));
+ animation:in .65s cubic-bezier(.3,1.5,.4,1) both,grow 1.4s cubic-bezier(.2,.8,.2,1) both;
+ animation-delay:calc(var(--n)*.08s),calc(.3s + var(--n)*.08s);
+ transition:--len .4s cubic-bezier(.3,1.5,.4,1),filter .15s,scale .35s cubic-bezier(.3,2.2,.4,1)}
+.sh{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);--len:150cqmax;z-index:calc(var(--zi) - 100);pointer-events:none;transform:translate(calc(var(--px)*var(--z)*1cqmin),calc(var(--py)*var(--z)*1cqmin));animation:in .65s cubic-bezier(.3,1.5,.4,1) both,grow 1.4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*.08s),calc(.3s + var(--n)*.08s);transition:scale .35s cubic-bezier(.3,2.2,.4,1)}
+.sh::before{content:"";position:absolute;top:0;left:0;width:calc(100% + var(--len));height:calc(100% + var(--len));z-index:-2;pointer-events:none;background:linear-gradient(135deg,var(--s),var(--s2) 45%);
+ clip-path:polygon(0 0,calc(100% - var(--len)) 0,100% var(--len),100% 100%,var(--len) 100%,0 calc(100% - var(--len)))}
+body .t::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--c),var(--c2));z-index:-2;pointer-events:none}
+.t>.dt{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated;opacity:.9}
+.cl>.dt{display:none}
+.t:hover,.t:focus-visible{filter:brightness(1.08)}
+.t:focus-visible{outline:3px solid currentColor;outline-offset:-8px}
+.ex .en:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.pg button:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.pg .doc{font-size:1.6em;font-weight:600;line-height:1;text-decoration:none;color:var(--fg);background:linear-gradient(135deg,var(--ac),var(--ac2));border:2px solid #000;box-shadow:.15em .15em 0 #000;padding:.6em 1.2em;transition:transform .2s cubic-bezier(.3,2.2,.4,1),box-shadow .2s}
+.pg .doc:hover{transform:translate(-.05em,-.05em);box-shadow:.2em .2em 0 #000}
+.pg .doc:active{transform:translate(.1em,.1em);box-shadow:.05em .05em 0 #000}
+.pg .doc:focus-visible{outline:3px solid #000;outline-offset:4px}
+.pg .box.txt{display:block;padding:4vw 4.5vw 9vw;text-align:left}
+.pg .box section+section{margin-top:3.5vw;padding-top:3vw;border-top:2px solid #000}
+.pg .box h3{font-size:2.2em;font-weight:600;line-height:1.05;margin-bottom:.5em}
+.pg .box em{display:block;font-style:normal;font-weight:300;margin:-.3em 0 1em}
+.pg .box .ln{line-height:1.7;padding-left:1.5em;text-indent:-1.5em;text-wrap:balance}
+.pg .box .gap{height:1em}
+.pg .box .doc{display:inline-block;margin-top:3vw}
+.pg .box h3{text-wrap:balance}
+.pg .box p.pr{line-height:1.75;text-wrap:pretty}
+.pg .box p.pr+p.pr{margin-top:1.1em}
+.pg .box p.ref{font-size:.9em;line-height:1.6;padding-left:1.5em;text-indent:-1.5em;overflow-wrap:anywhere}
+.pg .box p.ref+p.ref{margin-top:.9em}
+.pg .box h3{font-weight:700}
+.pg .box em{font-weight:400}
+.pg .box .arial{font-family:Arial,Arimo,"Liberation Sans",Helvetica,sans-serif}
+.pg .box .arial h3{font-weight:400}
+.pg .box .lib{font-family:"Libertinus Sans","Linux Biolinum",ui-sans-serif,system-ui,sans-serif}
+.pg .box .q h3{font-size:1.2em;line-height:1.35}
+.pg .box .alegreya{font-family:Alegreya,Georgia,"Times New Roman",serif;font-size:1.12em}
+.pg .oth{display:block;width:max-content;max-width:100%;padding:.12em 0;font-weight:300;font-size:2.1vw;line-height:1.2;color:inherit;text-decoration:underline;text-decoration-thickness:max(1px,.05em);text-underline-offset:.18em}
+.pg .oth:hover{text-decoration-thickness:max(2px,.1em)}
+.pg .oth:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.pg .sw{position:fixed;inset:0;z-index:6}
+@media (max-aspect-ratio:5/6){.pg .oth{font-size:3.4vw}}
+.pg .dock{position:fixed;left:max(1.4vw,env(safe-area-inset-left,0px));top:max(1.4vw,env(safe-area-inset-top,0px));z-index:3;max-height:calc(100dvh - 3vw);display:flex;flex-direction:column;align-items:stretch;gap:.3em;writing-mode:vertical-rl;transform:rotate(180deg);text-align:end;padding:.9em .6em;background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--fg);font-size:clamp(13px,1.7vw,24px);line-height:1.1;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.pg .dock.on{opacity:1;visibility:visible}
+.pg .dock b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.pg .dock span{font-size:.62em;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+@media (max-aspect-ratio:5/6){.pg .box.txt{padding-left:13vw}}
+.t:hover span,.t:focus-visible span{transform:translateX(.15em)}
+.t span{transition:transform .35s cubic-bezier(.3,2.2,.4,1),opacity .15s}
+.t:active,.t:active+.sh{scale:.94;transition-duration:.08s}
+.t small{font-size:.5em;font-weight:600;align-self:center}
+.t.two small{align-self:flex-start;margin-top:1.45em}
+.t.d{color:#000}
+.t small{transition:opacity .3s}
+.t .ex{position:absolute;inset:0;padding:.3em 1.5em .3em .35em;font-size:calc(1em*var(--es,1));display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.t.ex-on .ex{opacity:1;pointer-events:auto;transition:opacity .3s .15s}
+.t.ex-on>small,.cl.ex-on>span{opacity:0}
+.w{display:inline-block;font-style:normal;transform-origin:0 0}
+.t.ex-on>span{transform:none}
+.t>.ex .sm{visibility:hidden}
+.cl>.ex .sm{visibility:visible}
+.ex .sm{font-size:.62em;font-weight:400;margin-bottom:.2em}
+.ex .en{font-weight:600;line-height:1.05;margin-top:.1em;cursor:pointer;width:max-content;max-width:100%;white-space:normal}
+.ex .en::after{content:"";display:block;width:2.2em;height:max(1.5px,.04em);background:currentColor;margin-top:.1em;transition:width .35s cubic-bezier(.3,1.7,.4,1)}
+.ex .en:hover::after{width:100%}
+.ex .n3{position:absolute;top:.9em;right:1.3em;font-size:.5em;font-weight:600}
+.ex .cnt{position:absolute;right:1.2em;top:2.2em;writing-mode:vertical-rl;transform:rotate(180deg);font-style:normal;font-size:.55em;font-weight:300}
+.t.fl{--len:240cqmax!important;transition:--len .8s cubic-bezier(.5,0,.2,1)}
+.cl{position:fixed;z-index:60;margin:0;pointer-events:none;transform:none!important;animation:none!important;font-weight:400;transition:left .68s cubic-bezier(.5,0,.15,1),top .68s cubic-bezier(.5,0,.15,1),width .68s cubic-bezier(.5,0,.15,1),height .68s cubic-bezier(.5,0,.15,1),font-size .68s cubic-bezier(.5,0,.15,1),padding .68s cubic-bezier(.5,0,.15,1),font-weight .4s .3s}
+.cl::before{display:none}
+.cl span{white-space:normal}
+.pg{will-change:clip-path;position:fixed;inset:0;z-index:50;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(135deg,var(--pc),var(--pc2));color:var(--ac);visibility:hidden;pointer-events:none}
+.pg.on{visibility:visible;pointer-events:auto}
+.pg>*{position:relative}
+.pg .big{position:absolute;top:-.27em;left:6.8vw;font-size:9vw;line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px var(--ac);font-weight:400;pointer-events:none}
+.pg .hd{display:flex;align-items:flex-start;padding:3.57vw 3.57vw 0}
+.pg .lab{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--fg);padding:.4em .55em;font-size:3.3vw;line-height:1;font-weight:600;white-space:nowrap}
+.pg .num{font-size:11.4vw;line-height:.8;font-weight:600;margin:-.25em 0 0 1.9vw;padding:.1em 0;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pg .subs{margin:-.7vw 3.57vw 0;display:grid;gap:.5vw;font-size:3.2vw;width:max-content}
+.pg .row{display:flex;align-items:center;gap:2.2vw;font-weight:600}
+.pg .bars2{display:flex;gap:1.05vw;height:4.2vw}
+.pg .bars2 i{width:3px;background:linear-gradient(180deg,var(--ac),var(--ac2))}
+.pg .other b{font-weight:600;font-size:2.1vw;display:block;line-height:1.1}
+.pg .other span{font-weight:300;font-size:2.1vw;line-height:1.2}
+.pg .box{background-color:#fdfdfc;background-image:var(--grain);color:#000;position:absolute;left:20.9vw;top:18.9vw;width:59.3vw;min-height:calc(100dvh - 18.9vw);font-size:1.5vw;display:grid;place-items:center;font-family:var(--font)}
+.pg .box,.pg .subs,.pg .num{opacity:0;transform:translateY(3vw);transition:opacity .5s .15s,transform .7s .15s cubic-bezier(.2,.8,.2,1)}
+.pg.open .box,.pg.open .lab,.pg.open .subs,.pg.open .num{opacity:1;transform:none}
+.pg .big{opacity:0;transition:opacity .3s}
+.pg.open .big{opacity:1;animation:in .9s .1s cubic-bezier(.2,.8,.2,1) both}
+.pg button{position:fixed;right:3vw;bottom:max(3vw,env(safe-area-inset-bottom));font:inherit;font-size:1rem;color:var(--ac);background:linear-gradient(135deg,var(--pc),var(--pc2));border:2px solid var(--ac);padding:.5em 1em;cursor:pointer;z-index:2}
+@media (max-aspect-ratio:5/6){.pg .lab{font-size:6vw}.pg .num{font-size:18vw}.pg .big{font-size:14vw}.pg .subs{font-size:4.5vw}.pg .other b,.pg .other span{font-size:3.4vw}.pg .bars2{height:8vw}.pg .box{width:92vw;left:4vw;top:70vw;font-size:4vw}}
+@keyframes in{from{opacity:0;transform:translate(-8cqw,-4cqh)}}
+@keyframes grow{from{--len:0px}}
+@keyframes bar{from{transform:scaleX(0)}}
+@keyframes sidein{from{transform:translateX(-100%)}}
+@media (max-aspect-ratio:5/6){
+ .page{grid-template-columns:1fr;grid-template-rows:12vh 1fr;width:100vw;height:100dvh;aspect-ratio:auto}
+ .side h1{writing-mode:horizontal-tb;transform:none;flex-direction:row-reverse;font-size:6vw;gap:.4em}
+ .bars{display:none}
+ .t{font-size:min(6.4cqw,3.4cqh)}
+ .t,.sh{--len:90cqmax}
+ .t:hover{--len:110cqmax}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="page">
+ <aside class="side">
+  <h1><b>robert gordon</b><span>portfolio</span></h1>
+  <div class="bars"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></div>
+ </aside>
+ <main class="stage" id="stage"></main>
+</div>
+<div class="pg" id="ov" role="dialog" aria-modal="true" aria-labelledby="lab"><div class="big" id="big"></div><div class="hd"><div class="lab" id="lab"></div><div class="num" id="num"></div></div><div class="subs" id="subs"></div><div class="box" id="box"><p>coming soon</p></div><div class="dock" id="dock" aria-hidden="true"><b id="dt"></b><span id="dc"></span></div><button id="x">← back</button></div>
+<script>
+const items=[
+["introduction","01","#0000e6","#ffff00",8.46,11.33,40.78,10.5,1.2,0],
+["baseline","02","#ff00ff","#000",3.29,26.33,40.78,10.5,2.4,0,["poem analysis: girl"]],
+["community<br>leadership","03","#ff0000","#00ffff",47.71,24.33,40.78,18.33,1.6,0,["community piq"]],
+["autobiography","04","#9400ff","#00ff00",4.47,48.83,45.83,11.67,2.8,0,["memoir"]],
+["argumentative<br>essay","05","#ffff00","#0000e6",52.76,46.17,45.83,18.33,1.8,1,["argumentative essay - violence as entertainment"]],
+["analysis","06","#00ffff","#ff9900",58.28,7,28.08,11.67,1,1,["literary analysis - born a crime"]],
+["poetic","07","#000","#ff00ff",5.05,69.17,26.79,11.67,3.2,0,["things (poem)","blackout poem"]],
+["wild","08","#00ffff","#ff0000",35.6,67.67,19.74,11.67,2.2,1,["dragonfly","one pager","ordinary moment story","youth in six records"]],
+["book project","09","#00ff00","#9400ff",55.23,82.33,39.48,11.67,3,1,["book project"]]];
+const st=document.getElementById("stage"),ov=document.getElementById("ov"),pageEl=document.querySelector(".page"),base=document.title,dock=document.getElementById("dock"),subsEl=document.getElementById("subs");
+// *text* in a piece renders in italics, as in the original files
+const fm=(el,s)=>s.split("*").forEach((x,i)=>{if(!x)return;if(i%2){const n=document.createElement("i");n.textContent=x;el.append(n)}else el.append(x)});
+// once the entry title scrolls out of view, a vertical tab with the title and its category stays in the top-left corner
+ov.addEventListener("scroll",()=>dock.classList.toggle("on",subsEl.getBoundingClientRect().bottom<0),{passive:true});
+// paste each Google Doc link between the quotes; the key is the entry name shown on its tile
+const DOCS={"introduction":"","poem analysis: girl":"","community piq":"","memoir":"","argumentative essay - violence as entertainment":"","literary analysis - born a crime":"","things (poem)":"","blackout poem":"","dragonfly":"","one pager":"","ordinary moment story":"","youth in six records":"","book project":""};
+// written pieces shown on their page: each section has a heading (h), an optional note, and text (t) with blank lines between stanzas
+const PAGES={"things (poem)":[
+{h:"Things",t:`In the corner of my room lies a pile of Things.
+It started as just a small mess to clean up later, but now it’s invited.
+Papers, toys, pencils — a deflated basketball.
+The pile, burgeoning, grows, imperceptible to my eye.
+
+It’s higher than my desk; an empty can clattering as it fell to the ground.
+The painting on the wall, hanging at an angle — pushed slightly outward by a toy shovel.
+
+I don’t remember having this much of anything in my room.
+
+Soon, the mountain of unsorted Things reaches three corners of my room.
+I sleep on my floor; it has become a part of my life.
+An eraser? An oversized shirt?
+I can’t recognize anything in the pile at all anymore.
+
+I can feel the stagnant ocean of objects up to my knees.
+
+Soon, the Things cover my floor and walls.
+There’s nothing left to add, yet it yearns for more.
+My body falls into its throat as I submit myself to the mass.`},
+{h:"Magic Academy Rulebook",note:"Bonus: (I did this one just for fun)",t:`This is an accepting environment; please don’t be rude.
+If any classmate requests privacy, do not intrude.
+
+There will be no running or magic in the halls.
+There will be no sigils or walking on the walls.
+
+Make your best effort to not be tardy.
+Classrooms after school are *not* the place to party.
+
+No explosions or any harmful practices will be done.
+Beating a classmate half to death does not mean you have “won.”
+
+Fighting between students is strictly prohibited.
+Bathroom time is lenient, but still will be limited.
+
+Please notify any staff if a student is under convulsion.
+Harming classmates or the property will result in immediate expulsion.
+
+Please try your absolute best to use your common sense.
+Do not—under any circumstances—try to climb the fence.`}],
+"argumentative essay - violence as entertainment":[
+{h:"Should Violent Events Ever Be Used As Entertainment?",f:"arial",mode:"pr",t:`Real-life violence should not be used as entertainment when it uses human suffering without consent. However, fictional violence should remain an acceptable form of entertainment, even when it is the main point of something, given that fictional media is fundamentally different than exploiting real victims of violence. However, access to such media should be age-appropriate to protect children who may not understand the difference between fictional and real-world violence.
+
+Real life violence should never be used as entertainment because doing so discards the dignity and the privacy of the victim. When recordings of real violent events are shared for amusement, clout, or attention without consent, the suffering of actual people becomes a source of entertainment for other people —-- victims are not fictional characters or actors; they are real people with families, feelings, and lives beyond what is shown in just a viral thirty-second clip. The International Committee of the Red Cross puts emphasis on the importance of respecting people’s dignity and asking for consent when producing or publishing images of vulnerable people. This furthers the idea that just because someone can record and distribute/publish another person’s suffering does not mean they should do it. There is a line between using violence for educational purposes and using violence for just mere entertainment.
+
+However, unlike real violence, fictional violence should remain an acceptable form of entertainment because it not exploit the actual suffering of human being. This does not mean violence is okay. Movies, TV Shows, and animated films or media are works of fiction and their audiences generally understand that the events being portrayed did not actually happen (unless stated otherwise). Furthermore, fictional entertainment does not necessarily need to serve a strict educational purpose or convey a lesson to justify its existence. For example, horror movies may intentionally center their stories around violence because that is what their intended audience wants from the genre. A study titled *Psychology of Popular Media Culture* by Raul A. Ramos and others found that participants showed a lot more empathy when they knew that they were watching actual violence rather than fictional stories —- people can distinguish between fictional entertainment and real human suffering. Although fictional violence may not be appropriate for all ages, more specifically younger people, that does not mean it should be strictly prohibited as a form of entertainment.
+
+Although fictional violence should remain an acceptable form of entertainment, younger audiences require more consideration because they may not be fully aware of the real-world consequences and the line between fiction and reality. The American Academy of Pediatrics has covered the potential effects of exposure to violence online on children’s attitude and behavior, showing the importance of consuming said media responsibly. However, protecting children does not mean censoring the content for everyone. Instead, social media platforms should provide parents with the means and effective tools to filter content and manage what their own children see. Media companies should have a responsibility to consider younger audiences when designing recommendation or feed systems. If a platform does not provide adequate safeguards for children, it should not actively recommend its content to children or present itself as appropriate for younger audiences. Some may say that restricting violent entertainment altogether would better protect children, but this view limits the choices of adult audiences. Children can be protected without changing what adults already can see: both can be done through adequate safeguards and parental controls.
+
+Ultimately, the issue of violence in entertainment should not be judged on whether violence is being depicted alone, but rather by how and why it is being presented. Using real people’s suffering for amusement discards their dignity and reduces genuine human suffering to entertainment. Fictional violence, however, should remain an acceptable form of media, even when its primary purpose is violence, because fictional storytelling is not the same as exploiting actual victims. That being said, protecting younger audiences requires cooperation between parents and media companies —- media companies should give parents the tools they need, and it becomes the parent’s responsibility to make sure their child is consuming media that is appropriate for them. Protecting children does not require taking away the entertainment choices for adults. Instead of treating all depictions of violence the same, we should recognize the difference between fictional entertainment, responsible and ethical documentation, and actual exploitation of real human suffering.`},
+{h:"Work Cited",f:"arial",mode:"ref",t:`American Academy of Child and Adolescent Psychiatry. "Screen Violence and Children." Facts for Families, June 2025, https://www.aacap.org/AACAP/Families_and_Youth/Facts_for_Families/FFF-Guide/Screen_Violence_Children-013.aspx. Accessed 19 November 2026.
+
+International Committee of the Red Cross. Ethical Content-Gathering for Public Communications. 8 July 2024, https://www.icrc.org/en/publication/ethical-content-gathering-public-communications. Accessed 19 November 2026.
+
+Ramos, Raul A., et al. "Comfortably Numb or Just Yet Another Movie? Media Violence Exposure Does Not Reduce Viewer Empathy for Victims of Real Violence Among Primarily Hispanic Viewers." Psychology of Popular Media Culture, vol. 2, no. 1, 2013, pp. 2–10, https://doi.org/10.1037/a0030119. Accessed 19 November 2026.`}],
+"community piq":[
+{h:"piq question #7: what have you done to make your school or your community a better place?",f:"lib q",mode:"pr",t:`When I was in elementary school, my brother was in an orchestra — Musique Sur La Mer Youth Orchestra. Even though I wasn't in it, I was still dragged along to rehearsals, usually just working on homework. Then I started playing cello and joined the orchestra as a cellist, and later switched to trombone, and I was still a member as a trombone player. At first, I didn’t like coming to rehearsals — no child likes rehearsing for 4 hours when they could waste that time playing games. However, after playing in enough concerts and seeing how people were genuinely moved by our music and how we helped communities and charities, I stopped thinking about these concerts as just another obligation and more as something that brings people peace and joy in this complicated world. In that moment, I forgot about all my worries and just played music and made people happy. Even this past summer of 2026, when the orchestra went to Costa Rica on a performance tour, I experienced something I have never experienced in my life. Seeing an entire audience stand up in respect while we played their national anthem in the Teatro Nacional made me realize that I wasn’t just playing notes on a page; I was respecting and acknowledging someone’s culture — speaking in their language without knowing a single thing about Spanish. At another performance, at a school, a student played on the guitar for us as a way to say thanks. The music really was captivating — they were sharing their culture with us, and I can tell he put real emotion into each strum. It’s this feeling of mutual respect for each other that really made me realize that we were doing something special. It didn’t matter if it wasn’t perfect — a computer can do that. It’s the barrier of language we reached beyond, and how I learned about other people’s cultures in a foreign country is how I realized that this orchestra really is not just making a difference in local communities, but in communities around the world.`}],
+"dragonfly":[
+{h:"Dragonfly",f:"alegreya",mode:"pr",t:`I sat on a bench, not waiting for anything in particular, just watching. That’s when some dragonflies appeared.
+
+Normally, they would just go away, but this one stuck around.
+
+Perhaps it was curious about me.
+
+However, I was curious about it in a way that it could never be curious about me.
+
+Why are they called dragonflies?
+
+I mean, look at them. They look nothing like a dragon. Furthermore, their naming is quite redundant.
+
+*“Dragonfly.”*
+
+If one had a shred of intellect about what a dragon actually *is*, they would know dragons already fly (it would be quite pathetic if a dragon couldn’t fly—perhaps it would just be a “drag on”).
+
+It’s like naming something a “spider-crawl.”
+
+Perhaps “fly” in this case doesn’t mean that its special feature is that it flies, but rather the classification of insects we call “flies.”
+
+A fly that looks like a dragon.
+
+That brings me back to my first statement. This thing looks *nothing* like a dragon. It’s more of a long stick. However, there is one dragon that does look like a long stick—the Chinese dragon, or whatever they call it. That would make sense if it weren’t for the gigantic four wings that gave it the ability to fly.
+
+(How does a Chinese dragon fly without wings? Why is it commonly depicted without wings? Does it even fly or just slither around on the ground like a worm?)
+
+If you had no idea what a dragonfly is, you’d immediately think of a fly that looks like a dragon.
+
+The dragon: a mystical beast that commonly spits fire and exists in a constant state of needing to be slain by a hero. A tail that whips around and obliterates anything in its path in an instant. Wings that violently flap and blow you away with the force of a hurricane. Eyes of an apex predator.
+
+The fly: a little tiny insect that does virtually nothing beyond annoying us humans.
+
+Together, you’d picture a tiny fire-breathing insect whose sole purpose is to annoy you with third-degree burns, also tiny enough to slip into any home and ruin your Saturday afternoon. Absolutely horrific.
+
+Then, when you actually see it, it’s this little harmless flying stick with a movement that looks like whatever god may exist is moving it around like a puppet with transform controls similar to 3D modeling software. Essentially like drones that only control one degree of movement at a time.
+
+Oh, but when one of these things actually flies close enough to your ear to be heard, it’s the most uncomfortable sound imaginable.
+
+Despite that, they’re actually quite polite. They’re not like beetles, where if you’re in their way, you’re *in their way*, and when you try to get *out* of their way, the fat little thing circles back and flies straight at you again, jump-scaring you with a sound comparable to that of an illegally modified car engine.
+
+Dragonflies are the opposite. They never touch you, and you can’t touch them. They’re very polite. They generally try to stay out of your way as much as possible.
+
+I think a dragonfly would make a good friend.`}],
+"memoir":[
+{h:"The Grand Showdown and Finale of my Junior Year",f:"arial",mode:"pr",t:`It was almost halfway through the second semester of my junior year, and my grades at that point were… not great, to say the least. I had two D’s and one F, and my missing assignments piled up to an all-time high of 60. I. Was. Stressed. I had spent the whole first half of the semester just getting lazier and lazier and let the assignments pile up like I was stuffing them in a closet, but now it was time to open that closet and let all of them fall back out onto my floor. In other words: it was time to *lock in*. It wasn’t just self-motivated; my parents got a notice about my failing grades on a progress report and confronted me about it. I thought I had a lot of time left, but I absolutely did *not*. I had about five weeks max. Do you know how fast five weeks fly by? Faster than you can snap your fingers (though I am incapable of doing so). Those five weeks turned into four. *Okay. I should probably do my work now….* Then… it became three weeks. *Robert! Are you there? Do your assignments pleeeeaseee!* I knew that I needed my grades to be good to go to college. I *knew* I needed to do my assignments. I knew I needed to do them *now*. However, my lack of motivation became my single most formidable enemy on this earth. However, when the weight of it all hit me—I might *actually* not get these done in time, and I might *actually* fail my classes—I knew that something needed to change—something drastic needed to happen. So, I took all my games, locked them behind three layers of password-protected *.zip* files. It was a bit overdramatic and more of a placebo, because I could easily access them from my Steam page, but it got me to stop playing games and start doing my work. Fifteen days left of school. Half of my work done. *I got this*. …Or so I thought, because a new challenger stepped into the field—band rehearsals! They hog your schedule, and rehearsing for the graduation took precious time I needed to complete my work. Not to mention that I also had orchestra rehearsals on Sundays, and jazz band rehearsals on top of the band rehearsals. However, as the semester drew closer and closer to a close, I realized that I didn’t just need to get my assignments done, there were tests that I needed to take. Tests. The single word that I could not afford to hear at the time—or, more precisely, *finals*. Out of all the classes, math was the most fragile; a couple more points lost, and there goes any possibility I can get an A in the class. The teacher laid out the news, and my heart sank all the way to the earth’s core. *This is it,* I thought. *So, Robert, you’ve done it again! You’ve got yourself in quite the pickle, my child.* So, when I came back home, I studied. I… *studied*. Five. Hours. I was on a call with a friend who lives on the other side of the world in China, whose English I could barely understand, and my brother sat next to me. It felt as if I was a patient in an emergency room, and the doctors were all surrounding me, desperately trying to save someone who had already been declared a lost cause. Did I mention that the math test was worth forty percent of your grade? It was *no joke*. Forty percent. As each day went on, I had myself on a steady routine of completing assignments, then studying for tests, then a dedicated three hours of studying for math. It was life or death—fail or pass. There was no in-between. The days kept passing and then *BAM*! It was the day of the test. Math period was my third period (we had seven periods back then) and I had some time to talk some sense into my nerves. *Calm down. You’re going to be fine. You studied more than what is beyond reasonable. You got this.* It was the second period now—APUSH. Nothing eventful happened there, but I the nerves I felt during that period—I couldn’t sit still. Then, the bell rang. The bells of doom. I slowly walked up my stairs that I assumed would be my stairs to heaven. I was not going to come out of this classroom alive. I had convinced myself that I was not ready, somehow. However, when the time came to actually do the test, I don’t know what happened, but everything just clicked. I flew through it, confident in every answer. It was the best feeling in the world, and then when I got my score back… 98.7. A ninety-eight point seven. Words could not explain how happy I felt. It was like this huge weight was lifted off my back. A catharsis. However, I couldn’t celebrate early. I still had some assignments to do. My grades still weren’t adequate. But that was easy enough; the hard part was over. It was smooth sailing from here on out to the end of the semester, and when that came, I ended the semester with a GPA above 4.0. It was over. The battle was over, and now came time for me to unlock the triple-layer vault I had on my desktop and play games until six o’ clock in the morning. I will never have that many missing assignments *ever* again.`}]};
+const P2=[[4.58,5.67,40.19,10.5],[0,26.67,40.19,10.5],[42.3,19,47.24,29.67],[1.76,53.67,45.13,11.5],[55.35,53.17,44.65,18.17],[57.11,1.33,27.85,11.5],[1.29,71.33,26.44,11.67],[30.79,68,19.51,11.5],[53.47,82.67,38.66,11.5]];
+let cur=null,exp=null,busy=0;const TL=[],SH=[];
+function layout(k){const B=items.map(a=>a.slice(4,8));if(k<0)return B;
+ const W=47.24,H=29.67,gx=1.5,gy=2.8,src=k===2?P2:B,b=src[k],
+ R=k===2?[...P2[2]]:[Math.max(0,Math.min(b[0],98-W)),Math.max(1,Math.min(b[1],90-H)),W,H];
+ R[0]=Math.max(0,R[0]-(k===2?.5:1.5));R[1]=Math.max(0,R[1]-2.5);
+ const res=src.map((p,i)=>i===k?R:[...p]);
+ for(let n=0;n<30;n++){let moved=0;
+  for(let i=0;i<9;i++)for(let j=i+1;j<9;j++){const a=res[i],c=res[j],
+   ox=Math.min(a[0]+a[2],c[0]+c[2])-Math.max(a[0],c[0])+gx,oy=Math.min(a[1]+a[3],c[1]+c[3])-Math.max(a[1],c[1])+gy;
+   if(ox>0&&oy>0){moved=1;const m=ox*8.51<oy*6*1.3,fa=i===k?0:1,fb=j===k?0:1,t=fa+fb||1,
+    dr=m?(a[0]+a[2]/2<c[0]+c[2]/2?-1:1):(a[1]+a[3]/2<c[1]+c[3]/2?-1:1),d=(m?ox:oy)+.05;
+    if(m){a[0]+=dr*d*fa/t;c[0]-=dr*d*fb/t}else{a[1]+=dr*d*fa/t;c[1]-=dr*d*fb/t}}}
+  res.forEach((r,i)=>{if(i!==k){r[0]=Math.max(0,Math.min(r[0],100-r[2]*.6));r[1]=Math.max(0,Math.min(r[1],100-r[3]*.4))}});
+  if(!moved)break}
+ return res}
+const narrow=matchMedia("(max-aspect-ratio:5/6)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+const words=h=>h.split(/(<br>| )/).map(x=>x==="<br>"||x===" "?x:`<i class="w">${x}</i>`).join("");
+// each title word travels to its place in the small header (M: 0 = big, 1 = small)
+const M=items.map(()=>0),MV=[...M];
+const snap=()=>M.forEach((m,i)=>{M[i]=+(TL[i]===exp);MV[i]=0});
+const E=[];
+function morph(){TL.forEach((t,i)=>{const b=t.querySelectorAll(".sm>.w"),m=M[i];
+ const at=el=>{let x=0,y=0;for(;el&&el!==t;el=el.offsetParent){x+=el.offsetLeft;y+=el.offsetTop}return[x,y]};
+ if(t===exp)E[i]=T[i][3]*st.clientHeight/100;
+ t.querySelectorAll(":scope>span>.w").forEach((w,j)=>{const c=b[j];if(!m){w.style.transform="";return}
+  const k=parseFloat(getComputedStyle(c).fontSize)/parseFloat(getComputedStyle(w).fontSize),[x0,y0]=at(w),[x1,y1]=at(c),
+  dy=y1+(E[i]-t.offsetHeight)/2-y0;
+  w.style.transform=`translate(${(x1-x0)*m}px,${dy*m}px) scale(${1+(k-1)*m})`})})}
+let P=null,V,T,hov=-1,anchor=-1,age=0,last=0,run=0,spd=1;
+const mid=r=>[(r[0]+r[2]/2)*8.51,(r[1]+r[3]/2)*6];
+function away(L,k,j){const a=mid(L[k]),b=mid(L[j]),x=b[0]-a[0],y=b[1]-a[1],d=Math.hypot(x,y)||1;return[x/d,y/d,d]}
+function targets(){const k=exp?TL.indexOf(exp):-1;let L;
+ if(narrow.matches){let y=k<0?5:2;L=items.map((a,i)=>{const h=i===k?26:k<0?8.4:7,r=[4+((i+1)%2)*18,y,76,h];y+=h+(k<0?2:1.3);return r})}
+ else L=layout(k).map(r=>[...r]);
+ anchor=k>=0?k:hov;
+ if(k<0&&hov>=0){const B=L.map(r=>[...r]);
+  L.forEach((r,j)=>{if(j===hov){r[0]-=1.2;r[1]-=1;r[2]+=2.4;r[3]+=2}else{const[x,y,d]=away(B,hov,j),f=3*Math.max(0,1-d/480);r[0]+=x*f;r[1]+=y*f*1.4}})}
+ return L}
+// shadows fall down-right, so a tile's shadow goes over those of tiles above or left of it
+function order(){const W=st.clientWidth/100,H=st.clientHeight/100,
+ R=P.map(p=>({l:p[0]*W,t:p[1]*H,r:(p[0]+p[2])*W,b:(p[1]+p[3])*H})),
+ z=TL.map(t=>+t.style.zIndex||+t.style.getPropertyValue("--zi"));
+ const under=(i,j)=>{const a=R[i],c=R[j];
+  if(i===j||c.l-c.b>=a.r-a.t||a.l-a.b>=c.r-c.t)return false;
+  if(c.l>=a.r-2||c.t>=a.b-2)return true;
+  if(a.l>=c.r-2||a.t>=c.b-2)return false;
+  return z[j]>z[i]};
+ const left=R.map((r,i)=>i).sort((i,j)=>R[i].l+R[i].t-R[j].l-R[j].t);
+ for(let n=-100;left.length;n++){const k=Math.max(0,left.findIndex(i=>!left.some(m=>under(m,i))));
+  SH[left.splice(k,1)[0]].style.zIndex=n}}
+function put(){order();TL.forEach((t,i)=>{for(const q of[t,SH[i]])["--x","--y","--w","--h"].forEach((n,d)=>q.style.setProperty(n,P[i][d].toFixed(3)+"%"))});morph()}
+function retarget(){T=targets();age=0;
+ if(!P||calm.matches){P=T.map(r=>[...r]);V=T.map(()=>[0,0,0,0]);snap();put();return}
+ if(!run){run=1;last=performance.now();requestAnimationFrame(tick)}}
+const hit=(R,i,j,g)=>[Math.min(R[i][0]+R[i][2],R[j][0]+R[j][2])-Math.max(R[i][0],R[j][0])+g,Math.min(R[i][1]+R[i][3],R[j][1]+R[j][3])-Math.max(R[i][1],R[j][1])+g];
+function step(h){age+=h;
+ P.forEach((p,i)=>{for(let d=0;d<4;d++)V[i][d]+=(380*(T[i][d]-p[d])-22*V[i][d])*h});
+ const push=900*Math.max(0,1-age/.5);
+ if(push)for(let i=0;i<9;i++)for(let j=i+1;j<9;j++){const[ox,oy]=hit(P,i,j,.6),[tx,ty]=hit(T,i,j,0);
+  if(ox<=0||oy<=0||(tx>0&&ty>0))continue;
+  const d=ox*8.51<oy*6?0:1,o=d?oy:ox,s=P[i][d]+P[i][d+2]/2<P[j][d]+P[j][d+2]/2?-1:1;
+  if(i!==anchor)V[i][d]+=s*o*push*h;
+  if(j!==anchor)V[j][d]-=s*o*push*h}
+ P.forEach((p,i)=>{for(let d=0;d<4;d++)p[d]+=V[i][d]*h});
+ M.forEach((m,i)=>{MV[i]+=(300*((TL[i]===exp)-m)-30*MV[i])*h;M[i]+=MV[i]*h})}
+function tick(now){let dt=Math.min((now-last)/1000,1/30)*spd;last=now;
+ for(;dt>0;dt-=1/240)step(Math.min(dt,1/240));
+ const rest=age>.5&&M.every((m,i)=>Math.abs((TL[i]===exp)-m)<.005)&&P.every((p,i)=>p.every((v,d)=>Math.abs(T[i][d]-v)<.02&&Math.abs(V[i][d])<.2));
+ if(rest){P=T.map(r=>[...r]);snap();run=0}else requestAnimationFrame(tick);
+ put()}
+function expand(e){exp=e;hov=-1;spd=.83;
+ TL.forEach(t=>{t.classList.toggle("ex-on",t===e);t.setAttribute("aria-expanded",t===e);t.querySelectorAll(".en").forEach(n=>n.tabIndex=t===e?0:-1);t.style.zIndex=t===e&&TL.indexOf(e)!==2?30:""});
+ retarget();
+ if(e&&!calm.matches){const k=TL.indexOf(e);V.forEach((v,j)=>{if(j!==k){const[x,y,d]=away(P,k,j),f=90*Math.max(.25,1-d/600);v[0]+=x*f;v[1]+=y*f}})}}
+function hover(i){if(exp||cur||hov===i)return;spd=1;hov=i;retarget()}
+narrow.addEventListener("change",retarget);
+addEventListener("resize",()=>P&&put());
+st.addEventListener("click",ev=>{if(ev.target===st&&exp)expand(null)});
+const G={"#0000e6":"#6a00f4","#ff00ff":"#ff2e88","#ff0000":"#ff6a00","#9400ff":"#4a12e8","#ffff00":"#ffb300","#00ffff":"#009dff","#000":"#2c2c54","#00ff00":"#00d69a","#ff9900":"#ff4d2e"};
+const fitEs=en=>{for(let s=1;s>.4;s-=.02){const av=(10.8-s*1.85)/s;
+  const h=s*(1.4+en.reduce((t,x)=>t+Math.ceil(x.length*.6/av)*1.05+.15,0));if(h<=4.7)return+s.toFixed(2)}return .4};
+function fill(a,t){const m={sub:[a.sel],other:a[10].filter(x=>x!==a.sel)};document.getElementById("num").textContent=a[1];document.getElementById("dt").textContent=a.sel;document.getElementById("dc").textContent=t;ov.scrollTop=0;dock.classList.remove("on");
+  {const u=DOCS[a.sel],bx=document.getElementById("box");bx.replaceChildren();const pg=PAGES[a.sel];bx.classList.toggle("txt",!!pg);if(pg)pg.forEach(s=>{const d=document.createElement("section");d.className=s.f||"";if(s.h){const h=document.createElement("h3");h.textContent=s.h;d.append(h)}if(s.note){const n=document.createElement("em");n.textContent=s.note;d.append(n)}(s.mode?s.t.split("\n\n"):s.t.split("\n")).forEach(l=>{const q=document.createElement(s.mode?"p":"div");q.className=s.mode||(l?"ln":"gap");fm(q,l.replace(/ (\S+)$/,"\u00a0$1"));d.append(q)});bx.append(d)});
+   if(u){const l=document.createElement("a");l.className="doc";l.href=u;l.target="_blank";l.rel="noopener noreferrer";l.textContent="view google doc";l.setAttribute("aria-label","view "+a.sel+" in google docs (opens in a new tab)");bx.append(l)}
+   else if(!pg){const p=document.createElement("p");p.textContent="coming soon";bx.append(p)}}
+  document.getElementById("subs").innerHTML=(m.sub?`<div class="row"><div class="bars2">${"<i></i>".repeat(6)}</div><span>➔ ${m.sub[0]}</span></div>`:"")+(m.other&&m.other.length?`<div class="other"><b>other:</b>${m.other.map(x=>`<a href="#" class="oth">${x}</a>`).join("")}</div>`:"");
+  }
+// the other entries in a category are links: clicking one swaps the page content in place
+subsEl.addEventListener("click",ev=>{const o=ev.target.closest(".oth");if(!o)return;ev.preventDefault();if(busy||!cur)return;const a=items[TL.indexOf(cur)];swap(a,o.textContent)});
+// diagonal colour wipe between entries (accent colour with a hard black edge, like the tile shadows); content swaps while the screen is covered
+async function swap(a,sel){
+ const t=a[0].replace(/<br>/g," "),done=()=>{a.sel=sel;fill(a,t);document.getElementById("x").focus({preventScroll:true})};
+ if(calm.matches){done();return}
+ busy=1;
+ const T=innerWidth+innerHeight+40,D=28,B=T+D+10,
+ mk=bg=>{const d=document.createElement("div");d.className="sw";d.setAttribute("aria-hidden","true");d.style.background=bg;d.style.clipPath="polygon(0px 0px,0px 0px,0px 0px)";ov.appendChild(d);return d},
+ dk=mk("#000"),ac=mk("linear-gradient(135deg,var(--ac),var(--ac2))"),
+ tri=v=>`polygon(0px 0px,${v}px 0px,0px ${v}px)`,rest=v=>`polygon(${v}px 0px,${B}px 0px,${B}px ${B}px,0px ${B}px,0px ${v}px)`,
+ go=(el,a,b,ms,ease)=>el.animate({clipPath:[a,b]},{duration:ms,easing:ease,fill:"forwards"}).finished;
+ try{
+  await Promise.all([go(dk,tri(D),tri(T+D),360,"cubic-bezier(.7,0,.2,1)"),go(ac,tri(0),tri(T),360,"cubic-bezier(.7,0,.2,1)")]);
+  done();
+  await Promise.all([go(ac,rest(0),rest(T),460,"cubic-bezier(.5,0,.2,1)"),go(dk,rest(-D),rest(T-D),460,"cubic-bezier(.5,0,.2,1)")])
+ }finally{dk.remove();ac.remove();busy=0}}
+items.forEach((a,i)=>{
+ a[10]=a[10]||[a[0].replace("<br>"," ")];
+ const e=document.createElement("a");e.href="#"+a[0].replace(/<br>/g,"-");e.className="t"+(a[9]?" d":"")+(a[0].includes("<br>")?" two":"");
+ e.style.cssText=`--n:${i+1};--zi:${a[1]=="06"?1:i+2};--c:${a[2]};--s:${a[3]};--c2:${G[a[2]]};--s2:${G[a[3]]};--x:${a[4]}%;--y:${a[5]}%;--w:${a[6]}%;--h:${a[7]}%;--z:${a[8]};--es:${fitEs(a[10])}`;
+ e.innerHTML=`<span>${words(a[0])}</span><small>${a[1]}</small>`+(a[10]?`<div class="ex"><div class="sm">${words(a[0].replace("<br>"," "))}</div>${a[10].map(x=>`<div class="en" role="button">${x}</div>`).join("")}<b class="n3">${a[1]}</b><i class="cnt">entries [${a[10].length}]</i></div>`:"");
+ e.onclick=ev=>{ev.preventDefault();if(cur)return;
+  if(exp&&exp!==e){expand(null);return}
+  if(a[10]){const en=ev.target.closest(".en");if(!exp){expand(e);return}if(!en){expand(null);return}a.sel=en.textContent}
+  cur=e;
+  const m=a.sel?{sub:[a.sel],other:a[10].filter(x=>x!==a.sel)}:{},t=a[0].replace(/<br>/g," ");
+  ov.style.cssText=`--pc2:${G[a[3]]};--ac2:${G[a[2]]};--pc:${a[3]};--ac:${a[2]};--fg:${a[9]?"#000":"#fff"}`;
+  document.getElementById("big").textContent=t+" "+t;
+  document.getElementById("lab").textContent=t;
+  fill(a,t);
+  busy=1;setTimeout(()=>openPage(e,t),calm.matches?0:220)};
+ st.appendChild(e);const sh=document.createElement("div");sh.className="sh";sh.style.cssText=e.style.cssText;st.appendChild(sh);TL.push(e);SH.push(sh);
+ e.addEventListener("pointerenter",v=>{if(v.pointerType==="mouse")hover(i)});
+ e.addEventListener("pointerleave",()=>{if(hov===i)hover(-1)});
+ e.setAttribute("aria-expanded","false");
+ e.addEventListener("focus",()=>{if(e.matches(":focus-visible"))hover(i)});
+ e.addEventListener("blur",()=>{if(hov===i)hover(-1)});
+ e.addEventListener("keydown",ev=>{const en=ev.target.closest&&ev.target.closest(".en");if(en&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();en.click()}})});
+retarget();
+const hull=(r,d)=>`polygon(${r.left}px ${r.top}px,${r.right}px ${r.top}px,${r.right+d}px ${r.top+d}px,${r.right+d}px ${r.bottom+d}px,${r.left+d}px ${r.bottom+d}px,${r.left}px ${r.bottom}px)`;
+const full=()=>`polygon(0px 0px,${innerWidth}px 0px,${innerWidth}px 0px,${innerWidth}px ${innerHeight}px,0px ${innerHeight}px,0px ${innerHeight}px)`;
+const io=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+function wipe(r,back){const W=innerWidth,H=innerHeight,F=[[0,0],[W,0],[W,0],[W,H],[0,H],[0,H]],f=[];
+ for(let i=0;i<=60;i++){let q=io(Math.pow(i/60,.65));if(back)q=1-q;
+  const a=Math.min(1,q/.6)*(W+H),b=io((q-.2)/.8),
+  S=[[r.left,r.top],[r.right,r.top],[r.right+a,r.top+a],[r.right+a,r.bottom+a],[r.left+a,r.bottom+a],[r.left,r.bottom]];
+  f.push("polygon("+S.map((p,j)=>p.map((v,d)=>(v+(F[j][d]-v)*b).toFixed(1)+"px").join(" ")).join(",")+")")}
+ return{clipPath:f}}
+function mk(e,rc,ex){const cs=getComputedStyle(e),cl=e.cloneNode(true);cl.className=e.className.replace(" ex-on","")+(ex?" ex-on":"")+" cl";
+ cl.style.cssText=`--c:${e.style.getPropertyValue("--c")};--c2:${e.style.getPropertyValue("--c2")};left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px;font-size:${cs.fontSize};padding-left:${cs.paddingLeft};padding-right:${cs.paddingRight};font-weight:${cs.fontWeight}`;
+ cl.querySelector("small").style.opacity=0;document.body.appendChild(cl);return cl}
+function setR(cl,rc,fs,pl,pr,w){Object.assign(cl.style,{left:rc.left+"px",top:rc.top+"px",width:rc.width+"px",height:rc.height+"px",fontSize:fs,paddingLeft:pl,paddingRight:pr,fontWeight:w})}
+function leave(e,back){const an=[];
+ TL.forEach((t,i)=>{if(t===e)return;
+  const r=t.getBoundingClientRect(),d=Math.max(0,Math.min(innerWidth-r.left,innerHeight-r.top))+40,k=["0px 0px",`${d}px ${d}px`];if(back)k.reverse();
+  for(const q of[t,SH[i]])an.push(q.animate({translate:k},{duration:calm.matches?1:back?560:420,delay:back&&!calm.matches?80:0,easing:back?"cubic-bezier(.2,.9,.3,1.15)":"cubic-bezier(.45,0,.7,1)",fill:"both"}))});
+ return()=>an.forEach(a=>a.cancel())}
+const raf2=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
+function openPage(e,t){e.style.transition="none";e.style.scale="1";const r=e.getBoundingClientRect(),cl=mk(e,r,1),lab=document.getElementById("lab"),gone=leave(e);
+ cl.querySelector("span").textContent=t;cl.querySelector("span").style.whiteSpace="nowrap";lab.style.visibility="hidden";ov.style.clipPath=hull(r,0);ov.classList.add("on");e.style.visibility="hidden";
+ const L=lab.getBoundingClientRect(),lc=getComputedStyle(lab);
+ raf2(()=>{cl.classList.remove("ex-on");setR(cl,L,lc.fontSize,lc.paddingLeft,lc.paddingRight,600);
+  const an=ov.animate(wipe(r),{duration:700,fill:"forwards"});
+  setTimeout(()=>ov.classList.add("open"),320);an.onfinish=()=>{ov.style.clipPath="none";an.cancel();cl.remove();gone();lab.style.visibility="";pageEl.inert=true;document.title=t+" — Robert Gordon";busy=0;document.getElementById("x").focus({preventScroll:true})}})}
+function closePg(){if(busy)return;if(!cur){if(exp)expand(null);return}busy=1;pageEl.inert=false;document.title=base;dock.classList.remove("on");
+ const e=cur,r=e.getBoundingClientRect(),lab=document.getElementById("lab"),L=lab.getBoundingClientRect(),lc=getComputedStyle(lab),cs=getComputedStyle(e);
+ const cl=mk(e,L,0);cl.querySelector("span").textContent=e.querySelector(".sm").textContent;cl.querySelector("span").style.whiteSpace="nowrap";lab.style.visibility="hidden";
+ Object.assign(cl.style,{fontSize:lc.fontSize,paddingLeft:lc.paddingLeft,paddingRight:lc.paddingRight,fontWeight:600});
+ const home=leave(e,1);ov.classList.remove("open");ov.style.clipPath=full();
+ raf2(()=>{setR(cl,r,cs.fontSize,cs.paddingLeft,cs.paddingRight,cs.fontWeight);setTimeout(()=>cl.classList.add("ex-on"),240);
+  const an=ov.animate(wipe(r,1),{duration:700,fill:"forwards"});
+  an.onfinish=()=>{ov.classList.remove("on");ov.style.clipPath="";an.cancel();cl.remove();e.style.visibility="";e.style.scale="";e.style.transition="";lab.style.visibility="";home();cur=null;busy=0;e.focus({preventScroll:true})}})}
+document.getElementById("x").onclick=closePg;
+addEventListener("keydown",e=>{if(e.key==="Escape")closePg()});
+let tx=0,ty=0,cx=0,cy=0;
+addEventListener("pointermove",e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1});
+(function f(){if(calm.matches||busy||Math.abs(tx-cx)+Math.abs(ty-cy)<.001)return requestAnimationFrame(f);cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;
+ st.style.setProperty("--px",cx.toFixed(3));st.style.setProperty("--py",cy.toFixed(3));requestAnimationFrame(f)})();
+// Dither ink: each tile has a low-res canvas *under* its label. The pointer deposits a soft blob of "ink" that
+// lingers and fades into a trail; an ordered (Bayer) threshold turns it into dots in the tile's shadow colours.
+(()=>{const CELL=4,CAP=.62,R0=15,DECAY=.962,hex=document.createElement("canvas").getContext("2d");
+ const B=[[0,2],[3,1]];let n=2;while(n<8){const m=[];for(let y=0;y<n*2;y++){m.push([]);for(let x=0;x<n*2;x++){const v=4*B[y%n][x%n],q=(y>=n)*2+(x>=n);m[y].push(v+[0,2,3,1][q])}}B.length=0;m.forEach(r=>B.push(r));n*=2}
+ const rgb=c=>{hex.fillStyle=c;const h=hex.fillStyle;if(h[0]==="#"){const v=parseInt(h.slice(1),16);return[v>>16,v>>8&255,v&255]}return(h.match(/[\d.]+/g)||[255,255,255]).slice(0,3).map(Number)};
+ const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
+ const S=new Map(),live=new Set();let running=0;
+ function st(t){let o=S.get(t);if(o)return o;
+  const cs=getComputedStyle(t),a=rgb(cs.getPropertyValue("--s").trim()),b=rgb(cs.getPropertyValue("--s2").trim());
+  const cv=document.createElement("canvas");cv.className="dt";t.insertBefore(cv,t.firstChild);
+  o={t,cv,cx:cv.getContext("2d"),c1:lum(a)<.12?b:a,c2:lum(a)<.12?a:b,W:0,H:0,f:null,in:0,px:0,py:0,lx:-1,ly:-1,rip:null};S.set(t,o);return o}
+ function size(o){const W=Math.max(2,Math.ceil(o.t.offsetWidth/CELL)),H=Math.max(2,Math.ceil(o.t.offsetHeight/CELL));
+  if(W!==o.W||H!==o.H){o.W=o.cv.width=W;o.H=o.cv.height=H;o.f=new Float32Array(W*H);o.img=o.cx.createImageData(W,H);o.lx=-1}}
+ function blob(o,x,y,k){const r=R0,x0=Math.max(0,x-r|0),x1=Math.min(o.W-1,x+r|0),y0=Math.max(0,y-r|0),y1=Math.min(o.H-1,y+r|0);
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-x,(j-y)*1.15)/r;if(d>=1)continue;const v=CAP*k*(1-d)**1.3,q=j*o.W+i;if(v>o.f[q])o.f[q]=v}}
+ function wake(o){live.add(o);if(!running){running=1;requestAnimationFrame(frame)}}
+ function frame(){let any=0;
+  live.forEach(o=>{size(o);const{f,W,H,img}=o;
+   if(o.in&&!o.t.classList.contains("ex-on")){blob(o,o.px,o.py,.85);
+}
+   if(o.rip){const p=o.rip,age=(performance.now()-p.t0)/1000,D=.9;
+    if(age>=D)o.rip=null;else{
+     // shockwave: dense leading edge with a fading tail, then a weaker echo ring, plus a flash where you pressed
+     const ring=(a,peak,band)=>{if(a<=0)return;const u=a/D,r=p.M*(1-(1-u)**2.2),fade=(1-u)**.7*peak;
+      const y0=Math.max(0,p.y-r|0),y1=Math.min(H-1,p.y+r+1|0);
+      for(let j=y0;j<=y1;j++)for(let i=0;i<W;i++){const q=r-Math.hypot(i-p.x,j-p.y);if(q<0||q>band)continue;
+       const v=fade*(1-q/band)**1.4,k=j*W+i;if(v>f[k])f[k]=v}};
+     ring(age,.95,11);ring(age-.14,.6,7);
+     if(age<.24)blob(o,p.x,p.y,1.5*(1-age/.24))}}
+   let mx=0;const d=img.data,[r1,g1,b1]=o.c1,[r2,g2,b2]=o.c2;
+   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=j*W+i;let v=f[q]*=DECAY;if(v<.03){f[q]=0;d[q*4+3]=0;continue}
+    if(v>mx)mx=v;const k=q*4;
+    if(v>(B[j&7][i&7]+.5)/64){const u=Math.min(1,v/CAP);d[k]=r1+(r2-r1)*u;d[k+1]=g1+(g2-g1)*u;d[k+2]=b1+(b2-b1)*u;d[k+3]=255}else d[k+3]=0}
+   o.cx.putImageData(img,0,0);
+   if(mx<.03&&!o.in&&!o.rip)live.delete(o);else any=1});
+  if(any)requestAnimationFrame(frame);else running=0}
+ let cur=null;
+ function leave(){if(cur){cur.in=0;cur.lx=-1;cur=null}}
+ addEventListener("pointermove",e=>{const t=e.target.closest?.(".t");
+  if(!t||t.classList.contains("cl")){leave();return}
+  const o=st(t);size(o);
+  if(cur!==o){leave();cur=o}
+  const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*o.W,y=(e.clientY-r.top)/r.height*o.H;
+  if(!t.classList.contains("ex-on")){
+   // fill the gap between samples so fast strokes leave a continuous trail
+   if(o.lx>=0){const dx=x-o.lx,dy=y-o.ly,n=Math.min(40,Math.ceil(Math.hypot(dx,dy)/3));for(let i=1;i<n;i++)blob(o,o.lx+dx*i/n,o.ly+dy*i/n,.85)}}
+  o.px=x;o.py=y;o.lx=x;o.ly=y;o.in=1;wake(o)});
+ document.documentElement.addEventListener("pointerleave",leave);
+ addEventListener("blur",leave);
+ addEventListener("pointerdown",e=>{const t=e.target.closest?.(".t");if(!t||t.classList.contains("cl"))return;
+  const o=st(t);size(o);const r=t.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*o.W,y=(e.clientY-r.top)/r.height*o.H;o.rip={x,y,t0:performance.now(),M:Math.max(Math.hypot(x,y),Math.hypot(o.W-x,y),Math.hypot(x,o.H-y),Math.hypot(o.W-x,o.H-y))};wake(o)})})();
+</script>
+</body>
+</html>
