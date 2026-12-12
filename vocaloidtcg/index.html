@@ -88,7 +88,7 @@ box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 9px 0 14px rgba(0,0,0,.14)
 .tilt{transition:transform .15s ease-out}
 .flipper{--th:calc(var(--w)*.01);position:relative;width:var(--w);height:calc(var(--w)*1.4);transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
 .flipper.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;font-size:calc(var(--w)*.0552);border-radius:1.1em;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:.3em solid var(--rc,var(--border));overflow:hidden}
+.face{position:absolute;inset:0;font-size:calc(var(--w)*.0552);border-radius:1.1em;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:.3em solid var(--bc,var(--rc,var(--border)));overflow:hidden}
 /* card back: deep plum with a fine gold lattice, a double frame with corner studs, and a glowing paw medallion with slow rays and an occasional sheen */
 .back{--rc:#ffd9a3;display:flex;align-items:center;justify-content:center;color:#fff;
 background:linear-gradient(115deg,transparent 42%,rgba(255,240,210,.28) 50%,transparent 58%) 130% 0/250% 100% no-repeat,var(--grain) 0 0/160px 160px,radial-gradient(circle at 50% 50%,rgba(255,120,70,.5),transparent 58%),repeating-linear-gradient(45deg,transparent 0 1.1em,rgba(255,217,163,.15) 1.1em 1.2em),repeating-linear-gradient(-45deg,transparent 0 1.1em,rgba(255,217,163,.15) 1.1em 1.2em),linear-gradient(160deg,#4d1e60,#2a1238 58%,#1b0c2a);
@@ -125,7 +125,7 @@ background-blend-mode:normal,overlay,normal,normal,normal,normal;animation:backs
 .face.front>.sptab::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border:1.35em solid;border-color:inherit;border-bottom-left-radius:1.1em;pointer-events:none}
 .front.fin-edge>.sptab::before,.front.shy-edge>.sptab::before{inset:auto;top:-.3em;right:-.3em;width:var(--w);height:calc(var(--w)*1.4);border:0;border-radius:0;clip-path:inset(.3em .3em calc(100% - 3em) calc(100% - 3em) round 0 0 0 1.1em)}
 .front.fin-edge>.sptab::before{background:var(--fg);background-size:300% 300%;background-position:var(--mx,50%) var(--my,30%)}
-.front.shy-edge>.sptab::before{background:linear-gradient(115deg,var(--rc) 0,var(--rc) calc(var(--gx,50%) - 30%),color-mix(in srgb,var(--rc) 20%,#fff) var(--gx,50%),var(--rc) calc(var(--gx,50%) + 30%),var(--rc) 100%)}
+.front.shy-edge>.sptab::before{background:linear-gradient(115deg,var(--bc,var(--rc)) 0,var(--bc,var(--rc)) calc(var(--gx,50%) - 30%),color-mix(in srgb,var(--bc,var(--rc)) 20%,#fff) var(--gx,50%),var(--bc,var(--rc)) calc(var(--gx,50%) + 30%),var(--bc,var(--rc)) 100%)}
 /* shining voronoi borders: sit the tab under the shard frame's layer, which is extended below to cover the tab shape */
 .face.front.gold>.sptab{z-index:7}
 .face.front.gold>.sptab::before{display:none}
@@ -920,6 +920,10 @@ body.lbbg main{transform:translate3d(var(--bgx,0px),var(--bgy,0px),0) scale(.955
 .front .hd .rar{flex:none;font-size:.78em;line-height:1;white-space:nowrap;letter-spacing:-.04em;font-weight:700;margin-left:6px;text-shadow:0 1px 2px rgba(0,0,0,.65)}
 .rar.r1{color:#7be07b}.rar.r2{color:#59b4ff}.rar.r3{color:#c984ff}.rar.r4{color:#ffcf40;filter:drop-shadow(0 0 .2em rgba(255,200,60,.7))}
 .rar.r5{background:linear-gradient(90deg,#ff7ac6,#ffd36e,#7dffb2,#6ec9ff,#b48aff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 .22em rgba(255,150,220,.8))}
+/* rarity border: the card's outer frame takes the tier color (common is neutral, mythic is a four-color frame) */
+.front.rt-0{--bc:#8d949c}.front.rt-1{--bc:#7be07b}.front.rt-2{--bc:#59b4ff}.front.rt-3{--bc:#c984ff}
+.front.rt-4{--bc:#ffcf40}.front.rt-4:not(.gold){box-shadow:var(--cs),0 0 .9em rgba(255,200,60,.45)}
+.front.rt-5{--bc:#ffd36e;border-color:#ff7ac6 #ffd36e #6ec9ff #b48aff}.front.rt-5:not(.gold){box-shadow:var(--cs),0 0 1.1em rgba(255,140,220,.5)}
 </style>
 </head>
 <body>
@@ -930,7 +934,7 @@ body.lbbg main{transform:translate3d(var(--bgx,0px),var(--bgy,0px),0) scale(.955
 <p class="sub">five voicebanks and songs from VocaDB, free every day</p>
 <div class="gdacc" id="gdacc" role="status"></div>
 <details class="info" id="info"><summary>about this webpage</summary>
-<p class="about">every card is a real entry from the VocaDB database: vocaloid, UTAU, CeVIO and Synthesizer V voicebanks plus original songs, pulled fresh for every pack with their art and description. every card in the day’s pool has exactly the same chance of showing up; only the sparkle is luck of the draw, and sparkle finishes are random and independent of the card. artwork belongs to its creators and the voicebanks’ makers, and is loaded straight from VocaDB for personal, non-commercial fun. the stars next to a name show how popular it is on VocaDB: no stars is common, then ★ uncommon, ★★ rare, ★★★ epic, ★★★★ legendary and ★★★★★ mythic.</p>
+<p class="about">every card is a real entry from the VocaDB database: vocaloid, UTAU, CeVIO and Synthesizer V voicebanks plus original songs, pulled fresh for every pack with their art and description. every card in the day’s pool has exactly the same chance of showing up; only the sparkle is luck of the draw, and sparkle finishes are random and independent of the card. artwork belongs to its creators and the voicebanks’ makers, and is loaded straight from VocaDB for personal, non-commercial fun. the stars next to a name show how popular it is on VocaDB: no stars is common, then ★ uncommon, ★★ rare, ★★★ epic, ★★★★ legendary and ★★★★★ mythic. the card’s outer border takes the same color.</p>
 </details>
 <div class="stage" id="stage"></div>
 
@@ -1035,15 +1039,25 @@ function parseSongs(list,off){const out=[];
   out.push({rg:"s"+a.id,fv:0,tid:a.id,name,nf:name,pf:"",sp:"song",breed:esc(clip(by,48)||"vocaloid song"),age:GL.song,trait:"",desc:esc(d),sh:0,live:true,
    img,thumb:th,big:(pic&&pic.urlOriginal)||img,url:"https://vocadb.net/S/"+a.id,shn:yr?"published "+yr:"vocaloid song",credit:"VocaDB",ll:"",note:"",rk:(off||0)+i})});
  return out}
-async function vdbSongs(n){
- const Q={songTypes:"Original",onlyWithPVs:"true",sort:"FavoritedTimes"};let tot=VTOT.Song;
- if(tot==null){const r=await inat("/songs",Object.assign({maxResults:"1",getTotalCount:"true"},Q));tot=VTOT.Song=Math.min(+r.totalCount||0,1500)}
+const AID=(()=>{try{return JSON.parse(localStorage.getItem("vocacards:aid")||"{}")}catch(e){return{}}})();
+async function vdbArtistId(name){
+ if(AID[name])return AID[name];
+ for(const mode of["Exact","Auto"]){
+  const r=await inat("/artists",{query:name,nameMatchMode:mode,artistTypes:"Vocaloid,UTAU,CeVIO,SynthesizerV",sort:"FollowerCount",maxResults:"5",lang:"English"}),L=r.items||[];
+  const it=L.find(a=>String(a.name).toLowerCase()==name.toLowerCase())||L[0];
+  if(it){AID[name]=it.id;try{localStorage.setItem("vocacards:aid",JSON.stringify(AID))}catch(e){}return it.id}}
+ throw new Error("couldn’t find "+name+" on VocaDB")}
+async function vdbSongs(n,aid){
+ const Q={songTypes:"Original",onlyWithPVs:"true",sort:"FavoritedTimes"};if(aid){Q.artistId=String(aid);Q.childVoicebanks="true"}
+ const key=aid?"Song:"+aid:"Song";let tot=VTOT[key];
+ if(tot==null){const r=await inat("/songs",Object.assign({maxResults:"1",getTotalCount:"true"},Q));tot=VTOT[key]=Math.min(+r.totalCount||0,1500)}
  const m=n*2,start=Math.floor(Math.random()*Math.max(1,tot-m));
  const r=await inat("/songs",Object.assign({start:String(start),maxResults:String(m),fields:"MainPicture,ThumbUrl",lang:"English"},Q));
  return parseSongs(r.items||[],start).slice(0,n)}
 /* a random slice of the follower-ranked list, so every pull is different but always has art */
 async function vdbPull(types,n){
  if(types=="Song")return vdbSongs(n);
+ if(types.startsWith("SongBy:"))return vdbArtistId(types.slice(7)).then(id=>vdbSongs(n,id));
  let tot=VTOT[types];
  if(tot==null){const r=await inat("/artists",{artistTypes:types,sort:"FollowerCount",maxResults:"1",getTotalCount:"true"});tot=VTOT[types]=Math.min(+r.totalCount||0,1500)}
  const m=n*2,start=Math.floor(Math.random()*Math.max(1,tot-m));
@@ -1288,6 +1302,10 @@ const PACKS={
  superlucky:{label:"super lucky pack",n:3,cost:600,ico:"creation",what:"voicebanks",hue:285,luck:6,desc:"just 3 voicebanks, but about 6× the chance of finishes, image effects, full art, borders and text effects."}
 };
 const SHOP_CAP=3,PKS=["classic","mega","vocaloid","utau","cevio","synthv","song","lucky","superlucky"];
+/* songs by singer: one pack per classic voicebank. the singer's VocaDB id is looked up by name once and remembered */
+const SONGPACKS=[["miku","Hatsune Miku",178],["rin","Kagamine Rin",48],["len","Kagamine Len",62],["luka","Megurine Luka",335],["kaito","KAITO",222],["meiko","MEIKO",4],["gumi","GUMI",100],["ia","IA",310],["teto","Kasane Teto",352],["yukari","Yuzuki Yukari",275]];
+SONGPACKS.forEach(([k,name,hue])=>{PACKS["s_"+k]={label:k+" songs pack",n:5,cost:240,ico:"disc",what:name+" songs",tax:"SongBy:"+name,hue,desc:"5 songs sung by "+name+", from VocaDB."};PKS.push("s_"+k)});
+{const st=document.createElement("style");st.textContent=SONGPACKS.map(([k,,h])=>`.k-s_${k}{--pf:radial-gradient(circle at 18% 22%,rgba(255,255,255,.3) 0 2px,transparent 3px) 0 0/26px 26px,repeating-linear-gradient(112deg,hsl(${h} 75% 28%) 0,hsl(${h} 85% 55%) 8%,hsl(${h} 90% 82%) 15%,hsl(${h} 80% 42%) 22%,hsl(${h} 75% 28%) 30%)}`).join("");document.head.appendChild(st)}
 const pkArt=(off,kind)=>`<div class="pk-art${kind&&kind!="daily"?" k-"+kind:""}"><span class="pk-crimp t"></span><span class="pk-crimp b"></span><div class="pk-tl"><span>${off?"":"‹ tear here ›"}</span></div><div class="pk-mid"><div class="pk-ic">${ic(PACKS[kind||"daily"].ico||"leaf")}</div><div class="pk-ti">${PACKS[kind||"daily"].label}</div><div class="pk-su">${off?"pack opened":PACKS[kind||"daily"].n+" "+(PACKS[kind||"daily"].what||"voicebanks")+" inside"}</div></div></div>`;
 /* every pack you can open right now: today's daily pack (if not opened yet) plus any packs you bought */
 const packList=()=>{const L=[];if(state.unl||state.last!==today())L.push(["daily",1]);PKS.forEach(k=>{if((state.inv[k]||0)>0)L.push([k,state.inv[k]])});return L};
@@ -1597,7 +1615,7 @@ const crHTML=p=>p.credit?`<div class="pcr">${crTxt(p.credit)}</div>`:"";
 const TIERS=[["common",""],["uncommon","★"],["rare","★★"],["epic","★★★"],["legendary","★★★★"],["mythic","★★★★★"]];
 const tierOf=p=>{const r=p&&p.rk;return typeof r!="number"?0:r<25?5:r<75?4:r<200?3:r<500?2:r<900?1:0};
 const rarHTML=p=>{const t=tierOf(p);return t?`<span class="rar r${t}" title="${TIERS[t][0]}" role="img" aria-label="${TIERS[t][0]} rarity, ${t} star${t>1?"s":""}">${TIERS[t][1]}</span>`:""};
-function cardFace0(p,f,t){const[tn,tx,bg,sh0,par0,gd,tf,vr,fa,ie,cb]=(t||"").split(".");const par=par0===undefined||par0=="p";const sh=SHY[sh0]?sh0:"";return `<div class="face front sp-${p.sp} fin-${f||"none"}${cb&&!FA[fa]?" cbk":""}${BORD[gd]?" gold bd-"+gd:""}${FA[fa]?" fa fa-"+fa:""}${IE[ie]?" ie-"+ie:""}${TFX[tf]?" tf-"+tf:""}${sh?" shy-"+sh:""}${VARS[vr]&&VARE.includes(f)?" var-"+vr:""}${par?" par":""}${SR[f]?" sr":""}${FOILS[f]?" fin-foil foil-"+f:""} tint-${FOILS[f]?"foil":(tn||"rb")}${bg&&BGS[bg]&&!NOBG.includes(f)&&!SR[f]?" bg-"+bg:""}">${cb&&!FA[fa]?`<div class="cbd${cb=="p"?" cbp":""}" data-cb="${p.id}" data-k="${cb=="p"?"p":"c"}" aria-hidden="true"></div>`:""}<div class="holo">${f=="facet"?facetSVG(seedOf(p,t)):""}</div>${sh=="bg"?'<div class="shy"></div>':""}${tx&&TEX[tx]?`<div class="tex tx-${tx}"></div>`:""}<div class="hd txt"><div class="nm">${tf=="wave"?waveHTML(p.name):p.name}</div>${rarHTML(p)}</div><div class="sptab" title="${SPC[p.sp]}" role="img" aria-label="${SPC[p.sp]}">${ic(SPI[p.sp])}</div>
+function cardFace0(p,f,t){const[tn,tx,bg,sh0,par0,gd,tf,vr,fa,ie,cb]=(t||"").split(".");const par=par0===undefined||par0=="p";const sh=SHY[sh0]?sh0:"";return `<div class="face front sp-${p.sp} rt-${tierOf(p)} fin-${f||"none"}${cb&&!FA[fa]?" cbk":""}${BORD[gd]?" gold bd-"+gd:""}${FA[fa]?" fa fa-"+fa:""}${IE[ie]?" ie-"+ie:""}${TFX[tf]?" tf-"+tf:""}${sh?" shy-"+sh:""}${VARS[vr]&&VARE.includes(f)?" var-"+vr:""}${par?" par":""}${SR[f]?" sr":""}${FOILS[f]?" fin-foil foil-"+f:""} tint-${FOILS[f]?"foil":(tn||"rb")}${bg&&BGS[bg]&&!NOBG.includes(f)&&!SR[f]?" bg-"+bg:""}">${cb&&!FA[fa]?`<div class="cbd${cb=="p"?" cbp":""}" data-cb="${p.id}" data-k="${cb=="p"?"p":"c"}" aria-hidden="true"></div>`:""}<div class="holo">${f=="facet"?facetSVG(seedOf(p,t)):""}</div>${sh=="bg"?'<div class="shy"></div>':""}${tx&&TEX[tx]?`<div class="tex tx-${tx}"></div>`:""}<div class="hd txt"><div class="nm">${tf=="wave"?waveHTML(p.name):p.name}</div>${rarHTML(p)}</div><div class="sptab" title="${SPC[p.sp]}" role="img" aria-label="${SPC[p.sp]}">${ic(SPI[p.sp])}</div>
  <div class="pw">${FA[fa]?'<div class="fclip">':""}${IE[ie]?'<div class="ifw">':""}<img class="photo" decoding="async" loading="lazy" src="${photo(p)}" alt="${p.name}${p.live?"":", sample photo"}" referrerpolicy="no-referrer" draggable="false">${IE[ie]?"</div>":""}${FA[fa]?"</div>":""}${IE[ie]?'<div class="ifx"></div>':""}<div class="pholo"></div>${sh=="img"?'<div class="pshy"></div>':""}</div>
  ${BORD[gd]?`<div class="gb">${borderSVG(seedOf(p,t))}</div>`:""}<div class="bd txt"><div class="meta"><i>${p.breed}</i> · ${p.age}</div><div class="desc">${p.desc}</div></div><div class="ft where txt">${ic("map-marker")}<span class="lw"><span class="lt">${shOf(p).n}</span></span>${flagHTML(p)}${p.credit?`<div class="cr2">${crTxt(p.credit)}</div>`:""}</div></div>`}
 function cardBox(id,f,t,extra,back){return `<div class="cardbox" data-id="${id}" data-f="${f||""}" data-t="${t||""}"><div class="tilt">${slices()}${cardFace(petOf(id),f,t)}${back?`<div class="face back">${ic("leaf")}</div>`:""}</div>${extra||""}</div>`}
@@ -1992,7 +2010,7 @@ document.addEventListener("click",e=>{const tb=e.target.closest&&e.target.closes
  e.stopPropagation();e.preventDefault();if(tb.disabled)return;tradePop(+tb.dataset.id,tb.dataset.f,tb.dataset.t)},true);
 function shopToday(){if(state.shop.d!==today())state.shop={d:today(),n:0};return state.shop}
 function poolCount(k){const base=POOL.length>=5?POOL:CRITTERS,K=PACKS[k];return K.sp?base.filter(p=>K.sp.includes(p.sp)).length:base.length}
-const SHOPG=[["classic packs","random voicebanks pulled from VocaDB",["classic","mega","lucky","superlucky"]],["by type","pick a voice engine, or go for songs, fetched fresh every time",["vocaloid","utau","cevio","synthv","song"]]];
+const SHOPG=[["classic packs","random voicebanks pulled from VocaDB",["classic","mega","lucky","superlucky"]],["by type","pick a voice engine, or go for songs, fetched fresh every time",["vocaloid","utau","cevio","synthv","song"]],["songs by singer","five songs sung by one of the classics, fetched fresh every time",SONGPACKS.map(x=>"s_"+x[0])]];
 let shopPop="",shopMsgT=0;
 const shopEl=document.getElementById("shop"),shopEntry=document.getElementById("shopentry");
 const shopIsOpen=()=>shopEl.classList.contains("on");
@@ -2009,7 +2027,7 @@ function renderShop(){if(!shopEl)return;
  const ready=inv.reduce((a,[,n])=>a+n,0);
  const pips=Array.from({length:SHOP_CAP},(_,i)=>`<i class="${i<left?"":"u"}"></i>`).join("");
  // the button on the main page
- shopEntry.innerHTML=`<button class="shopbtn" id="shopbtn" aria-haspopup="dialog"><span class="stk"><i class="mpk k-vocaloid"></i><i class="mpk k-utau"></i><i class="mpk k-lucky"></i></span><span class="st"><b>pack shop${ready?`<span class="rdy">${ready} ready</span>`:""}</b><small>spend your points on extra packs, 9 kinds to collect</small></span><span class="bal"><span class="coin"></span>${state.pts.toLocaleString()}</span><span class="chev" aria-hidden="true">›</span></button>`;
+ shopEntry.innerHTML=`<button class="shopbtn" id="shopbtn" aria-haspopup="dialog"><span class="stk"><i class="mpk k-vocaloid"></i><i class="mpk k-utau"></i><i class="mpk k-lucky"></i></span><span class="st"><b>pack shop${ready?`<span class="rdy">${ready} ready</span>`:""}</b><small>spend your points on extra packs, 19 kinds to collect</small></span><span class="bal"><span class="coin"></span>${state.pts.toLocaleString()}</span><span class="chev" aria-hidden="true">›</span></button>`;
  shopEntry.querySelector("#shopbtn").onclick=shopOpen;
  // the full-screen page
  shopEl.innerHTML=`<div class="sp-top"><div class="sp-in"><button class="sp-back" id="spback" aria-label="back to your packs">‹ back</button><h2>pack shop</h2><span class="sp-toast" id="sptoast" role="status"></span><span class="lim">${state.unl?"playtest mode: no daily limit":"extra packs today "+pips+" · "+left+" of "+SHOP_CAP+" left"}</span><span class="bal"><span class="coin"></span>${state.pts.toLocaleString()} <small>points</small></span></div></div>
