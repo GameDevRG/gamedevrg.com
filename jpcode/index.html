@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日本語ード</title>
+<meta name="claude:search" content="An editor for 日本語ード, a custom programming language written in Japanese. Define variables with kanji or katakana names, such as スコアは１８です。 Branch with もし…なら and indentation, do arithmetic with たす, ひく, かける and わる, make lists with 、 and loop over them with それぞれ, join values with と, add ※ comments, define functions with とは and call them like １２００と４のワリカン, print with 書く or 書きます, then press Run to see the output. It has a built-in manual with runnable examples, line numbers, auto indentation, Japanese text input and an option for vertical writing.">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDMincho&family=M+PLUS+Rounded+1c&family=Klee+One&family=DotGothic16&family=Inconsolata:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f3f3;--page:#ffffff;--ink:#000000;--muted:#6e7681;--line:#e5e5e5;--accent:#005fb8;--on:#fff;--name:#001080;--num:#098658;--str:#a31515;--word:#af00db;--fn:#795e26;--bool:#0000ff;--func:#b84600;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#181818;--page:#1e1e1e;--ink:#d4d4d4;--muted:#858585;--line:#2b2b2b;--accent:#0078d4;--on:#fff;--name:#9cdcfe;--num:#b5cea8;--str:#ce9178;--word:#c586c0;--fn:#dcdcaa;--bool:#569cd6;--func:#ff9d4d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#181818;--page:#1e1e1e;--ink:#d4d4d4;--muted:#858585;--line:#2b2b2b;--accent:#0078d4;--on:#fff;--name:#9cdcfe;--num:#b5cea8;--str:#ce9178;--word:#c586c0;--fn:#dcdcaa;--bool:#569cd6;--func:#ff9d4d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--bg);color:var(--ink);font:16px/28px Inconsolata,"BIZ UDGothic","Noto Sans Mono CJK JP","MS Gothic",Osaka-Mono,monospace}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}
+button{font:inherit;font-weight:700;background:var(--accent);color:var(--on);border:0;border-radius:4px;padding:6px 20px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.editor{flex:1;min-height:0;display:flex;background:var(--page);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.editor:focus-within{border-color:var(--accent)}
+#nums{margin:0;padding:calc(12*var(--u)) calc(10*var(--u)) calc(40*var(--u));overflow:hidden;text-align:right;min-width:3.5em;color:var(--muted);border-right:1px solid var(--accent);font:inherit}
+.field{flex:1;min-width:0;position:relative}
+#code,#paint{margin:0;padding:calc(12*var(--u));border:0;font:inherit;white-space:pre;tab-size:2;font-kerning:none;font-variant-ligatures:none;text-spacing-trim:space-all;text-autospace:no-autospace}
+#code{position:absolute;inset:0;width:100%;height:100%;outline:0;resize:none;overflow:auto;color:transparent;caret-color:var(--ink);background:transparent}
+#rules{position:absolute;overflow:hidden;pointer-events:none}
+/* Borders are snapped to whole screen pixels, so every line looks the same */
+#rules i{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.vertical #rules i{right:auto;top:0;bottom:0;border-top:0;border-left:1px solid var(--line)}
+#code.composing{color:var(--ink)}
+#code::placeholder{color:var(--muted)}
+#hl{position:absolute;top:0;left:0;overflow:hidden;pointer-events:none}
+.name{color:var(--name)}.num{color:var(--num)}.str{color:var(--str)}.word{color:var(--ink)}.end{color:var(--ink)}.fn{color:var(--fn)}.kw{color:var(--word)}.bool{color:var(--bool)}.func{color:var(--func)}.note{color:var(--muted)}
+/* Furigana sits on the ruled line and breaks it. It never moves the text */
+.yomi{position:relative;display:inline-block;vertical-align:top;line-height:calc(28*var(--u))}
+.yomi::after{content:attr(data-yomi);position:absolute;left:50%;top:calc(-5*var(--u));transform:translateX(-50%);padding:0 calc(3*var(--u));font-size:calc(9*var(--u));line-height:calc(9*var(--u));white-space:nowrap;color:var(--muted)}
+.vertical .yomi::after{left:calc(100% - 4*var(--u));top:50%;transform:translateY(-50%);padding:calc(3*var(--u)) 0}
+/* The break in the ruled line is under the textarea, so selections stay whole */
+#rules b{position:absolute;background:var(--page)}
+/* A faint dot for each indent level on the line being typed */
+.field:focus-within .dot::before{content:'・';position:absolute;color:var(--muted);opacity:.6}
+header>div{display:flex;gap:8px}
+#settings{position:relative}
+#settings summary{list-style:none;cursor:pointer;font-weight:700;border:1px solid var(--muted);border-radius:4px;padding:5px 14px}
+#settings summary::-webkit-details-marker{display:none}
+#settings summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#settings[open] summary{background:var(--ink);color:var(--page)}
+.panel{position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:240px;padding:6px 14px;background:var(--page);border:1px solid var(--muted);border-radius:6px;box-shadow:0 8px 24px #0005}
+.panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;cursor:pointer}
+.panel input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.panel input[type=range]{width:110px;height:auto}
+.panel select{font:inherit;background:var(--page);color:var(--ink);border:1px solid var(--muted);border-radius:4px}
+.no-yomi .yomi::after{display:none}
+/* 原稿用紙: 24px squares with a 12px gap between lines for furigana */
+.genko .editor{line-height:calc(36*var(--u))}
+.genko #code,.genko #paint{letter-spacing:calc(8*var(--u))}
+.genko .yomi{line-height:calc(36*var(--u))}
+.genko .yomi::after{left:calc(50% - 4*var(--u));letter-spacing:0}
+.genko .vertical .yomi::after{left:calc(100% - 4*var(--u));top:calc(50% - 4*var(--u))}
+.genko .vertical #nums{height:calc(50*var(--u))}
+.genko #rules i.across,.genko #rules i.down{position:absolute;border:0}
+.genko #rules i.across{left:0;right:0;top:auto;bottom:auto;border-top:1px solid var(--line)}
+.genko #rules i.down{top:0;bottom:0;left:auto;right:auto;border-left:1px solid var(--line)}
+/* The chosen font applies to code and output */
+.editor,#out{font-family:Inconsolata,var(--code-font,"BIZ UDGothic"),"BIZ UDGothic","Noto Sans Mono CJK JP",monospace}
+.vertical{flex-direction:column}
+.vertical .field{min-height:0}
+.vertical #code,.vertical #paint,.vertical #nums{writing-mode:vertical-rl}
+.vertical #paint{position:absolute;top:0;right:0;height:100%;width:max-content}
+.vertical #nums{flex:none;height:calc(42*var(--u));min-width:0;padding:calc(6*var(--u)) calc(12*var(--u)) calc(6*var(--u)) calc(40*var(--u));border-right:0;border-bottom:1px solid var(--accent)}
+.vertical #nums span{text-combine-upright:all}
+#status{display:flex;gap:16px;color:var(--muted);font-size:13px;line-height:20px}
+#out{height:25%;min-height:84px;margin:0;padding:10px 12px;overflow:auto;white-space:pre-wrap;background:var(--page);border:1px solid var(--line);border-radius:4px;font:inherit;text-spacing-trim:space-all}
+/* Pull a line-opening bracket back by its blank half */
+#out div{min-height:calc(28*var(--u))}
+#out .open{text-indent:-.5em}
+/* Text scale: --u is 1px times the slider, and the editor and output are sized from it */
+:root{--u:1px}
+.editor,#out{font-size:calc(16*var(--u));line-height:calc(28*var(--u))}
+
+/* Manual */
+.ghost{background:none;color:var(--ink);border:1px solid var(--muted);padding:5px 14px}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;justify-content:center;align-items:stretch;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#0008}
+.overlay[hidden]{display:none}
+.sheet{display:flex;flex-direction:column;width:min(880px,100%);background:var(--page);color:var(--ink);border:1px solid var(--muted);border-radius:8px;overflow:hidden;outline:0}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.sheet-head h2{margin:0;font-size:18px}
+#toc{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-bottom:1px solid var(--line)}
+#toc button{background:none;color:var(--ink);border:1px solid var(--line);padding:2px 10px;font-weight:400;font-size:13px;line-height:22px}
+#toc button:hover{border-color:var(--accent)}
+#manual-body{flex:1;min-height:0;overflow:auto;padding:4px 20px 28px;font:calc(15*var(--u))/1.75 system-ui,"BIZ UDGothic","Noto Sans JP",sans-serif}
+#manual-body h3{font-size:1.2em;margin:1.6em 0 .2em;padding-top:.4em;border-top:1px solid var(--line)}
+#manual-body section:first-child h3{border-top:0;margin-top:.8em}
+#manual-body p,#manual-body ul{margin:.5em 0}
+#manual-body code,#manual-body kbd{font-family:Inconsolata,"BIZ UDGothic","Noto Sans Mono CJK JP",monospace;background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:0 .3em}
+#manual-body table{border-collapse:collapse;margin:.6em 0;display:block;overflow-x:auto}
+#manual-body th,#manual-body td{text-align:left;vertical-align:top;padding:2px 14px 2px 0;border-bottom:1px solid var(--line)}
+#manual-body .cap{margin:.9em 0 0;color:var(--muted);font-size:.9em}
+.example{margin:.7em 0 1em}
+pre.ex,pre.exout{margin:0;padding:8px 12px;overflow-x:auto;white-space:pre;font:inherit;font-family:Inconsolata,var(--code-font,"BIZ UDGothic"),"BIZ UDGothic","Noto Sans Mono CJK JP",monospace;font-size:calc(16*var(--u));line-height:calc(28*var(--u));text-spacing-trim:space-all}
+pre.ex{background:var(--bg);border:1px solid var(--line);border-radius:4px 4px 0 0}
+.exfoot{display:flex;gap:12px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-top:0;border-radius:0 0 4px 4px}
+pre.exout{flex:1;min-width:0;padding:0 4px;color:var(--muted);white-space:pre-wrap}
+.try{flex:none;padding:2px 12px;font-size:13px;line-height:22px;margin-top:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1 lang="ja">日本語ード</h1>
+  <div>
+    <details id="settings">
+      <summary>settings</summary>
+      <div class="panel">
+        <label>furigana <input type="checkbox" id="yomi" checked></label>
+        <label>原稿用紙 paper <input type="checkbox" id="genko"></label>
+        <label>vertical writing <input type="checkbox" id="dir"></label>
+        <label><span>text scale <span id="scaleval">100%</span></span> <input type="range" id="scale" min="0.75" max="2" step="0.25" value="1"></label>
+        <label>font <select id="font"><option value="">gothic</option><option value="BIZ UDMincho">mincho</option><option value="M PLUS Rounded 1c">rounded</option><option value="Klee One">handwritten</option><option value="DotGothic16">pixel</option></select></label>
+        <label>theme <select id="theme"><option value="">auto</option><option value="light">light</option><option value="dark">dark</option></select></label>
+      </div>
+    </details>
+    <button id="help" class="ghost" type="button">manual</button>
+    <button id="run" title="ctrl / ⌘ + enter">run</button>
+  </div>
+</header>
+<div class="editor">
+  <pre id="nums" aria-hidden="true">1</pre>
+  <div class="field"><div id="rules" aria-hidden="true"></div><textarea id="code" lang="ja" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="code editor" placeholder="スコアは１８です。&#10;スコアを書く。"></textarea><div id="hl" aria-hidden="true"><pre id="paint"></pre></div></div>
+</div>
+<div id="status"><span id="pos"></span><span id="count"></span><span id="ime" aria-live="polite"></span><span id="note" aria-live="polite"></span></div>
+<pre id="out" aria-live="polite">output appears here.</pre>
+<div id="manual" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="manual-title" tabindex="-1">
+    <div class="sheet-head"><h2 id="manual-title">manual</h2><button id="manual-close" type="button">close</button></div>
+    <nav id="toc" aria-label="sections"></nav>
+    <div id="manual-body"></div>
+  </div>
+</div>
+
+<script>
+/* ===== Language: rules go here ===== */
+// Rule 1: <katakana name>は<value>です。 defines a variable
+// Rule 2: anything in 「」 is a string
+const STATEMENT = /^(.+?)は(.+)です。$/s;
+// Rule 3: <value>を書く。 or <value>を書きます。 prints it
+const PRINT = /^(.+)を(?:書く|かく|書きます|かきます)。$/s;
+// A name is kanji and/or katakana, never hiragana: hiragana is kept for particles and keywords
+const NAME_CHARS = 'ァ-ヺ一-龯々〆';
+const NAME_SRC = `[${NAME_CHARS}][${NAME_CHARS}ー]*`;
+const NAME_RE = new RegExp(`^${NAME_SRC}$`);
+// Words the language uses itself, so they cannot be names
+const RESERVED = new Set(['数', '空', '真', '偽', '以上', '以下', '番目', '加', '足', '引', '掛', '割', '受', '取', '返', '書']);
+const NAME = {test: s => NAME_RE.test(s) && !RESERVED.has(s)};
+// Says why a name is not allowed
+function nameProblem(name, what){
+  if (RESERVED.has(name)) return `${name} is a word the language already uses, so it cannot be a ${what} name. choose another, like 点数 or スコア.`;
+  if (/[ぁ-ゖ]/.test(name)) return `${name} has hiragana in it. names use kanji and katakana only, like 点数 or スコア. hiragana is kept for particles like は and を.`;
+  return `${name} is not a valid ${what} name. names use kanji and katakana only, like 点数 or スコア.`;
+}
+const NUMBER = /^[-－−]?[0-9０-９]+([.．][0-9０-９]+)?$/;
+
+// Split into sentences. A 。 or line break inside 「」 is part of the string.
+// Each sentence remembers its line's indent (　 or Tab = 2, space = 1)
+function sentences(source){
+  const list = [];
+  let text = '', depth = 0, line = 1, start = 1, indent = 0, level = 0, leading = true, comment = false;
+  const push = () => {
+    if (text.trim()) list.push({text: text.trim(), line: start, indent: level});
+    text = '';
+  };
+  for (const c of source) {
+    // Rule 13: ※ starts a comment that runs to the end of the line. Inside 「」 it is just text
+    if (comment) { if (c !== '\n') continue; comment = false; }
+    if (c === '※' && !depth) { comment = true; continue; }
+    if (leading && (c === ' ' || c === '　' || c === '\t')) indent += c === ' ' ? 1 : 2;
+    else leading = false;
+    if (!text.trim()) { start = line; level = indent; }
+    if (c === '「') depth++;
+    if (c === '」' && depth > 0) depth--;
+    if (c === '\n') {
+      line++;
+      if (depth === 0) { push(); indent = 0; leading = true; continue; }
+    }
+    text += c;
+    if (c === '。' && depth === 0) push();
+  }
+  push();
+  return list;
+}
+
+// True when the whole value is one 「」 pair (nested pairs allowed)
+function isString(value){
+  let depth = 0;
+  for (let i = 0; i < value.length; i++) {
+    if (value[i] === '「') depth++;
+    else if (value[i] === '」') depth--;
+    if (depth === 0) return i > 0 && i === value.length - 1;
+  }
+  return false;
+}
+
+// A number or 「」 string, or null if it is neither
+// Rule 8: 真 (true) and 偽 (false), in kanji or kana
+const BOOLEANS = {'真':'真', 'しん':'真', '偽':'偽', 'ぎ':'偽'};
+
+function literal(value){
+  if (isString(value)) return {text: value, type: 'string'};
+  if (value === '空' || value === 'から') return listOf([]);
+  if (Object.hasOwn(BOOLEANS, value)) return {text: BOOLEANS[value], type: 'boolean'};
+  if (!NUMBER.test(value)) return null;
+  const n = Number(value.normalize('NFKC').replace('−', '-'));
+  const decimal = /[.．]/.test(value);
+  const text = toFullWidth(String(decimal && Number.isInteger(n) ? n.toFixed(1) : n));
+  return {text, type: decimal ? 'decimal' : 'integer'};
+}
+
+// Split at every separator that is not inside 「」
+// true for every character that is outside all 「」 and （）
+function topFlags(text){
+  const flags = [];
+  let str = 0, par = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    flags.push(!str && !par);
+    if (str) { if (c === '「') str++; else if (c === '」') str--; }
+    else if (c === '「') str = 1;
+    else if (c === '（') par++;
+    else if (c === '）' && par) par--;
+  }
+  return flags;
+}
+// Split at every separator that is not inside 「」 or （）
+function splitOutside(value, separator){
+  const parts = [''], top = topFlags(value);
+  for (let i = 0; i < value.length; i++) {
+    if (top[i] && value.startsWith(separator, i)) { parts.push(''); i += separator.length - 1; }
+    else parts[parts.length - 1] += value[i];
+  }
+  return parts.map(p => p.trim());
+}
+
+// Rule 9: <value>、<value> is a list, 空 is an empty one
+// Rule 10: <name>の<n>番目 is an item (counting from 1), <name>の数 is how many
+// Rule 11: <name>に<value>を加える。 adds to the end of a list
+// Rule 12: <list>のそれぞれを<name>として、 repeats for every item
+const ITEM = new RegExp(`^(${NAME_SRC})の(.+)(?:番目|ばんめ)$`);
+const COUNT = new RegExp(`^(${NAME_SRC})の(?:数|かず)$`);
+const ADD = /^(.+?)に(.+)を(?:加える|くわえる|加えます|くわえます)。$/s;
+const EACH = /^(.+)のそれぞれを(.+)$/s;
+
+const listOf = items => ({type: 'list', items, text: items.map(v => v.text).join('、') || '空'});
+
+const kind = t => ({integer: 'a whole number', decimal: 'a decimal', string: 'text', list: 'a list', boolean: '真 or 偽', function: 'a function'}[t] || t);
+const fullNum = n => toFullWidth(String(n));
+
+function findList(name, vars){
+  const list = vars.get(name);
+  if (!list) return {error: `${name} has not been defined yet. make it a list first, like ${name}は１、２、３です。`};
+  return list.type === 'list' ? list : {error: `${name} is ${list.text} (${kind(list.type)}), not a list. a list looks like １、２、３.`};
+}
+
+// Turn 2番目 into an array position, checking that the list has it
+function position(index, list, vars){
+  const result = single(index.trim(), vars, '番目');
+  if (result.error) return result;
+  if (result.type !== 'integer') return {error: `番目 needs a whole number, but ${result.text} is ${kind(result.type)}.`};
+  const n = Number(result.text.normalize('NFKC').replace('−', '-'));
+  const len = list.items.length;
+  if (n < 1 || n > len) return {error: len
+    ? `there is no ${result.text}番目. this list has ${fullNum(len)} ${len === 1 ? 'item' : 'items'}, so use １番目${len > 1 ? ' to ' + fullNum(len) + '番目' : ''}.`
+    : `there is no ${result.text}番目 because the list is empty (空). add items first with ＜list＞に＜value＞を加える。`};
+  return {at: n - 1};
+}
+
+// A single number, string, variable, item or count
+// True when the whole text is one （…） group
+function bracketed(part){
+  if (!part.startsWith('（') || !part.endsWith('）')) return false;
+  let str = 0, par = 0;
+  for (let i = 0; i < part.length; i++) {
+    const c = part[i];
+    if (str) { if (c === '「') str++; else if (c === '」') str--; }
+    else if (c === '「') str = 1;
+    else if (c === '（') par++;
+    else if (c === '）') { par--; if (!par) return i === part.length - 1; }
+  }
+  return false;
+}
+
+function single(part, vars, word){
+  if (bracketed(part)) {
+    const inner = part.slice(1, -1).trim();
+    return inner ? evaluate(inner, vars) : {error: 'there is nothing between （ and ）.'};
+  }
+  const count = part.match(COUNT), item = part.match(ITEM);
+  if (count || item) {
+    const list = findList((count || item)[1], vars);
+    if (list.error) return list;
+    if (count) return literal(toFullWidth(String(list.items.length)));
+    const found = position(item[2], list, vars);
+    return found.error ? found : list.items[found.at];
+  }
+  const isName = NAME.test(part);
+  const result = isName ? vars.get(part) : literal(part);
+  if (result) return result;
+  if (isName) return {error: `${part} has not been defined yet. define it first, like ${part}は１です。 if it is meant as text, put it in 「」, like 「${part}」.`};
+  if (part && [...vars].some(([n, f]) => f.type === 'function' && part.includes(n))) return {error: `${part} is not a value. a function call has to be in （ ） when it is part of arithmetic, like （１と２のゴウケイ）たす１.`};
+  if (part) return {error: `${part} is not a value. use a number, text in 「」, 真, 偽 or a variable name.${/^[ぁ-ゖー一-龯]+$/.test(part) ? ' if it is meant as text, put it in 「」, like 「' + part + '」.' : ''}`};
+  return {error: word === '番目' ? '番目 needs a number in front of it, like リストの２番目.' : `${word} needs a value on both sides, like ${word === 'と' ? '「あ」と「い」' : '１' + word + '２'}.`};
+}
+
+// Rule 5: arithmetic. たす adds, ひく subtracts, かける multiplies and わる divides.
+// かける and わる go first, then たす and ひく, each from left to right.
+// All of it happens before と joins. 足す, 引く, 掛ける and 割る work too
+const MATH = {'たす': ['+', 'adds'], 'ひく': ['-', 'subtracts'], 'かける': ['*', 'multiplies'], 'わる': ['/', 'divides']};
+const KANJI_MATH = {'足す': 'たす', '引く': 'ひく', '掛ける': 'かける', '割る': 'わる'};
+const MATH_WORDS = [...Object.keys(MATH), ...Object.keys(KANJI_MATH)];
+
+// Split at every arithmetic word that is not inside 「」
+function mathParts(expression){
+  const terms = [''], ops = [];
+  const top = topFlags(expression);
+  for (let i = 0; i < expression.length; i++) {
+    const c = expression[i];
+    const word = top[i] && MATH_WORDS.find(w => expression.startsWith(w, i));
+    if (word) {
+      const kana = KANJI_MATH[word] || word;
+      ops.push({word: kana, sign: MATH[kana][0], verb: MATH[kana][1]});
+      terms.push('');
+      i += word.length - 1;
+    } else terms[terms.length - 1] += c;
+  }
+  return {terms: terms.map(t => t.trim()), ops};
+}
+
+// A number value as {n, places, decimal}. places is how many digits follow the point
+const asNumber = r => {
+  const digits = r.text.normalize('NFKC').replace('−', '-');
+  return {n: Number(digits), places: (digits.split('.')[1] || '').length, decimal: r.type === 'decimal'};
+};
+
+// Round away binary noise so 0.1たす0.2 gives 0.3. A divide has no fixed length, so it keeps full precision
+function tidy(n, places, decimal){
+  if (!Number.isFinite(n) || Math.abs(n) > Number.MAX_SAFE_INTEGER) return {error: 'the answer is too big to keep exact. numbers must stay within ９００７１９９２５４７４０９９１ either way.'};
+  return {n: places === Infinity ? n : Number(n.toFixed(Math.min(places, 100))), places, decimal};
+}
+
+// Two whole numbers divide to a whole number when they can, and to a decimal when they cannot
+function calculate(a, op, b){
+  const decimal = a.decimal || b.decimal;
+  if (op.sign === '+') return tidy(a.n + b.n, Math.max(a.places, b.places), decimal);
+  if (op.sign === '-') return tidy(a.n - b.n, Math.max(a.places, b.places), decimal);
+  if (op.sign === '*') return tidy(a.n * b.n, a.places + b.places, decimal);
+  if (b.n === 0) return {error: `cannot divide ${numberResult(a).text} by ０. the number after わる must not be zero.`};
+  const n = a.n / b.n, exact = !decimal && Number.isInteger(n);
+  return tidy(n, exact ? 0 : Infinity, !exact);
+}
+
+function numberResult({n, places, decimal}){
+  let text = !decimal ? String(n) : places === Infinity ? String(Number(n.toPrecision(12))) : n.toFixed(Math.min(places, 100));
+  if (decimal) {
+    if (/e/.test(text)) text = n.toFixed(20);
+    if (!text.includes('.')) text += '.0';
+    text = text.replace(/(\.\d+?)0+$/, '$1');
+  }
+  return {text: toFullWidth(text), type: decimal ? 'decimal' : 'integer'};
+}
+
+function sum(expression, vars){
+  const {terms, ops} = mathParts(expression);
+  if (!ops.length) return terms[0] ? single(terms[0], vars, 'と') : {error: 'a value is missing here. write a number, text in 「」, 真, 偽 or a variable name.'};
+  const numbers = [];
+  for (const [i, term] of terms.entries()) {
+    const op = ops[i] || ops[i - 1];
+    const result = single(term, vars, op.word);
+    if (result.error) return result;
+    if (result.type !== 'integer' && result.type !== 'decimal')
+      return {error: `${op.word} only ${op.verb} numbers, but ${result.text} is ${kind(result.type)}.${op.sign === '+' ? ' use と to join text.' : ''}`};
+    numbers.push(asNumber(result));
+  }
+  // かける and わる first, left to right, then たす and ひく
+  const terms2 = [numbers[0]], later = [];
+  for (const [i, op] of ops.entries()) {
+    if (op.sign === '*' || op.sign === '/') {
+      const r = calculate(terms2.pop(), op, numbers[i + 1]);
+      if (r.error) return r;
+      terms2.push(r);
+    } else { later.push(op); terms2.push(numbers[i + 1]); }
+  }
+  let total = terms2[0];
+  for (const [i, op] of later.entries()) {
+    total = calculate(total, op, terms2[i + 1]);
+    if (total.error) return total;
+  }
+  return numberResult(total);
+}
+
+// Rule 4: <value>と<value> joins values into one string
+// A value is a number, a 「」 string or a variable name
+function evaluate(expression, vars){
+  const entries = splitOutside(expression, '、');
+  if (entries.length === 1) return joined(expression, vars);
+  const items = [];
+  for (const entry of entries) {
+    const result = entry ? joined(entry, vars) : {error: '、 needs a value on both sides, like １、２、３. check for a doubled or trailing 、.'};
+    if (result.error) return result;
+    if (result.type === 'list') return {error: `a list cannot hold another list, but ${result.text} is a list. lists hold numbers, text and 真/偽.`};
+    items.push(result);
+  }
+  return listOf(items);
+}
+
+function joined(expression, vars){
+  const parts = splitOutside(expression, 'と'), results = [];
+  // Work from the right, so a call can take the values joined just before it
+  for (let i = parts.length - 1; i >= 0; i--) {
+    if (!parts[i] && parts.length > 1) return {error: 'と needs a value on both sides, like 「あ」と「い」.'};
+    const call = parseCall(parts[i], vars);
+    const result = call ? callTerm(parts, i, vars, call) : sum(parts[i], vars);
+    if (result.error) return result;
+    results.unshift(result);
+    if (call) i -= Math.max(call.fn.params.length, 1) - 1;
+  }
+  if (results.length === 1) return results[0]; // a single value keeps its type
+  return {text: `「${results.map(shown).join('')}」`, type: 'string'};
+}
+
+// A value as it prints: strings lose their outer 「」
+const shown = v => v.type === 'list' ? v.items.map(shown).join('、')
+  : v.type === 'string' ? v.text.slice(1, -1) : v.text;
+
+// Rule 6: もし<value>が<value>なら、 runs what follows only when true.
+// The body is on the same line, or indented on the lines below.
+// Rule 7: そうでなければ、 runs when the もし before it was false
+const unclosed = text => text.split('「').length > text.split('」').length;
+// A message when （ and ） do not match, ignoring any inside 「」
+function bracketProblem(text){
+  let str = 0, open = 0, close = 0;
+  for (const c of text) {
+    if (str) { if (c === '「') str++; else if (c === '」') str--; }
+    else if (c === '「') str = 1;
+    else if (c === '（') open++;
+    else if (c === '）') close++;
+  }
+  return open === close ? null : `this sentence has ${fullNum(open)} （ but ${fullNum(close)} ）. every （ needs a closing ）, like （１と２のゴウケイ）.`;
+}
+const ELSE = /^そうでなければ[、,]?/;
+
+// Rule 14: <name>とは、<param>と、<param>を受け取る。 defines a function. The indented lines under it are its body
+// Rule 15: <value>と<value>の<name> calls a function and gives its value, like １２００と４のワリカン.
+// <value>と<value>を<name>する。 calls it as a sentence. The older <value>を<name> form works too
+// Rule 16: <value>を返す。 hands a value back and ends the function
+// Rule 17: （ ） group an expression, so a call can sit inside arithmetic or inside another call
+const DEFINE = /^([^\s「」（）、。]+?)とは[、,]?(.*)$/s;
+const RETURN = /^(.+)を(?:返す|かえす|返します|かえします)。$/s;
+let callDepth = 0, here = null, sink = [];
+
+// A call is the values joined by と, then の and the name: １２００と４のワリカン.
+// A function takes exactly as many values as it has parameters, so the rest of the line is not part of the call.
+// Returns null when the text is not a call, otherwise {name, fn, last, particle}: last is the text before the の or を
+function parseCall(part, vars){
+  let best = null;
+  for (const [name, fn] of vars) {
+    if (fn.type !== 'function') continue;
+    for (const suffix of [name + 'する', name]) {
+      if (!part.endsWith(suffix)) continue;
+      const rest = part.slice(0, part.length - suffix.length), suru = suffix !== name;
+      let last, particle;
+      if (!fn.params.length) { if (!suru || rest.trim()) continue; last = ''; particle = ''; }
+      else if (rest.endsWith('を')) { last = rest.slice(0, -1).trim(); particle = 'を'; }
+      else if (rest.endsWith('の') && !suru) { last = rest.slice(0, -1).trim(); particle = 'の'; }
+      else continue;
+      if (!best || suffix.length > best.suffix.length) best = {name, fn, last, suffix, particle};
+    }
+  }
+  return best;
+}
+
+// Runs the call that ends at parts[i], using the parts before it as the other values
+function callTerm(parts, i, vars, call, needValue = true){
+  const n = call.fn.params.length;
+  if (i - n + 1 < 0) return {error: `${call.name} needs ${fullNum(n)} value${n === 1 ? '' : 's'} (${call.fn.params.join('と')}), joined with と, like ${Array(n).fill('１').join('と')}の${call.name}. only ${fullNum(i + 1)} found.`};
+  const texts = n ? [...parts.slice(i - n + 1, i), call.last] : [];
+  const values = [];
+  for (const text of texts) {
+    const v = sum(text, vars);
+    if (v.error) return v;
+    values.push(v);
+  }
+  const value = invoke(call.fn, values, vars);
+  return value || (needValue ? {error: `${call.name} finished without handing back a value, so its answer cannot be used. add a line like ３を返す。 to ${call.name}.`} : {});
+}
+
+// Runs the body on a copy of the variables, so a function can read globals but never changes them
+function invoke(fn, values, vars){
+  if (callDepth >= 200) problem(`${fn.name} keeps calling itself (over ２００ calls deep). add a もし inside it that returns before it calls itself again.`, here);
+  const local = new Map(vars), outer = here;
+  fn.params.forEach((name, k) => local.set(name, values[k]));
+  callDepth++;
+  try { execute(fn.body, local, sink); }
+  catch (e) {
+    if (e && e.returned) return e.returned;
+    if (e && e.why) (e.calls ||= []).push(`inside ${fn.name}, called from line ${outer.line}`);
+    throw e;
+  }
+  finally { callDepth--; here = outer; }
+  return null;
+}
+
+function problem(why, sentence){ throw {why, sentence}; }
+
+// Turn sentences into a tree, using indents to find each block
+function parse(list){
+  let i = 0;
+  function block(indent){
+    const nodes = [];
+    while (i < list.length && list[i].indent >= indent) {
+      if (list[i].indent > indent) problem('this line is indented deeper than the lines above it, but nothing opens a block here. only もし, そうでなければ, として and とは lines can have indented lines under them.', list[i]);
+      nodes.push(statement(list[i++]));
+    }
+    return nodes;
+  }
+  function body(rest, header){
+    if (rest) return [statement({...header, text: rest})];
+    const next = list[i];
+    if (!next || next.indent <= header.indent) problem('this line opens a block, so the lines that belong to it must be indented below it. press Tab, or press Enter at the end of this line and the editor indents for you.', header);
+    return block(next.indent);
+  }
+  function statement(s){
+    if (ELSE.test(s.text)) problem('そうでなければ has no もし before it. it must come straight after a もし block, with the same indent as the もし.', s);
+    const def = s.text.match(DEFINE);
+    if (def) return define(s, def);
+    if (!s.text.startsWith('もし')) return loop(s);
+    if (unclosed(s.text)) problem(`this sentence has ${fullNum(s.text.split('「').length - 1)} 「 but ${fullNum(s.text.split('」').length - 1)} 」. every 「 needs a closing 」, like 「こんにちは」.`, s);
+    if (bracketProblem(s.text)) problem(bracketProblem(s.text), s);
+    const [condition, ...after] = splitOutside(s.text.slice(2), 'なら');
+    if (!after.length) problem('もし needs なら after the condition, like もしスコアが１０以上なら、１を書く。', s);
+    const node = {...s, condition, then: body(after.join('なら').replace(/^[、,]/, '').trim(), s), otherwise: []};
+    const next = list[i];
+    if (next && next.indent === s.indent && ELSE.test(next.text)) {
+      i++;
+      node.otherwise = body(next.text.replace(ELSE, '').trim(), next);
+    }
+    return node;
+  }
+  function define(s, def){
+    if (!NAME.test(def[1])) problem(nameProblem(def[1], 'function'), s);
+    const params = [], tail = def[2].trim();
+    if (tail) {
+      const sig = tail.match(/^(.+?)を(?:受け取る|うけとる|受け取ります|うけとります)。$/s);
+      if (!sig) {
+        const wrong = tail.match(/(.)(?:受け取る|うけとる|受け取ります|うけとります)。$/s);
+        problem(wrong ? `the last parameter must be followed by を before 受け取る, not ${wrong[1]}. like ワリカンとは、キンガクと、ニンズウを受け取る。` : `after とは、 list the parameters and end with を受け取る。 like ニバイとは、カズを受け取る。 a function with no parameters is just ${def[1]}とは、 with nothing after it.`, s);
+      }
+      for (const name of sig[1].split(/と、?|、/).map(n => n.trim())) {
+        if (!name) problem('there is an empty parameter. join the names with と, like キンガクと、ニンズウを受け取る。', s);
+        if (!NAME.test(name)) problem(nameProblem(name, 'parameter'), s);
+        if (params.includes(name)) problem(`${name} is listed twice as a parameter. each parameter needs its own name.`, s);
+        params.push(name);
+      }
+    }
+    return {...s, define: def[1], params, fbody: body('', s)};
+  }
+  function loop(s){
+    const [header, ...after] = splitOutside(s.text, 'として');
+    const each = header.match(EACH);
+    if (!each) {
+      if (splitOutside(s.text, 'それぞれ').length > 1) problem('それぞれ is used, but the line is not shaped like a loop. write ＜list＞のそれぞれを＜name＞として、 like リストのそれぞれをアイテムとして、', s);
+      return s;
+    }
+    if (!after.length) problem(`それぞれ needs として after the name, like ${each[1]}のそれぞれを${each[2].trim()}として、`, s);
+    const name = each[2].trim();
+    if (!NAME.test(name)) problem(nameProblem(name, 'loop variable'), s);
+    return {...s, source: each[1], name, each: body(after.join('として').replace(/^[、,]/, '').trim(), s)};
+  }
+  return list.length ? block(list[0].indent) : [];
+}
+
+// Comparing words, in kanji or kana
+const COMPARE = {'以上':'>=', 'いじょう':'>=', '以下':'<=', 'いか':'<=',
+  'より大きい':'>', 'よりおおきい':'>', 'より小さい':'<', 'よりちいさい':'<'};
+const COMPARISON = new RegExp(`^(.*?)(${Object.keys(COMPARE).join('|')})?$`, 's');
+
+// <value>が<value> with an optional comparing word, or a single 真 / 偽 value
+function isTrue(node, vars){
+  const sides = splitOutside(node.condition, 'が');
+  const value = side => {
+    const result = evaluate(side, vars);
+    if (result.error) problem(result.error, node);
+    return result;
+  };
+  if (sides.length === 1) {
+    const only = value(sides[0]);
+    if (only.type !== 'boolean') problem(`a condition with no が has to be 真 or 偽, but ${only.text} is ${kind(only.type)}. to compare, write it like スコアが１０以上.`, node);
+    return only.text === '真';
+  }
+  if (sides.length !== 2) problem(`a condition can have only one が, but this has ${fullNum(sides.length - 1)}. write it like スコアが１０以上.`, node);
+  if (!sides[0]) problem('a value is missing before が, like スコアが１０以上.', node);
+  const [, rest, word] = sides[1].match(COMPARISON);
+  if (!rest.trim()) problem('a value is missing after が, like スコアが１０以上.', node);
+  const a = value(sides[0]), b = value(rest.trim());
+  const isNumber = v => v.type === 'integer' || v.type === 'decimal';
+  const number = v => Number(v.text.normalize('NFKC').replace('−', '-'));
+  const numbers = isNumber(a) && isNumber(b);
+  if (!word) return numbers ? number(a) === number(b) : a.type === b.type && a.text === b.text;
+  if (!numbers) problem(`${word} only compares numbers, but ${a.text} is ${kind(a.type)} and ${b.text} is ${kind(b.type)}.`, node);
+  const x = number(a), y = number(b), op = COMPARE[word];
+  return op === '>=' ? x >= y : op === '<=' ? x <= y : op === '>' ? x > y : x < y;
+}
+
+function execute(nodes, vars, printed){
+  for (const node of nodes) {
+    here = node;
+    if (node.define) { vars.set(node.define, {type: 'function', name: node.define, text: '関数', params: node.params, body: node.fbody}); continue; }
+    if (node.condition !== undefined) {
+      execute(isTrue(node, vars) ? node.then : node.otherwise, vars, printed);
+      continue;
+    }
+    const sentence = node.text;
+    if (unclosed(sentence)) problem(`this sentence has ${fullNum(sentence.split('「').length - 1)} 「 but ${fullNum(sentence.split('」').length - 1)} 」. every 「 needs a closing 」, like 「こんにちは」.`, node);
+    if (bracketProblem(sentence)) problem(bracketProblem(sentence), node);
+    const check = result => { if (result.error) problem(result.error, node); return result; };
+    if (node.each) {
+      const list = check(evaluate(node.source, vars));
+      if (list.type !== 'list') problem(`それぞれ only works on a list, but ${node.source} is ${list.text} (${kind(list.type)}).`, node);
+      for (const item of list.items) {
+        vars.set(node.name, item);
+        execute(node.each, vars, printed);
+      }
+      continue;
+    }
+    const add = sentence.match(ADD);
+    if (add) {
+      const name = add[1].trim(), list = check(findList(name, vars)), value = check(evaluate(add[2], vars));
+      if (value.type === 'list') problem(`a list cannot hold another list, but ${value.text} is a list. lists hold numbers, text and 真/偽.`, node);
+      // A new list each time, so copies stay separate
+      vars.set(name, listOf([...list.items, value]));
+      continue;
+    }
+    const ret = sentence.match(RETURN);
+    if (ret) {
+      if (!callDepth) problem('返す only works inside a function. put this line under a definition like ニバイとは、カズを受け取る。', node);
+      throw {returned: check(evaluate(ret[1], vars))};
+    }
+    const print = sentence.match(PRINT);
+    if (print) {
+      const result = evaluate(print[1], vars);
+      if (result.error) problem(result.error, node);
+      printed.push(shown(result));
+      continue;
+    }
+    const parts = splitOutside(sentence.replace(/。$/, ''), 'と'), call = parseCall(parts.at(-1), vars);
+    if (call) {
+      if (call.particle === 'の') problem(`${call.name} written with の gives a value, so it cannot be a sentence on its own. run it with …を${call.name}する。 or use its value, like …を書く。`, node);
+      if (parts.length > Math.max(call.fn.params.length, 1)) problem(`${call.name} takes ${fullNum(call.fn.params.length)} value${call.fn.params.length === 1 ? '' : 's'}, but ${fullNum(parts.length)} are joined here. to use its answer, store it with ケッカは…です。 or print it with …を書く。`, node);
+      const r = callTerm(parts, parts.length - 1, vars, call, false);
+      if (r.error) problem(r.error, node);
+      continue;
+    }
+    const match = sentence.match(STATEMENT);
+    if (!match) {
+      const bare = sentence.trim();
+      problem(!bare.endsWith('。') ? 'this sentence is missing its 。 at the end.'
+        : /です。$/.test(bare) ? 'です。 needs は before the value, like スコアは１８です。'
+        : bare.includes('は') ? 'a sentence with は has to end with です。, like スコアは１８です。'
+        : 'I do not understand this sentence. a sentence is one of: スコアは１８です。 (set), スコアを書く。 (print), リストに１を加える。 (add to a list), ＜value＞を返す。 (return), １と２をニバイする。 (call a function).', node);
+    }
+    const name = match[1].trim(), item = name.match(ITEM);
+    if (item) {
+      const list = check(findList(item[1], vars)), found = check(position(item[2], list, vars));
+      const value = check(evaluate(match[2], vars));
+      if (value.type === 'list') problem(`a list cannot hold another list, but ${value.text} is a list. lists hold numbers, text and 真/偽.`, node);
+      vars.set(item[1], listOf(list.items.with(found.at, value)));
+      continue;
+    }
+    if (!NAME.test(name)) problem(nameProblem(name, 'variable'), node);
+    const result = evaluate(match[2], vars);
+    if (result.error) problem(result.error, node);
+    // Like Python: no declared type, and defining a name again replaces it
+    vars.set(name, result);
+  }
+}
+
+function runProgram(source){
+  const vars = new Map(), printed = [];
+  sink = printed; callDepth = 0;
+  try {
+    execute(parse(sentences(source)), vars, printed);
+  } catch (e) {
+    if (!e.why) throw e;
+    const trail = e.calls || [];
+    return [...printed, `line ${e.sentence.line}: ${e.why}`, e.sentence.text, ...trail.slice(0, 3), ...(trail.length > 3 ? [`…and ${fullNum(trail.length - 3)} more calls`] : [])].join('\n');
+  }
+  if (printed.length) return printed.join('\n');
+  return vars.size ? [...vars].map(([name, v]) => `${name} = ${v.text}  (${v.type})`).join('\n') : 'nothing to show.';
+}
+
+/* ===== Colors ===== */
+const TOKEN = /(?<name>(?!ー)(?:(?!書く|書きます|足す|引く|掛ける|割る|加える|加えます|受け取る|受け取ります|返す|返します|以上|以下|番目)[ァ-ヺー一-龯々〆])+)|(?<num>[-－−]?[0-9０-９]+(?:[.．][0-9０-９]+)?)|(?<kw>もし|そうでなければ|なら|それぞれ|として|とは)|(?<word>です|は|を|と|が|の|に)|(?<fn>番目|ばんめ|数|かず|加える|くわえる|加えます|くわえます|書きます|かきます|書く|かく|足す|たす|引く|ひく|掛ける|かける|割る|わる|受け取ります|うけとります|受け取る|うけとる|返します|かえします|返す|かえす|する|以上|いじょう|以下|いか|より大きい|よりおおきい|より小さい|よりちいさい)|(?<bool>真|しん|偽|ぎ|空|から)|(?<end>。)/g;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// Readings for the kanji in the language's own words
+const YOMI = {'書':'か', '以上':'いじょう', '以下':'いか', '大':'おお', '小':'ちい', '足':'た', '引':'ひ', '掛':'か', '割':'わ', '受':'う', '取':'と', '返':'かえ', '真':'しん', '偽':'ぎ', '番目':'ばんめ', '数':'かず', '加':'くわ', '空':'から'};
+const furigana = word => word.replace(/書|以上|以下|大|小|足|引|掛|割|受|取|返|真|偽|番目|数|加|空/g, k => `<span class="yomi" data-yomi="${YOMI[k]}">${k}</span>`);
+// Names of the functions defined anywhere in the program, found before coloring starts
+let functionNames = new Set();
+const plain = s => esc(s).replace(TOKEN, (match, ...rest) => {
+  const groups = rest.at(-1);
+  let kind = Object.keys(groups).find(k => groups[k]);
+  if (kind === 'name') {
+    // The words 真 偽 空 数 are names to the pattern, but they are the language's own
+    if (match === '真' || match === '偽' || match === '空') kind = 'bool';
+    else if (match === '数') kind = 'fn';
+    else if (functionNames.has(match)) kind = 'func';
+  }
+  return `<span class="${kind}">${kind === 'name' || kind === 'func' ? match : furigana(match)}</span>`;
+});
+function highlight(source){
+  functionNames = new Set([...source.matchAll(/^[ \u3000\t]*([ァ-ヺ一-龯々〆][ァ-ヺー一-龯々〆]*)とは/gm)].map(m => m[1]));
+  let out = '', other = '', str = '', depth = 0, note = false;
+  const string = (cls = 'str') => `<span class="${cls}">${esc(str)}</span>`;
+  for (const c of source) {
+    if (note && c === '\n') { out += string('note'); str = ''; note = false; }
+    if (c === '※' && !depth && !note) { out += plain(other); other = ''; note = true; }
+    if (note) { str += c; continue; }
+    if (c === '「') { if (!depth) { out += plain(other); other = ''; } depth++; }
+    if (depth) str += c; else other += c;
+    if (c === '」' && depth && !--depth) { out += string(); str = ''; }
+  }
+  return out + plain(other) + (str && string(note ? 'note' : 'str'));
+}
+
+/* ===== Full-width characters: numbers, letters and spaces ===== */
+const toFullWidth = s => s
+  .replace(/[0-9A-Za-z]/g, c => String.fromCharCode(c.charCodeAt(0) + 0xFEE0))
+  .replace(/ /g, '　')
+  .replace(/(?<=[０-９])\.(?=[０-９])/g, '．')
+  .replace(/(?<![０-９Ａ-Ｚａ-ｚ])-(?=[０-９])/g, '－');
+
+/* ===== Editor ===== */
+const $ = id => document.getElementById(id);
+const code = $('code'), nums = $('nums'), hl = $('hl'), paint = $('paint');
+let composing = false;
+let u = 1; // text scale: every size in the editor is a multiple of this
+
+function refresh(){
+  const lines = code.value.split('\n').length;
+  nums.innerHTML = Array.from({length:lines}, (_, i) => `<span>${i + 1}</span>`).join('\n');
+  const before = code.value.slice(0, code.selectionStart).split('\n');
+  const rows = highlight(code.value).split('\n'), at = before.length - 1;
+  rows[at] = rows[at].replace(/^[ 　\t]+/, lead => lead.replace(/　|  |\t/g, level => `<span class="dot">${level}</span>`));
+  paint.innerHTML = rows.join('\n');
+  sync();
+  $('pos').textContent = `line ${before.length}, column ${[...before.at(-1)].length + 1}`;
+  $('count').textContent = `${[...code.value.replace(/\n/g,'')].length} characters`;
+}
+function run(){
+  $('out').replaceChildren(...runProgram(code.value).split('\n').map(line => {
+    const row = document.createElement('div');
+    row.textContent = line;
+    if (/^[「『（【]/.test(line)) row.className = 'open';
+    return row;
+  }));
+}
+
+// Swap in full-width numbers, letters and spaces, keeping the cursor and undo history
+function widen(){
+  const before = code.value, after = toFullWidth(before);
+  if (composing || before === after) return; // never edit mid-conversion
+  const start = code.selectionStart, end = code.selectionEnd;
+  let from = 0, to = before.length;
+  while (before[from] === after[from]) from++;
+  while (before[to - 1] === after[to - 1]) to--;
+  code.setSelectionRange(from, to);
+  const inserted = document.execCommand('insertText', false, after.slice(from, to));
+  if (!inserted) code.value = after;
+  code.setSelectionRange(start, end);
+  refresh();
+}
+
+code.addEventListener('input', e => {
+  // Leave undo alone, or the conversion would immediately redo itself
+  if (!e.inputType?.startsWith('history')) setTimeout(widen);
+  refresh();
+  try { localStorage.setItem('draft', code.value); } catch {}
+});
+// Keep the line numbers and colored layer lined up with the textarea
+function sync(){
+  nums.scrollTop = code.scrollTop;
+  nums.scrollLeft = code.scrollLeft;
+  nums.style.marginRight = code.closest('.vertical') ? `${code.offsetWidth - code.clientWidth - code.clientLeft}px` : '';
+  hl.style.left = code.clientLeft + 'px';
+  hl.style.width = code.clientWidth + 'px';
+  hl.style.height = code.clientHeight + 'px';
+  paint.style.transform = `translate(${-code.scrollLeft}px,${-code.scrollTop}px)`;
+  drawRules();
+}
+
+// Page-colored patches that interrupt the ruled line behind each reading
+function lineBreaks(box, vertical){
+  if (document.body.classList.contains('no-yomi')) return [];
+  const origin = box.getBoundingClientRect();
+  return [...paint.querySelectorAll('.yomi')].map(word => {
+    const at = word.getBoundingClientRect(), length = (word.dataset.yomi.length * 9 + 6) * u;
+    const patch = document.createElement('b');
+    const x = vertical ? at.right - 4 * u : at.left + (at.width - length) / 2;
+    const y = vertical ? at.top + (at.height - length) / 2 : at.top - 5 * u;
+    Object.assign(patch.style, {left: x - origin.left + 'px', top: y - origin.top + 'px',
+      width: (vertical ? 9 * u : length) + 'px', height: (vertical ? length : 9 * u) + 'px'});
+    return patch;
+  });
+}
+
+// Fonts sit a little differently in their lines, so the squares follow the real
+// characters: find the middle of the ink and put the top of each square 12px above it
+function inkTop(){
+  try {
+    const style = getComputedStyle(code), line = parseFloat(style.lineHeight);
+    const ctx = inkTop.ctx ||= document.createElement('canvas').getContext('2d');
+    ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const strut = ctx.measureText('x'), ink = ctx.measureText('スコあ国');
+    const ascent = strut.fontBoundingBoxAscent, descent = strut.fontBoundingBoxDescent;
+    const baseline = (line - ascent - descent) / 2 + ascent;
+    const top = Math.round(baseline - (ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2);
+    return Number.isFinite(top) ? Math.min(19 * u, Math.max(15 * u, top)) : 18 * u;
+  } catch { return 18 * u; }
+}
+
+// Manuscript paper: lines that divide characters, then lines around each row of
+// squares, with a plain gap between rows
+function squares(vertical, w, h){
+  const make = (tag, className, style) => {
+    const el = document.createElement(tag);
+    el.className = className;
+    Object.assign(el.style, style);
+    return el;
+  };
+  const first = (offset, step) => ((offset % step) + step) % step;
+  const parts = [];
+  if (vertical) {
+    for (let y = first(8 * u - code.scrollTop, 24 * u); y < h; y += 24 * u) parts.push(make('i', 'across', {top: y + 'px'}));
+    for (let x = first(w - 42 * u - code.scrollLeft, 36 * u) - 36 * u; x < w; x += 36 * u) {
+      parts.push(make('b', '', {left: x + 25 * u + 'px', top: 0, width: 11 * u + 'px', height: h + 'px'}),
+        make('i', 'down', {left: x + 'px'}), make('i', 'down', {left: x + 24 * u + 'px'}));
+    }
+  } else {
+    for (let x = first(8 * u - code.scrollLeft, 24 * u); x < w; x += 24 * u) parts.push(make('i', 'down', {left: x + 'px'}));
+    for (let y = first(inkTop() - code.scrollTop, 36 * u) - 36 * u; y < h; y += 36 * u) {
+      parts.push(make('b', '', {left: 0, top: y + 25 * u + 'px', width: w + 'px', height: 11 * u + 'px'}),
+        make('i', 'across', {top: y + 'px'}), make('i', 'across', {top: y + 24 * u + 'px'}));
+    }
+  }
+  return parts;
+}
+
+// Ruled lines, one every 28px, scrolling with the text
+function drawRules(){
+  const box = $('rules'), w = code.clientWidth, h = code.clientHeight;
+  box.style.left = code.clientLeft + 'px';
+  box.style.top = code.clientTop + 'px';
+  box.style.width = w + 'px';
+  box.style.height = h + 'px';
+  const vertical = code.closest('.vertical'), size = vertical ? w : h;
+  if (document.body.classList.contains('genko')) { box.replaceChildren(...squares(vertical, w, h)); return; }
+  const offset = vertical ? w - 40 * u - code.scrollLeft : 40 * u - 1 - code.scrollTop;
+  const lines = [];
+  for (let at = ((offset % (28 * u)) + 28 * u) % (28 * u); at < size; at += 28 * u) {
+    const line = document.createElement('i');
+    line.style[vertical ? 'left' : 'top'] = at + 'px';
+    lines.push(line);
+  }
+  box.replaceChildren(...lines, ...lineBreaks(box, vertical));
+}
+addEventListener('resize', sync);
+code.addEventListener('scroll', sync);
+new ResizeObserver(sync).observe(code);
+document.addEventListener('selectionchange', refresh);
+code.addEventListener('compositionstart', () => { composing = true; code.classList.add('composing'); $('ime').textContent = '変換中'; });
+code.addEventListener('compositionend', () => { composing = false; code.classList.remove('composing'); $('ime').textContent = ''; refresh(); setTimeout(widen); });
+
+// One indent level is a 　, a Tab or two spaces. A lone space also goes
+const outdent = line => line.replace(/^(?:　|\t|  | )/, '');
+// Indent or outdent every line the selection touches
+function reindent(back){
+  const v = code.value, a = code.selectionStart, b = code.selectionEnd;
+  const from = v.lastIndexOf('\n', a - 1) + 1;
+  let to = v.indexOf('\n', b > a && v[b - 1] === '\n' ? b - 1 : b);
+  if (to < 0) to = v.length;
+  const text = v.slice(from, to).split('\n').map(l => back ? outdent(l) : '　' + l).join('\n');
+  code.setSelectionRange(from, to);
+  document.execCommand('insertText', false, text);
+  const caret = Math.max(from, a + text.length - (to - from));
+  if (a === b) code.setSelectionRange(caret, caret); else code.setSelectionRange(from, from + text.length);
+}
+let escaped = false;
+code.addEventListener('keydown', e => {
+  // Leave Enter and Tab to the Japanese IME while converting
+  if (composing || e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+  else if (e.key === 'Tab' && !escaped && (e.shiftKey || code.value.slice(code.selectionStart, code.selectionEnd).includes('\n'))) { e.preventDefault(); reindent(e.shiftKey); }
+  else if (e.key === 'Tab' && !e.shiftKey && !escaped) { e.preventDefault(); document.execCommand('insertText', false, '　'); }
+  else if (e.key === 'Enter') {
+    // Keep the indent, and add a level after a もし or そうでなければ line
+    e.preventDefault();
+    const line = code.value.slice(0, code.selectionStart).split('\n').at(-1);
+    // Enter on an empty indented line steps back out one level
+    const at = code.selectionStart, from = code.value.lastIndexOf('\n', at - 1) + 1;
+    let to = code.value.indexOf('\n', at);
+    if (to < 0) to = code.value.length;
+    const whole = code.value.slice(from, to);
+    if (at === code.selectionEnd && /^[ 　\t]+$/.test(whole)) {
+      code.setSelectionRange(from, to);
+      document.execCommand('insertText', false, '\n' + outdent(whole));
+      escaped = false;
+      return;
+    }
+    const extra = /(なら|そうでなければ|として|とは|受け取る。|うけとる。|受け取ります。|うけとります。)[、,]?\s*$/.test(line.replace(/※.*$/, '')) ? '　' : '';
+    document.execCommand('insertText', false, '\n' + line.match(/^[ 　\t]*/)[0] + extra);
+  }
+  else if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey && code.selectionStart === code.selectionEnd) {
+    // A level made of two normal spaces goes in one press
+    const end = code.selectionStart, line = code.value.slice(0, end).split('\n').at(-1);
+    if (/^[ 　\t]*  $/.test(line)) {
+      e.preventDefault();
+      code.setSelectionRange(end - 2, end);
+      document.execCommand('delete');
+    }
+  }
+  escaped = e.key === 'Escape';
+});
+$('run').addEventListener('click', run);
+
+try { code.value = toFullWidth(localStorage.getItem('draft') || ''); } catch {}
+refresh();
+
+/* ===== Manual ===== */
+// MANUAL-START
+const MANUAL = [
+ {id: 'start', title: 'start', text: `
+  <p>Type a program in the editor and press <b>run</b> (or <kbd>ctrl / ⌘ + Enter</kbd>). The result appears in the box underneath.</p>
+  <p>A program is a list of <b>sentences</b>, and every sentence ends with <code>。</code>. Digits, letters and spaces you type turn into full-width ones by themselves. Every example in this manual has a <b>try it</b> button that loads it into the editor and runs it.</p>`,
+  examples: [[`ナマエは「ヤマダ」です。
+ナマエを書く。`]]},
+
+ {id: 'vars', title: 'variables', text: `
+  <p><code>スコアは１８です。</code> gives a name a value. Names are written in <b>kanji</b>, <b>katakana</b> or both (ー is allowed), and never in hiragana, which is kept for particles and keywords like は, を and もし. A few words the language uses itself (数, 空, 真, 偽, 以上, 以下, 番目) cannot be names. Defining a name again replaces its value.</p>
+  <p><code>スコアを書く。</code> prints a value. <code>かく</code>, <code>書きます</code> and <code>かきます</code> work too. If a program prints nothing, run lists every variable and its type instead.</p>`,
+  examples: [[`スコアは１８です。
+スコアを書く。`], [`スコアは１８です。
+スコアは２０です。`, 'Nothing is printed here, so every variable is listed.'], [`点数は７５です。
+もし点数が６０以上なら、「合格」を書く。`, 'Kanji names read like ordinary Japanese.']]},
+
+ {id: 'values', title: 'values', text: `
+  <p>There are five kinds of value.</p>
+  <table>
+   <tr><td>whole number</td><td><code>３</code> <code>－３</code></td></tr>
+   <tr><td>decimal</td><td><code>０．５</code></td></tr>
+   <tr><td>text</td><td><code>「こんにちは」</code> (it can contain 。 and line breaks)</td></tr>
+   <tr><td>true / false</td><td><code>真</code> <code>偽</code> (or <code>しん</code>, <code>ぎ</code>)</td></tr>
+   <tr><td>list</td><td><code>１、２、３</code> (and <code>空</code> or <code>から</code> for an empty one)</td></tr>
+  </table>`,
+  examples: [[`カズは３です。
+ショウスウは０．５です。
+モジは「こんにちは」です。
+ハンダンは真です。
+リストは１、２、３です。`, 'With no 書く, run shows each variable and its type.']]},
+
+ {id: 'math', title: 'arithmetic', text: `
+  <p><code>たす</code> adds, <code>ひく</code> subtracts, <code>かける</code> multiplies and <code>わる</code> divides. The kanji forms <code>足す</code> <code>引く</code> <code>掛ける</code> <code>割る</code> work too.</p>
+  <p><code>かける</code> and <code>わる</code> go first, then <code>たす</code> and <code>ひく</code>, each from left to right. There are no brackets, so keep a step in a variable when you need a different order.</p>
+  <p>Two whole numbers divide to a whole number when they can, and to a decimal when they cannot. Decimals are rounded sensibly, so <code>０．１たす０．２</code> is <code>０．３</code>.</p>`,
+  examples: [[`２たす３かける４を書く。`], [`７割る２を書く。
+６割る２を書く。
+０．１たす０．２を書く。`], [`１割る０を書く。`, 'Dividing by zero is an error, and the message says why.']]},
+
+ {id: 'join', title: 'joining text', text: `
+  <p><code>と</code> joins values into one piece of text. Anything can be joined, numbers included. <code>たす</code> only adds numbers.</p>`,
+  examples: [[`スコアは１８です。
+「スコアは」とスコアと「点」を書く。`]]},
+
+ {id: 'lists', title: 'lists', text: `
+  <p>Join values with <code>、</code> to make a list. <code>リストの２番目</code> is one item (counting from １), <code>リストの数</code> is how many items there are, <code>リストに４を加える。</code> adds to the end, and <code>リストの２番目は９です。</code> replaces an item.</p>
+  <p>Lists hold numbers, text and 真 / 偽, but not other lists.</p>`,
+  examples: [[`リストは１０、２０、３０です。
+リストに４０を加える。
+リストの２番目は９９です。
+リストの２番目を書く。
+リストの数を書く。
+リストを書く。`]]},
+
+ {id: 'if', title: 'choices', text: `
+  <p><code>もし</code> … <code>なら、</code> runs what follows only when the condition is true. Put one sentence after the comma, or indent several lines underneath. <code>そうでなければ、</code> comes straight after, at the same indent as the <code>もし</code>.</p>
+  <p>Conditions compare with <code>が</code>: <code>スコアが１０</code> (equal), <code>スコアが１０以上</code>, <code>以下</code>, <code>より大きい</code> and <code>より小さい</code>. A 真 / 偽 value can stand alone: <code>もしゴウカクなら、</code>.</p>
+  <p>One indent level is a full-width space. Enter indents for you after <code>なら、</code>, and Tab adds a level.</p>`,
+  examples: [[`スコアは７５です。
+もしスコアが６０以上なら、
+　「ごうかく」を書く。
+そうでなければ、
+　「ざんねん」を書く。`], [`ナマエは「ヤマダ」です。
+もしナマエが「ヤマダ」なら、「ようこそ」を書く。`], [`ゴウカクは真です。
+もしゴウカクなら、「やった」を書く。`]]},
+
+ {id: 'loop', title: 'loops', text: `
+  <p><code>リストのそれぞれをテンとして、</code> repeats what follows once for every item. The name after を holds the current item. Write one sentence after the comma, or indent a block.</p>`,
+  examples: [[`ナカマは「ア」、「イ」、「ウ」です。
+ナカマのそれぞれをヒトとして、ヒトを書く。`], [`ウリアゲは１０、２０、３０です。
+ゴウケイは０です。
+ウリアゲのそれぞれをテンとして、
+　ゴウケイはゴウケイたすテンです。
+ゴウケイを書く。`]]},
+
+ {id: 'func', title: 'functions', text: `
+  <p>A function is defined with <code>とは、</code>. List its parameters joined with <code>と</code>, and put <code>を</code> after the last one, then <code>受け取る。</code>. The indented lines below are its body, and <code>値を返す。</code> hands a value back.</p>
+  <p>To call it, join the values with <code>と</code> and add <code>の</code> and the name: <code>１２００と４のワリカン</code>, "the ワリカン of 1200 and 4". It is a value, so it can go anywhere a value can: <code>ケッカは１２００と４のワリカンです。</code>, <code>１２００と４のワリカンを書く。</code>. The values fill the parameters in order.</p>
+  <p>To run a function as a sentence of its own, add <code>を</code> and <code>する</code>: <code>「ヤマダ」と８０をホウコクする。</code>. A function with no parameters is just <code>アイサツとは、</code>, called with <code>アイサツする。</code> (The older form <code>１２００と４をワリカン</code> still works.)</p>
+  <p>A function takes exactly as many values as it has parameters, counted from the right, so the rest of a line can still join text. The values you give can contain arithmetic. To use a call inside arithmetic, or inside another call, put it in <code>（ ）</code>: <code>（１と２のゴウケイ）かける３</code>.</p>
+  <p>Inside a function you can read your variables but not change them, and a function can call itself.</p>`,
+  examples: [[`ワリカンとは、キンガクと、ニンズウを受け取る。
+　キンガク割るニンズウを返す。
+ケッカは１２００と４のワリカンです。
+ケッカを書く。`], [`ホウコクとは、ナマエと、テンを受け取る。
+　ナマエと「さんは」とテンと「点」を書く。
+「ヤマダ」と８０をホウコクする。`, 'をする runs a function as a sentence.'], [`アイサツとは、
+　「こんにちは」を書く。
+アイサツする。`], [`ワリカンとは、キンガクと、ニンズウを受け取る。
+　キンガク割るニンズウを返す。
+「ひとりぶんは」と１２００と４のワリカンと「えん」を書く。`, 'ワリカン takes the two values just before の, and the rest is joined as text.'], [`ゴウケイとは、アとイを受け取る。
+　アたすイを返す。
+（１と２のゴウケイ）と（３と４のゴウケイ）のゴウケイを書く。`, '（ ） lets a call be a value for another call.'], [`カイジョウとは、ナンバーを受け取る。
+　もしナンバーが１以下なら、１を返す。
+　ナンバーかける（ナンバーひく１のカイジョウ）を返す。
+５のカイジョウを書く。`, 'A function calling itself (５ × ４ × ３ × ２ × １).']]},
+
+ {id: 'notes', title: 'comments', text: `
+  <p><code>※</code> starts a comment that runs to the end of the line. Inside <code>「」</code> it is just text.</p>`,
+  examples: [[`※ これはコメントです
+スコアは１８です。　※ ここもコメント
+スコアを書く。`]]},
+
+ {id: 'editor', title: 'editor tips', text: `
+  <ul>
+   <li>Digits, letters and spaces become full-width as you type (not while a Japanese conversion is open).</li>
+   <li><kbd>Enter</kbd> keeps the indent, and adds a level after a line ending in <code>なら、</code> <code>そうでなければ、</code> <code>として、</code> or the first line of a function. <kbd>Enter</kbd> on an empty indented line steps back out one level.</li>
+   <li><kbd>Tab</kbd> adds a level and <kbd>Shift + Tab</kbd> removes one. With several lines selected, they all move.</li>
+   <li><kbd>ctrl / ⌘ + Enter</kbd> runs the program.</li>
+   <li>Function names are colored orange, so you can tell them from variables.</li>
+   <li>Your program is saved in this browser as you type.</li>
+   <li>settings: furigana on or off, 原稿用紙 manuscript paper, vertical writing, text scale, font and theme.</li>
+  </ul>`},
+
+ {id: 'words', title: 'word list', text: `
+  <table>${[
+   ['～は～です。', 'set a variable'],
+   ['～を書く。', 'print (かく, 書きます, かきます)'],
+   ['と', 'join values into text'],
+   ['、', 'make a list'],
+   ['空 / から', 'the empty list'],
+   ['～の２番目 (ばんめ)', 'one item of a list, counting from １'],
+   ['～の数 (かず)', 'how many items a list has'],
+   ['～に～を加える。', 'add to the end of a list (くわえる, 加えます, くわえます)'],
+   ['もし～なら、', 'run the lines below only when the condition is true'],
+   ['そうでなければ、', 'otherwise, straight after a もし block'],
+   ['が', 'compare: equal, or with 以上 (いじょう), 以下 (いか), より大きい (よりおおきい), より小さい (よりちいさい)'],
+   ['真 / 偽', 'true / false (しん, ぎ)'],
+   ['～のそれぞれを～として、', 'repeat for every item of a list'],
+   ['たす / ひく / かける / わる', 'add, subtract, multiply, divide (足す, 引く, 掛ける, 割る)'],
+   ['～とは、～を受け取る。', 'define a function (うけとる, 受け取ります, うけとります)'],
+   ['～を返す。', 'hand a value back from a function (かえす, 返します, かえします)'],
+   ['～と～のナマエ', 'call a function and get its value (the older ～をナマエ works too)'],
+   ['～をナマエする。', 'call a function as a sentence'],
+   ['（ ）', 'group part of an expression, such as a call inside arithmetic'],
+   ['※', 'a comment until the end of the line'],
+  ].map(([word, meaning]) => `<tr><td><code>${word}</code></td><td>${meaning}</td></tr>`).join('')}</table>`},
+
+ {id: 'errors', title: 'errors', text: `
+  <p>When something is wrong, run prints what already ran, then the line number, what is wrong and the sentence itself. Messages name the exact value, and say how to fix it. An error inside a function also says where the function was called from.</p>`,
+  examples: [[`スコアを書く。`], [`ワリカンとは、キンガクと、ニンズウを受け取る。
+　キンガク割るニンズウを返す。
+４のワリカンを書く。`], [`ヘンとは、アで受け取る。
+　アを返す。`]]},
+];
+// MANUAL-END
+
+function el(tag, props = {}, html){
+  const e = Object.assign(document.createElement(tag), props);
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+function note(text){
+  $('note').textContent = text;
+  clearTimeout(note.timer);
+  note.timer = setTimeout(() => { $('note').textContent = ''; }, 7000);
+}
+// Replace the program with an example, keeping undo so nothing is lost
+function tryExample(text){
+  closeManual(false);
+  code.focus();
+  code.select();
+  if (!document.execCommand('insertText', false, text)) { code.value = text; code.dispatchEvent(new Event('input')); }
+  code.setSelectionRange(0, 0);
+  refresh();
+  run();
+  note('example loaded. ctrl / ⌘ + Z brings your own program back.');
+}
+function buildManual(){
+  for (const s of MANUAL) {
+    const section = el('section', {id: `m-${s.id}`}, `<h3>${s.title}</h3>${s.text}`);
+    for (const [sample, caption] of s.examples || []) {
+      const text = toFullWidth(sample), box = el('div', {className: 'example'});
+      if (caption) box.append(el('p', {className: 'cap', textContent: caption}));
+      const out = el('pre', {className: 'exout', lang: 'ja', textContent: runProgram(text)});
+      const tryIt = el('button', {type: 'button', className: 'try', textContent: 'try it'});
+      tryIt.addEventListener('click', () => tryExample(text));
+      box.append(el('pre', {className: 'ex', lang: 'ja'}, highlight(text)), el('div', {className: 'exfoot'}));
+      box.lastChild.append(tryIt, out);
+      section.append(box);
+    }
+    $('manual-body').append(section);
+    const jump = el('button', {type: 'button', textContent: s.title});
+    jump.addEventListener('click', () => section.scrollIntoView({block: 'start'}));
+    $('toc').append(jump);
+  }
+}
+const manual = $('manual');
+let manualBuilt = false, opener = null;
+// The page behind the manual cannot be reached while it is open
+const pageParts = () => [...document.body.children].filter(e => e !== manual && e.tagName !== 'SCRIPT');
+function openManual(){
+  if (!manualBuilt) { buildManual(); manualBuilt = true; }
+  opener = document.activeElement;
+  pageParts().forEach(e => { e.inert = true; });
+  manual.hidden = false;
+  manual.querySelector('.sheet').focus();
+}
+function closeManual(restore = true){
+  manual.hidden = true;
+  pageParts().forEach(e => { e.inert = false; });
+  if (restore) opener?.focus();
+}
+$('help').addEventListener('click', openManual);
+$('manual-close').addEventListener('click', () => closeManual());
+manual.addEventListener('pointerdown', e => { if (e.target === manual) closeManual(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !manual.hidden) closeManual(); });
+
+/* ===== Settings ===== */
+const load = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+
+function setVertical(on){
+  document.querySelector('.editor').classList.toggle('vertical', on);
+  $('dir').checked = on;
+  code.scrollTop = code.scrollLeft = 0;
+  sync();
+}
+function setFurigana(on){
+  document.body.classList.toggle('no-yomi', !on);
+  $('yomi').checked = on;
+  sync();
+}
+document.fonts.ready.then(sync);
+// An empty theme follows the device
+function setTheme(theme){
+  if (theme) document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+  $('theme').value = theme;
+}
+function setGenko(on){
+  document.body.classList.toggle('genko', on);
+  $('genko').checked = on;
+  code.scrollTop = code.scrollLeft = 0;
+  sync();
+}
+$('genko').addEventListener('change', e => { setGenko(e.target.checked); save('genko', e.target.checked ? '1' : ''); });
+setGenko(load('genko') === '1');
+
+// The text scale multiplies every size the editor and output use
+function setScale(value){
+  u = value;
+  document.documentElement.style.setProperty('--u', `${u}px`);
+  $('scale').value = u;
+  $('scaleval').textContent = `${Math.round(u * 100)}%`;
+  sync();
+}
+$('scale').addEventListener('input', e => { setScale(Number(e.target.value)); save('scale', e.target.value); });
+const savedScale = parseFloat(load('scale'));
+setScale(savedScale >= 0.75 && savedScale <= 2 ? savedScale : 1);
+
+// An empty font is the default Gothic
+function setFont(font){
+  if (font) document.documentElement.style.setProperty('--code-font', `"${font}"`);
+  else document.documentElement.style.removeProperty('--code-font');
+  $('font').value = font;
+  sync();
+}
+$('font').addEventListener('change', e => { setFont(e.target.value); save('font', e.target.value); });
+// Web fonts arrive late, so line things up again once they do
+document.fonts.addEventListener('loadingdone', sync);
+setFont(load('font') || '');
+$('dir').addEventListener('change', e => { setVertical(e.target.checked); save('vertical', e.target.checked ? '1' : ''); });
+$('yomi').addEventListener('change', e => { setFurigana(e.target.checked); save('furigana', e.target.checked ? '' : 'off'); });
+$('theme').addEventListener('change', e => { setTheme(e.target.value); save('theme', e.target.value); });
+setVertical(load('vertical') === '1');
+setFurigana(load('furigana') !== 'off');
+setTheme(load('theme') || '');
+
+// Close the panel on an outside click or Escape
+const settings = $('settings');
+document.addEventListener('pointerdown', e => { if (!settings.contains(e.target)) settings.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') settings.open = false; });
+</script>
+</body>
+</html>
