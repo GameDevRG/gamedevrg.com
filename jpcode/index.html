@@ -70,7 +70,7 @@ header>div{display:flex;gap:8px}
 .panel label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;cursor:pointer}
 .panel input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .panel input[type=range]{width:110px;height:auto}
-.panel select{font:inherit;background:var(--page);color:var(--ink);border:1px solid var(--muted);border-radius:4px}
+.uipanel select{font:inherit;background:var(--page);color:var(--ink);border:1px solid var(--muted);border-radius:4px}
 .no-yomi .yomi::after{display:none}
 /* Kanji numerals show digits, or their kana reading when the setting is on */
 .num-kana .yomi[data-alt]::after{content:attr(data-alt)}
@@ -123,8 +123,22 @@ header>div{display:flex;gap:8px}
 #fullout div{min-height:calc(28*var(--u))}
 #fullout .open{text-indent:-.5em}
 .ask{display:block;width:min(100%,20em);margin:2px 0;padding:2px 8px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:4px}
+.uipanel{margin:4px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);white-space:normal;max-width:36em}
+.panel-title{font-weight:bold;margin-bottom:6px}
+.panel-row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.panel-field{display:flex;gap:6px;align-items:center}
+.panel-field span{color:var(--muted)}
+.uipanel button,.uipanel select,.uipanel input{font:inherit;color:var(--ink);background:var(--page);border:1px solid var(--muted);border-radius:4px;padding:2px 10px}
+.uipanel button{cursor:pointer}
+.uipanel button:hover,.uipanel select:focus,.uipanel input:focus{outline:0;border-color:var(--accent)}
 .ask:focus{outline:0;border-color:var(--accent)}
 .ask::placeholder{color:var(--muted)}
+#shader{position:fixed;inset:0;z-index:15;background:var(--page)}
+#shader[hidden],#shader [hidden]{display:none}
+#shader canvas{display:block;width:100%;height:100%}
+#shaderr{position:absolute;inset:0;margin:0;padding:64px 24px 24px;overflow:auto;white-space:pre-wrap;font:inherit}
+#shaderr .err{color:var(--err)}
+#shaderclose{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;background:var(--page)}
 /* Text scale: --u is 1px times the slider, and the editor and output are sized from it */
 :root{--u:1px}
 .editor,.dragchip,#out,#fullout{font-size:calc(16*var(--u));line-height:calc(28*var(--u))}
@@ -178,7 +192,7 @@ pre.exout{flex:1;min-width:0;padding:0 4px;color:var(--muted);white-space:pre-wr
       <div id="runmenu" hidden>
         <button id="runconsole" type="button">run in console</button>
         <button id="runfull" type="button">run fullscreen</button>
-        <button type="button" disabled title="not available yet">run as shader</button>
+        <button id="runshader" type="button">run as shader</button>
       </div>
     </div>
   </div>
@@ -192,6 +206,11 @@ pre.exout{flex:1;min-width:0;padding:0 4px;color:var(--muted);white-space:pre-wr
 <div id="full" role="dialog" aria-modal="true" aria-label="program output" hidden>
   <div class="full-head"><button id="fullclose" class="ghost" type="button">close</button></div>
   <pre id="fullout"></pre>
+</div>
+<div id="shader" role="dialog" aria-modal="true" aria-label="shader output" hidden>
+  <canvas></canvas>
+  <pre id="shaderr" hidden></pre>
+  <button id="shaderclose" class="ghost" type="button">close</button>
 </div>
 <div id="manual" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="manual-title" tabindex="-1">
@@ -228,7 +247,7 @@ const NUMBER = /^[-－−]?[0-9０-９]+([.．][0-9０-９]+)?$/;
 
 // Rule 19: casual speech. Polite and casual endings, and a dropped を or は, are rewritten to one plain form
 // before parsing, so every later rule only sees the plain sentences. 「」 strings are hidden while it works.
-const VERB_FORMS = {聞く: '聞きます|聞いて|聞こう', きく: 'ききます|きいて|きこう', 書く: '書きます|書いて|書こう', かく: 'かきます|かいて|かこう', 返す: '返します|返して|返そう', かえす: 'かえします|かえして|かえそう',
+const VERB_FORMS = {聞く: '聞きます|聞いて|聞こう', きく: 'ききます|きいて|きこう', 塗る: '塗ります|塗って|塗ろう', ぬる: 'ぬります|ぬって|ぬろう', 書く: '書きます|書いて|書こう', かく: 'かきます|かいて|かこう', 返す: '返します|返して|返そう', かえす: 'かえします|かえして|かえそう',
   受け取る: '受け取ります|受け取って|受け取ろう', うけとる: 'うけとります|うけとって|うけとろう', 加える: '加えます|加えて|加えよう', くわえる: 'くわえます|くわえて|くわえよう'};
 const STEMS = Object.entries(VERB_FORMS).flatMap(([plain, forms]) => [forms, plain]).join('|');
 const ENDINGS = Object.entries(VERB_FORMS).map(([plain, forms]) => [new RegExp(`(?:${forms})(?=。?$)`), plain]);
@@ -253,7 +272,7 @@ function canon(text){
   if (fnNames.size) s = s.replace(new RegExp(`(?<=[\\uE000-\\uE0FF0-9０-９）])[\\s　・]*(?=(?:${[...fnNames].join('|')})する。?$)`), 'を');
   if (!s.includes('は')) s = s.replace(new RegExp(`^([${UNITCH}]+?)(?<![${KNUMS}])([${KNUMS}]+)(?=(?:だ|です)?。$)`), '$1は$2');
   s = s.replace(new RegExp(`^(${NAME_SRC})[\\s　・]*(?=[0-9０-９－−\\uE000-\\uE0FF])`), '$1は');
-  if (!/^(?:もし|そうでなければ)|として|とは|(?:書く|かく|返す|かえす|受け取る|うけとる|加える|くわえる|聞く|きく|する)。$/.test(s)) {
+  if (!/^(?:もし|そうでなければ)|として|とは|(?:塗る|ぬる|書く|かく|返す|かえす|受け取る|うけとる|加える|くわえる|聞く|きく|する)。$/.test(s)) {
     const m = s.match(/^([^。は]+)は([^。]+?)(?:です|だ)?。$/);
     if (m) s = `${m[1]}は${m[2]}です。`;
   }
@@ -632,6 +651,19 @@ const COLOR_FN = {type: 'function', name: '色', text: '関数', params: ['赤',
   }
   return colorOf(rgb.join(','), `（${rgb.map(fullNum).join('と')}の色）`);
 }};
+const PAINT = /^(.+)を(?:塗る|ぬる|塗ります|ぬります)。$/s;
+// Math functions: [name, parameters, JavaScript, GLSL]. Angles are in radians
+const MATH_FNS = [['サイン', ['角度'], Math.sin, 'sin'], ['コサイン', ['角度'], Math.cos, 'cos'], ['ルート', ['値'], Math.sqrt, 'sq'],
+  ['絶対値', ['値'], Math.abs, 'abs'], ['整数', ['値'], Math.floor, 'floor'], ['アマリ', ['値', '割る値'], (a, b) => a - b * Math.floor(a / b), 'md']]
+  .map(([name, params, f, glsl]) => [name, {type: 'function', name, text: '関数', params, glsl, native: values => {
+    const bad = values.find(v => v.type !== 'integer' && v.type !== 'decimal');
+    if (bad) return {error: `${name} needs a number, but ${bad.text} is ${kind(bad.type)}.`};
+    const n = Number(f(...values.map(v => asNumber(v).n)).toFixed(10));
+    if (!Number.isFinite(n)) return {error: `${name} has no answer for ${values.map(v => v.text).join('と')}.`};
+    return numberResult({n, places: Infinity, decimal: !Number.isInteger(n)});
+  }}]);
+COLOR_FN.glsl = 'color3';
+
 // The color at the start of a piece, and the value after it. null when the piece has no color
 function inkPiece(part, vars){
   if (part.startsWith('（')) {
@@ -761,6 +793,109 @@ function countedValue(part, vars){
   const size = Math.abs(r.b - r.a) + 1;
   if (size > MAX_REPEAT) return {error: `${part} would be a list of ${fullNum(size)} numbers. a list made with から can hold at most ${fullNum(MAX_REPEAT)}.`};
   return listOf(Array.from({length: size}, (_, k) => literal(toFullWidth(String(r.a <= r.b ? r.a + k : r.a - k)))));
+}
+
+// Rule 26: パネルを出す、 puts a panel in the console. The lines under it are its controls, and each one has lines of its own that run when it is used:
+//   「ふやす」のボタンを押したら、        a button
+//   「いろ」を「赤」、「青」から選んだら、イロとして、   a dropdown; イロ is what was picked
+//   「なまえ」を入力したら、ナマエとして、   a text box; ナマエ is what was typed
+// A color in front of the label, like 赤の「ふやす」, colors it. The panel keeps working after the program has finished
+let panels = [];
+const PANEL_LINE = /^\uF8F3(\d+)\uF8F4$/;
+const PANEL_KEY = /パネルを(?:出す|だす)[、,]?/g, BUTTON_KEY = /のボタンを押したら[、,]?/g;
+const CHOICE_KEY = new RegExp(`から選んだら[、,]?(?:(${NAME_SRC})として[、,]?)?`, 'g'), INPUT_KEY = new RegExp(`を入力したら[、,]?(?:(${NAME_SRC})として[、,]?)?`, 'g');
+function topMatch(text, re){
+  const top = topFlags(text);
+  for (const m of text.matchAll(re)) if (top[m.index]) return m;
+  return null;
+}
+// What kind of panel line this is, with the text after its header. null for anything else
+function panelPart(text){
+  const rest = m => text.slice(m.index + m[0].length).trim();
+  let m = topMatch(text, PANEL_KEY);
+  if (m) {
+    const head = text.slice(0, m.index).trim();
+    if (!head || head.endsWith('の')) return {panel: true, title: head.replace(/の$/, '').trim(), rest: rest(m)};
+  }
+  if ((m = topMatch(text, BUTTON_KEY)) && m.index) return {elem: 'button', label: text.slice(0, m.index).trim(), rest: rest(m)};
+  if (m = topMatch(text, CHOICE_KEY)) {
+    const [label, ...options] = splitOutside(text.slice(0, m.index), 'を');
+    if (label.trim() && options.length) return {elem: 'choice', label: label.trim(), options: options.join('を').trim(), name: m[1], rest: rest(m)};
+  }
+  if ((m = topMatch(text, INPUT_KEY)) && m.index) return {elem: 'input', label: text.slice(0, m.index).trim(), name: m[1], rest: rest(m)};
+  return null;
+}
+const errorLines = e => {
+  const n = String(e.sentence.line), pad = ' '.repeat(n.length);
+  return [`error: ${e.why}`, `${pad}--> line ${n}`, `${pad} |`, `${n} | ${e.sentence.raw ?? e.sentence.text}`, `${pad} |`, ...(e.calls || []).slice(0, 3).map(c => `${pad} = ${c}`)];
+};
+// A control was used: run its lines on the program's own variables, so changes stay, and add what they print under the panel
+function fire(spec, item, value, host){
+  const saved = [given, asked, waiting, sink];
+  steps = 0; callDepth = 0; given = []; asked = 0; waiting = null;
+  const out = []; sink = out;
+  let from = Infinity;
+  try {
+    if (item.name) spec.vars.set(item.name, value);
+    execute(item.handler, spec.vars, out);
+  } catch (e) {
+    if (e && e.ask !== undefined) { from = out.length; out.push('error: 聞く does not work inside a panel yet. ask before the パネルを出す line instead.'); }
+    else if (e && e.why) { from = out.length; out.push(...errorLines(e)); }
+    else throw e;
+  } finally { [given, asked, waiting, sink] = saved; }
+  if (!out.length) return;
+  host.append(...lineRows(out.join('\n'), from, host));
+  (host.closest('#out, #fullout') || host).scrollTop = 1e9;
+}
+function panelBox(spec, host){
+  const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+  const box = make('div', {className: 'uipanel'}), row = make('div', {className: 'panel-row'});
+  if (spec.title) box.append(make('div', {className: 'panel-title', textContent: toPlain(spec.title)}));
+  for (const item of spec.items) {
+    const text = toPlain(item.label);
+    if (item.kind === 'button') {
+      const el = make('button', {type: 'button', textContent: text});
+      if (item.color) el.style.color = item.color.includes(',') ? `rgb(${item.color})` : `var(--i-${item.color})`;
+      el.onclick = () => fire(spec, item, null, host);
+      row.append(el);
+      continue;
+    }
+    const field = make('label', {className: 'panel-field'}), cap = make('span', {textContent: text});
+    if (item.color) cap.style.color = item.color.includes(',') ? `rgb(${item.color})` : `var(--i-${item.color})`;
+    let el;
+    if (item.kind === 'choice') {
+      el = make('select');
+      el.append(make('option', {value: '', textContent: '…', disabled: true, selected: true}));
+      item.options.forEach((opt, k) => el.append(make('option', {value: k, textContent: toPlain(shown(opt))})));
+      el.onchange = () => { fire(spec, item, item.options[+el.value], host); el.selectedIndex = 0; };
+    } else {
+      el = make('input', {type: 'text', lang: 'ja', autocomplete: 'off'});
+      el.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        const answer = toFullWidth(el.value), v = NUMBER.test(answer) || NUMERAL.test(answer) ? sum(answer, spec.vars) : {type: 'string', text: `「${answer}」`};
+        el.value = '';
+        fire(spec, item, v.error ? {type: 'string', text: `「${answer}」`} : v, host);
+      });
+    }
+    field.append(cap, el);
+    row.append(field);
+  }
+  box.append(row);
+  return box;
+}
+// Output text as console rows. A panel marker line becomes the panel itself
+function lineRows(text, errFrom, host){
+  return text.split('\n').map((line, i) => {
+    const pm = line.match(PANEL_LINE);
+    if (pm && panels[+pm[1]]) return panelBox(panels[+pm[1]], host);
+    const row = document.createElement('div');
+    inkLine(row, toPlain(line));
+    if (i >= errFrom) row.classList.add('err');
+    if (i === errFrom) row.classList.add('err-head');
+    if (/^[「『（【]/.test(unmarked(line))) row.classList.add('open');
+    return row;
+  });
 }
 
 // Rule 6: もし<value>が<value>なら、 runs what follows only when true.
@@ -897,6 +1032,12 @@ function parse(list){
     return {...s, define: def[1], params, fbody: body('', s)};
   }
   function loop(s){
+    const pp = panelPart(s.text);
+    if (pp) {
+      if (pp.name && !NAME.test(pp.name)) problem(nameProblem(pp.name, 'variable'), s);
+      if (pp.panel) return {...s, panel: body(pp.rest, s), title: pp.title};
+      return {...s, elem: pp.elem, label: pp.label, options: pp.options, name: pp.name, handler: body(pp.rest, s)};
+    }
     const rep = repeatHeader(s.text);
     if (rep) {
       if (!rep.count) problem('回繰り返す needs a number in front of it, like ３回繰り返す、', s);
@@ -970,6 +1111,24 @@ function execute(nodes, vars, printed){
       }
       continue;
     }
+    if (node.elem) problem('a ボタン, 選択 or 入力 line only works inside a panel. put it under a line like パネルを出す、', node);
+    if (node.panel) {
+      const spec = {title: node.title ? shown(check(evaluate(node.title, vars))) : '', items: [], vars};
+      for (const child of node.panel) {
+        here = child;
+        if (!child.elem) { execute([child], vars, printed); continue; }
+        const label = check(evaluate(child.label, vars)), item = {kind: child.elem, label: shown(label), color: label.color, name: child.name, handler: child.handler};
+        if (child.elem === 'choice') {
+          const options = check(evaluate(child.options, vars));
+          item.options = options.type === 'list' ? options.items : [options];
+          if (!item.options.length) problem('this dropdown has nothing to pick from. give it values after を, like 「あか」、「あお」から選んだら、', child);
+        }
+        spec.items.push(item);
+      }
+      panels.push(spec);
+      printed.push(`\uF8F3${panels.length - 1}\uF8F4`);
+      continue;
+    }
     if (node.repeat) {
       const n = check(evaluate(node.count, vars));
       if (n.type !== 'integer') problem(`回繰り返す needs a whole number in front of 回, but ${n.text}${n.unit || ''} is ${kind(n.type)}.`, node);
@@ -1006,6 +1165,7 @@ function execute(nodes, vars, printed){
       vars.set(name, NUMBER.test(answer) || NUMERAL.test(answer) ? check(sum(answer, vars)) : {type: 'string', text: `「${answer}」`});
       continue;
     }
+    if (PAINT.test(sentence)) problem('塗る paints a pixel, so it only works with run as shader. choose it from the arrow next to run.', node);
     const print = sentence.match(PRINT);
     if (print) {
       const result = evaluate(print[1], vars);
@@ -1057,9 +1217,9 @@ let errorRow = Infinity;
 // Answers typed so far, how many this run has used, and the question it is waiting on
 let given = [], asked = 0, waiting = null;
 function runProgram(source, answers = [], seed = Math.random() * 2 ** 32 >>> 0){
-  given = answers; asked = 0; waiting = null; steps = 0; rng = mulberry(seed);
+  given = answers; asked = 0; waiting = null; steps = 0; panels = []; rng = mulberry(seed);
   errorRow = Infinity;
-  const vars = new Map([['色', COLOR_FN]]), printed = [];
+  const vars = new Map([['色', COLOR_FN], ...MATH_FNS]), printed = [];
   rates.clear(); units.clear();
   sink = printed; callDepth = 0;
   try {
@@ -1085,11 +1245,11 @@ function runProgram(source, answers = [], seed = Math.random() * 2 ** 32 >>> 0){
 }
 
 /* ===== Colors ===== */
-const TOKEN = /(?<name>(?!ー)(?:(?!(?:繰り返|くり返|くりかえ)(?:す|して|します|そう)|聞く|聞きます|聞いて|聞こう|書く|書きます|書いて|書こう|返して|返そう|加えて|加えよう|受け取って|受け取ろう|足す|引く|掛ける|割る|加える|加えます|受け取る|受け取ります|返す|返します|以上|以下|番目)[ァ-ヺー一-龯々〆])+)|(?<num>[-－−]?[0-9０-９]+(?:[.．][0-9０-９]+)?)|(?<kw>もし|そうでなければ|じゃなければ|だったら|なら|たら|れば|それぞれ|として|とは|って)|(?<word>です|で|だ|は|を|と|が|の|に)|(?<fn>(?:繰り返|くり返|くりかえ)(?:す|して|します|そう)|聞きます|ききます|聞いて|聞こう|きいて|きこう|聞く|きく|書いて|書こう|かいて|かこう|返して|返そう|かえして|かえそう|加えて|加えよう|くわえて|くわえよう|受け取って|受け取ろう|うけとって|うけとろう|番目|ばんめ|数|かず|加える|くわえる|加えます|くわえます|書きます|かきます|書く|かく|足す|たす|引く|ひく|掛ける|かける|割る|わる|受け取ります|うけとります|受け取る|うけとる|返します|かえします|返す|かえす|する|以上|いじょう|以下|いか|より大きい|よりおおきい|より小さい|よりちいさい)|(?<bool>真|しん|偽|ぎ|空|から)|(?<end>。)/g;
+const TOKEN = /(?<name>(?!ー)(?:(?!(?:繰り返|くり返|くりかえ)(?:す|して|します|そう)|塗る|塗ります|塗って|塗ろう|聞く|聞きます|聞いて|聞こう|書く|書きます|書いて|書こう|返して|返そう|加えて|加えよう|受け取って|受け取ろう|足す|引く|掛ける|割る|加える|加えます|受け取る|受け取ります|返す|返します|以上|以下|番目)[ァ-ヺー一-龯々〆])+)|(?<num>[-－−]?[0-9０-９]+(?:[.．][0-9０-９]+)?)|(?<kw>もし|そうでなければ|じゃなければ|だったら|なら|たら|れば|それぞれ|として|とは|って)|(?<word>です|で|だ|は|を|と|が|の|に)|(?<fn>(?:繰り返|くり返|くりかえ)(?:す|して|します|そう)|塗ります|ぬります|塗って|ぬって|塗ろう|ぬろう|塗る|ぬる|聞きます|ききます|聞いて|聞こう|きいて|きこう|聞く|きく|書いて|書こう|かいて|かこう|返して|返そう|かえして|かえそう|加えて|加えよう|くわえて|くわえよう|受け取って|受け取ろう|うけとって|うけとろう|番目|ばんめ|数|かず|加える|くわえる|加えます|くわえます|書きます|かきます|書く|かく|足す|たす|引く|ひく|掛ける|かける|割る|わる|受け取ります|うけとります|受け取る|うけとる|返します|かえします|返す|かえす|する|以上|いじょう|以下|いか|より大きい|よりおおきい|より小さい|よりちいさい)|(?<bool>真|しん|偽|ぎ|空|から)|(?<end>。)/g;
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // Readings for the kanji in the language's own words
-const YOMI = {'繰':'く', '聞':'き', '書':'か', '以上':'いじょう', '以下':'いか', '大':'おお', '小':'ちい', '足':'た', '引':'ひ', '掛':'か', '割':'わ', '受':'う', '取':'と', '返':'かえ', '真':'しん', '偽':'ぎ', '番目':'ばんめ', '数':'かず', '加':'くわ', '空':'から'};
-const furigana = word => word.replace(/繰|聞|書|以上|以下|大|小|足|引|掛|割|受|取|返|真|偽|番目|数|加|空/g, k => `<span class="yomi" data-yomi="${YOMI[k]}">${k}</span>`);
+const YOMI = {'塗':'ぬ', '繰':'く', '聞':'き', '書':'か', '以上':'いじょう', '以下':'いか', '大':'おお', '小':'ちい', '足':'た', '引':'ひ', '掛':'か', '割':'わ', '受':'う', '取':'と', '返':'かえ', '真':'しん', '偽':'ぎ', '番目':'ばんめ', '数':'かず', '加':'くわ', '空':'から'};
+const furigana = word => word.replace(/塗|繰|聞|書|以上|以下|大|小|足|引|掛|割|受|取|返|真|偽|番目|数|加|空/g, k => `<span class="yomi" data-yomi="${YOMI[k]}">${k}</span>`);
 // Names of the functions defined anywhere in the program, found before coloring starts
 let functionNames = new Set(), unitNames = new Set(), definedNames = new Set();
 const NUMLEAD = new RegExp(`^[${KNUMS}]+`), NUMTAIL = new RegExp(`[0-9０-９${KNUMS}]$`);
@@ -1121,6 +1281,7 @@ function highlight(source){
   unitNames = new Set([...source.matchAll(new RegExp(`[0-9０-９${KNUMS}]([${UNITCH}]+)は[0-9０-９${KNUMS}.．]+([${UNITCH}]+)です`, 'g'))].flatMap(m => [m[1], m[2]]));
   functionNames = new Set([...source.matchAll(/^[ \u3000\t]*([ァ-ヺ一-龯々〆][ァ-ヺー一-龯々〆]*)とは/gm)].map(m => m[1]));
   functionNames.add('色');
+  for (const [name] of MATH_FNS) functionNames.add(name);
   definedNames = new Set([...source.matchAll(/^[ \u3000\t]*([ァ-ヺ一-龯々〆][ァ-ヺー一-龯々〆]*)は/gm)].map(m => m[1]));
   let out = '', other = '', str = '', depth = 0, note = false;
   const string = (cls = 'str') => `<span class="${cls}">${esc(str)}</span>`;
@@ -1175,14 +1336,7 @@ function run(){
 function show(){
   const target = $('full').hidden ? $('out') : $('fullout');
   const text = runProgram(running.source, running.answers, running.seed);
-  const rows = waiting && !text ? [] : text.split('\n').map((line, i) => {
-    const row = document.createElement('div');
-    inkLine(row, toPlain(line));
-    if (i >= errorRow) row.classList.add('err');
-    if (i === errorRow) row.classList.add('err-head');
-    if (/^[「『（【]/.test(unmarked(line))) row.classList.add('open');
-    return row;
-  });
+  const rows = waiting && !text ? [] : lineRows(text, errorRow, target);
   target.replaceChildren(...rows);
   if (!waiting) return;
   const box = Object.assign(document.createElement('input'), {className: 'ask', type: 'text', lang: 'ja', autocomplete: 'off', placeholder: toPlain(waiting.placeholder)});
@@ -1490,7 +1644,7 @@ function normalize(line){
   for (const m of line.matchAll(/[ァ-ヶー]+/g)) { add(line.slice(p, m.index), p); add('それ', -1); p = m.index + m[0].length; }
   add(line.slice(p), p);
   let nw = '', no = []; p = 0;
-  for (const m of w.matchAll(/(?<=それ|[一-龯々])(?=聞く|聞きます|聞いて|聞こう|書く|書きます|書いて|書こう|返して|返そう|加えて|加えよう|受け取って|受け取ろう|足す|引く|掛ける|割る|返す|返します|加える|加えます|受け取る|受け取ります)/g)) {
+  for (const m of w.matchAll(/(?<=それ|[一-龯々])(?=塗る|塗ります|塗って|塗ろう|聞く|聞きます|聞いて|聞こう|書く|書きます|書いて|書こう|返して|返そう|加えて|加えよう|受け取って|受け取ろう|足す|引く|掛ける|割る|返す|返します|加える|加えます|受け取る|受け取ります)/g)) {
     nw += w.slice(p, m.index) + 'を'; no.push(...o.slice(p, m.index), -1); p = m.index;
   }
   return [nw + w.slice(p), no.concat(o.slice(p))];
@@ -1865,6 +2019,309 @@ document.addEventListener('keydown', e => {
   else if (!runmenu.hidden) { showRunMenu(false); runmore.focus(); }
 });
 
+/* ===== Shader: the program is translated to GLSL and runs once for every pixel ===== */
+const SHADER_VARS = ['横', '縦', '時間', '比率'];
+const TYPE_NAME = {float: 'a number', vec3: 'a color', bool: '真 or 偽'};
+const ZERO = {float: '0.0', vec3: 'vec3(0.0)', bool: 'false'};
+const INK_RGB = {red: '0.86,0.15,0.15', blue: '0.1,0.35,0.9', green: '0.1,0.65,0.25', yellow: '1.0,0.85,0.1', purple: '0.55,0.3,0.85', orange: '0.95,0.5,0.05', pink: '1.0,0.45,0.7', brown: '0.55,0.33,0.15', gray: '0.5,0.5,0.5', white: '1.0,1.0,1.0', black: '0.0,0.0,0.0'};
+const MAX_SHADER_STEPS = 5000;
+
+function walk(nodes, visit){
+  for (const n of nodes || []) {
+    visit(n);
+    for (const key of ['then', 'otherwise', 'each', 'repeat', 'fbody']) walk(n[key], visit);
+  }
+}
+const assignedName = n => n.each ? n.name : n.define || n.condition !== undefined || n.repeat || PAINT.test(n.text) || RETURN.test(n.text) ? null : n.text.match(STATEMENT)?.[1].trim();
+
+function compileShader(source){
+  rates.clear(); units.clear();
+  const tree = parse(sentences(source));
+  const natives = [['色', COLOR_FN], ...MATH_FNS];
+  const fns = new Map(natives), globals = new Map(), consts = new Map(natives);
+  const made = new Map(), bodies = [], compiling = new Set(), times = new Map();
+  let ids = 0, scope = {locals: null, cost: 0, weight: 1}, node = tree[0];
+  for (const name of SHADER_VARS) globals.set(name, {id: `v${ids++}`, type: 'float'});
+  walk(tree, n => { const name = assignedName(n); if (name) times.set(name, (times.get(name) || 0) + 1); });
+  const fail = why => problem(why, node);
+  const lookup = name => scope.locals?.get(name) || globals.get(name);
+  const value = (code, type) => ({code, type});
+  const num = n => value(`(${Number(n).toExponential()})`, 'float');
+  const need = (v, type, what) => v.type === type ? v.code : fail(`${what} needs ${TYPE_NAME[type]}, but this is ${TYPE_NAME[v.type]}.`);
+  const unsupported = what => fail(`${what} cannot be used in a shader. a shader only has numbers, colors and 真/偽. use run in console for this.`);
+  // A whole number that is known before the program runs, for loop counts
+  function fixed(text, what){
+    const r = /乱数|らんすう|ランダム/.test(text) ? {error: true} : evaluate(text, consts);
+    if (r.error || r.type !== 'integer') fail(`${what} has to be a whole number that is known before the shader runs, like ５. ${text} is not.`);
+    return Number(r.text.normalize('NFKC').replace('−', '-'));
+  }
+
+  function expr(text){
+    if (splitOutside(text, '、').length > 1) unsupported('a list (、)');
+    const parts = splitOutside(text, 'と'), results = [];
+    for (let i = parts.length - 1; i >= 0; i--) {
+      if (!parts[i]) fail('a value is missing next to と.');
+      const c = parseCall(parts[i], fns);
+      if (!c) { results.push(sum(parts[i])); continue; }
+      results.push(call(parts, i, c, true));
+      i -= Math.max(c.fn.params.length, 1) - 1;
+    }
+    if (results.length > 1) unsupported('joining text with と');
+    return results[0];
+  }
+  function sum(text){
+    const {terms, ops} = mathParts(text);
+    if (!ops.length) return single(terms[0]);
+    const codes = terms.map((t, i) => need(single(t), 'float', (ops[i] || ops[i - 1]).word));
+    const list = [codes[0]], later = [];
+    ops.forEach((op, i) => {
+      if (op.sign === '*') list.push(`(${list.pop()}*${codes[i + 1]})`);
+      else if (op.sign === '/') list.push(`dv(${list.pop()},${codes[i + 1]})`);
+      else { later.push(op.sign); list.push(codes[i + 1]); }
+    });
+    return value(later.reduce((total, sign, i) => `(${total}${sign}${list[i + 1]})`, list[0]), 'float');
+  }
+  function single(part){
+    if (!part) fail('a value is missing here.');
+    if (LENGTH.test(part)) unsupported('文字数');
+    const random = part.match(RANDOM);
+    if (random) {
+      const ends = rangeEnds(random[1]);
+      if (!ends) fail('乱数 needs a start and an end joined by から, like １から６の乱数.');
+      const [a, b] = ends.map(e => need(sum(e), 'float', '乱数'));
+      return value(`floor(min(${a},${b})+rnd()*(abs(${b}-${a})+1.0))`, 'float');
+    }
+    if (rangeEnds(part)) unsupported('a list made with から');
+    if (castParse(part)) unsupported('converting units');
+    if (bracketed(part)) return expr(part.slice(1, -1).trim());
+    if (COUNT.test(part) || ITEM.test(part)) unsupported('a list');
+    const known = NAME.test(part) && lookup(part);
+    if (known) return value(known.id, known.type);
+    const lit = literal(part);
+    if (lit) {
+      if (lit.type === 'integer' || lit.type === 'decimal') return num(asNumber(lit).n);
+      if (lit.type === 'boolean') return value(String(lit.text === '真'), 'bool');
+      unsupported(lit.type === 'string' ? 'text in 「」' : 'a list');
+    }
+    if (NAME.test(part) && Object.hasOwn(INKS, part)) return value(`vec3(${INK_RGB[INKS[part]]})`, 'vec3');
+    if (part.startsWith('「') || /^（.*）の/.test(part) || INK_WORDS.some(w => part.startsWith(w + 'の'))) unsupported('colored text');
+    fail(NAME.test(part) ? `${part} has not been defined yet. define it first, like ${part}は１です。` : `${part} is not a value. a function call inside arithmetic has to be in （ ）, like （時間のサイン）かける２.`);
+  }
+
+  function call(parts, i, c, needValue){
+    const n = c.fn.params.length;
+    if (i - n + 1 < 0) fail(`${c.name} needs ${fullNum(n)} values joined with と.`);
+    const args = (n ? [...parts.slice(i - n + 1, i), c.last] : []).map(sum);
+    if (c.fn.glsl) return value(`${c.fn.glsl}(${args.map(a => need(a, 'float', c.name)).join(',')})`, c.name === '色' ? 'vec3' : 'float');
+    const made_ = compileFn(c.name, c.fn, args);
+    scope.cost += scope.weight * made_.cost;
+    if (scope.cost > MAX_SHADER_STEPS) fail('this shader does too much work for every pixel. use smaller repeat counts.');
+    if (needValue && !made_.type) fail(`${c.name} finished without handing back a value, so its answer cannot be used.`);
+    return value(`${made_.id}(${args.map(a => a.code).join(',')})`, made_.type);
+  }
+  // One GLSL function for each set of parameter types
+  function compileFn(name, fn, args){
+    const key = `${name}:${args.map(a => a.type)}`;
+    if (made.has(key)) return made.get(key);
+    if (compiling.has(name)) fail(`${name} calls itself. a shader cannot do that, so use a 回繰り返す loop.`);
+    compiling.add(name);
+    const outer = scope, outerNode = node;
+    scope = {locals: new Map(), decls: [], cost: 0, weight: 1, type: null, name};
+    const id = `f${made.size}_${ids++}`;
+    const heads = fn.params.map((p, k) => {
+      const v = {id: `v${ids++}`, type: args[k].type};
+      scope.locals.set(p, v);
+      return `${v.type} ${v.id}`;
+    });
+    // A function changes its own copy of a variable, never the program's
+    walk(fn.body, n => {
+      const assigned = assignedName(n), g = globals.get(assigned);
+      if (g && !scope.locals.has(assigned)) declare(assigned, g.type, g.id);
+    });
+    const code = block(fn.body);
+    const type = scope.type;
+    bodies.push(`${type || 'void'} ${id}(${heads.join(',')}){\n${scope.decls.join('\n')}\n${code}${type ? `return ${ZERO[type]};\n` : ''}}`);
+    const result = {id, type, cost: scope.cost};
+    made.set(key, result);
+    scope = outer; node = outerNode; compiling.delete(name);
+    return result;
+  }
+  function declare(name, type, start){
+    const v = {id: `v${ids++}`, type};
+    if (scope.locals) { scope.locals.set(name, v); scope.decls.push(`${type} ${v.id}=${start || ZERO[type]};`); }
+    else globals.set(name, v);
+    return v;
+  }
+  function assign(name, type){
+    if (!NAME.test(name)) fail(nameProblem(name, 'variable'));
+    const v = (scope.locals ? scope.locals.get(name) : globals.get(name)) || declare(name, type);
+    if (v.type !== type) fail(`${name} is ${TYPE_NAME[v.type]}, so it cannot become ${TYPE_NAME[type]}. in a shader every variable keeps one type.`);
+    return v.id;
+  }
+
+  function condition(text){
+    const sides = splitOutside(text, 'が');
+    if (sides.length === 1) return need(expr(sides[0]), 'bool', 'a condition with no が');
+    if (sides.length !== 2) fail('a condition can have only one が.');
+    const [, rest, word] = sides[1].match(COMPARISON);
+    const a = expr(sides[0]), b = expr(rest.trim());
+    if (word) return `(${need(a, 'float', word)}${COMPARE[word]}${need(b, 'float', word)})`;
+    if (a.type !== b.type) return 'false';
+    return a.type === 'float' ? `(abs(${a.code}-${b.code})<0.0005)` : `(${a.code}==${b.code})`;
+  }
+  function loop(count, body, before = () => ''){
+    if (count > 1000) fail('a shader loop can repeat at most １０００ times.');
+    const i = `i${ids++}`, outer = scope.weight;
+    scope.cost += outer * count;
+    scope.weight = outer * Math.max(count, 1);
+    if (scope.cost > MAX_SHADER_STEPS) fail('this shader does too much work for every pixel. use smaller repeat counts.');
+    const head = before(i), inside = block(body);
+    scope.weight = outer;
+    return `for(int ${i}=0;${i}<${Math.max(count, 0)};${i}++){\n${head}${inside}}\n`;
+  }
+  function block(nodes, top = false){
+    let out = '';
+    for (const n of nodes) {
+      node = n;
+      const text = n.text;
+      if (n.define) { fns.set(n.define, {type: 'function', params: n.params, body: n.fbody}); continue; }
+      if (n.panel || n.elem) unsupported('a panel');
+      if (n.condition !== undefined) {
+        const test = condition(n.condition);
+        out += `if(${test}){\n${block(n.then)}}else{\n${block(n.otherwise)}}\n`;
+        continue;
+      }
+      if (unclosed(text)) fail('every 「 needs a closing 」.');
+      if (bracketProblem(text)) fail(bracketProblem(text));
+      if (n.each) {
+        const ends = rangeEnds(n.source);
+        if (!ends) unsupported('それぞれ over a list (only a range like １から５ works)');
+        const a = fixed(ends[0], 'the start of a range'), b = fixed(ends[1], 'the end of a range');
+        out += loop(Math.abs(b - a) + 1, n.each, i => `${assign(n.name, 'float')}=float(${a}${a <= b ? '+' : '-'}${i});\n`);
+        continue;
+      }
+      if (n.repeat) { out += loop(fixed(n.count, 'the number before 回'), n.repeat); continue; }
+      const paint = text.match(PAINT);
+      if (paint) { out += `ink=${need(expr(paint[1].trim()), 'vec3', '塗る')};\n`; painted = true; continue; }
+      if (ADD.test(text)) unsupported('a list');
+      if (ASK.test(text)) unsupported('聞く');
+      if (PRINT.test(text)) unsupported('書く (use 塗る to paint the pixel)');
+      if (UNIT_RULE.test(text)) unsupported('a unit rule');
+      const ret = text.match(RETURN);
+      if (ret) {
+        if (!scope.locals) fail('返す only works inside a function.');
+        const v = expr(ret[1].trim());
+        if (scope.type && scope.type !== v.type) fail(`${scope.name} hands back ${TYPE_NAME[scope.type]} in one place and ${TYPE_NAME[v.type]} in another. in a shader it has to be one type.`);
+        scope.type = v.type;
+        out += `return ${v.code};\n`;
+        continue;
+      }
+      const parts = splitOutside(text.replace(/。$/, ''), 'と'), c = parseCall(parts.at(-1), fns);
+      if (c && c.particle !== 'の') { out += call(parts, parts.length - 1, c, false).code + ';\n'; continue; }
+      const match = text.match(STATEMENT);
+      if (!match) fail('I do not understand this sentence. in a shader, use …は…です。, …を塗る。, もし, a loop or a function.');
+      const name = match[1].trim();
+      if (ITEM.test(name)) unsupported('a list');
+      const v = expr(match[2].trim());
+      if (top && times.get(name) === 1) {
+        const known = /乱数|らんすう|ランダム/.test(match[2]) ? {error: true} : evaluate(match[2], consts);
+        if (!known.error) consts.set(name, known);
+      }
+      out += `${assign(name, v.type)}=${v.code};\n`;
+    }
+    return out;
+  }
+
+  let painted = false;
+  const main = block(tree, true);
+  if (!painted) { node = tree.at(-1) || {line: 1, text: ''}; fail('nothing is painted. add a line like 赤を塗る。 or アカとミドリとアオの色を塗る。'); }
+  const [x, y, t, r] = SHADER_VARS.map(n => globals.get(n).id);
+  return `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 size;
+uniform float clock,seed;
+out vec4 outColor;
+vec3 ink=vec3(0.0);
+float draws=0.0;
+${[...globals.values()].map(v => `${v.type} ${v.id}=${ZERO[v.type]};`).join('\n')}
+float dv(float a,float b){return b==0.0?0.0:a/b;}
+float md(float a,float b){return b==0.0?0.0:mod(a,b);}
+float sq(float a){return sqrt(max(a,0.0));}
+vec3 color3(float r,float g,float b){return clamp(vec3(r,g,b)/255.0,0.0,1.0);}
+float rnd(){draws+=1.0;return fract(sin(dot(gl_FragCoord.xy+draws*vec2(1.7,9.2)+seed,vec2(12.9898,78.233)))*43758.5453);}
+${bodies.join('\n')}
+void main(){
+${x}=gl_FragCoord.x/size.x;
+${y}=1.0-gl_FragCoord.y/size.y;
+${t}=clock;
+${r}=size.x/size.y;
+${main}outColor=vec4(ink,1.0);
+}`;
+}
+
+const shader = $('shader'), shaderr = $('shaderr');
+let shaderFrame = 0, gl = null;
+const behindShader = () => [...document.body.children].filter(e => e !== shader && e.tagName !== 'SCRIPT');
+function shaderError(text){
+  shaderr.hidden = false;
+  shaderr.replaceChildren(...lineRows(text, 0, shaderr));
+}
+function startShader(source){
+  const fragment = compileShader(source);
+  gl ||= shader.querySelector('canvas').getContext('webgl2');
+  if (!gl) return shaderError('error: this browser cannot run shaders (WebGL2 is not available).');
+  const program = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, '#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.0:-1.0,gl_VertexID==2?3.0:-1.0,0.0,1.0);}'], [gl.FRAGMENT_SHADER, fragment]]) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.warn(gl.getShaderInfoLog(s), src);
+      return shaderError('error: the graphics card could not build this program. this is a mistake in the translator, not in your program.\n' + gl.getShaderInfoLog(s));
+    }
+    gl.attachShader(program, s);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return shaderError('error: the graphics card could not build this program. it may be too large.');
+  gl.useProgram(program);
+  const [size, clock, seed] = ['size', 'clock', 'seed'].map(n => gl.getUniformLocation(program, n));
+  gl.uniform1f(seed, Math.random() * 100);
+  const canvas = gl.canvas, began = performance.now();
+  const draw = now => {
+    const ratio = window.devicePixelRatio || 1, w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(size, w, h);
+    gl.uniform1f(clock, Math.max(now - began, 0) / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    shaderFrame = requestAnimationFrame(draw);
+  };
+  shaderFrame = requestAnimationFrame(draw);
+}
+function runShader(){
+  showRunMenu(false);
+  behindShader().forEach(e => { e.inert = true; });
+  shader.hidden = false;
+  shaderr.hidden = true;
+  $('shaderclose').focus();
+  cancelAnimationFrame(shaderFrame);
+  try { startShader(code.value); }
+  catch (e) {
+    if (!e.why) { shaderError(`error: the shader could not start. ${e.message}`); throw e; }
+    shaderError(errorLines(e).join('\n'));
+  }
+}
+function closeShader(){
+  cancelAnimationFrame(shaderFrame);
+  shader.hidden = true;
+  behindShader().forEach(e => { e.inert = false; });
+  runmore.focus();
+}
+$('runshader').addEventListener('click', runShader);
+$('shaderclose').addEventListener('click', closeShader);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.isComposing && !shader.hidden) closeShader(); });
+
 try { code.value = toFullWidth(localStorage.getItem('draft') || ''); } catch {}
 refresh();
 
@@ -2026,6 +2483,20 @@ const MANUAL = [
   <p><code>１から６の乱数</code> is a random whole number from １ to ６, both ends included (らんすう and ランダム work too, and so does <code>１から６までの乱数</code>). Each run gives new numbers, but if the program asks a question with <code>聞く</code> the numbers stay the same while you answer.</p>`,
   examples: [[`サイコロは１から６の乱数です。\nサイコロを書く。`], [`５回繰り返す、\n　１から６の乱数を書く。`, 'Five dice rolls.'], [`ヒミツは１から１０の乱数です。\n「１から１０の数字を当ててください」を書く。\n「あなたの数は」でスウジを聞く。\nもしスウジがヒミツなら、「あたり」を書く。\nそうでなければ、「ざんねん、」とヒミツと「でした」を書く。`, 'A guessing game.']]},
 
+ {id: 'panels', title: 'panels', text: `
+  <p><code>パネルを出す、</code> puts a panel in the console, with the controls you list under it. Each control has its own lines under it that run when it is used. Give the panel a title with <code>「でんたく」のパネルを出す、</code>.</p>
+  <p><code>「ふやす」のボタンを押したら、</code> makes a button. <code>「いろ」を「あか」、「あお」から選んだら、イロとして、</code> makes a dropdown, and イロ holds the value that was picked. You can list the choices after を, or use a list. <code>「なまえ」を入力したら、ナマエとして、</code> makes a text box, and ナマエ holds what was typed when you press Enter.</p>
+  <p>A color in front of a label colors it: <code>赤の「ふやす」のボタンを押したら、</code>. The lines under a control can use any variable, call functions and print, and changes to variables stay. The panel keeps working after the program has finished. Asking with <code>聞く</code> inside a control is not supported yet, so ask before the panel.</p>`,
+  examples: [[`カウントは０です。\nパネルを出す、\n　「ふやす」のボタンを押したら、\n　　カウントはカウントたす１です。\n　　カウントを書く。\n　赤の「リセット」のボタンを押したら、\n　　カウントは０です。\n　　「ゼロ」を書く。`, 'Press the buttons.'], [`「えらんでね」のパネルを出す、\n　「いろ」を「あか」、「あお」、「みどり」から選んだら、イロとして、\n　　「えらんだのは」とイロを書く。\n　「なまえ」を入力したら、ナマエとして、\n　　「ようこそ、」とナマエと「さん」を書く。`], [`アイサツとは、ナマエを受け取る。\n　「こんにちは、」とナマエを書く。\nパネルを出す、\n　青の「ヤマダさん」のボタンを押したら、\n　　「ヤマダ」をアイサツする。`, 'A button that calls a function.']]},
+
+ {id: 'shader', title: 'shaders', shader: true, text: `
+  <p><b>run as shader</b> (in the arrow menu next to run) runs your program once for every pixel, all at once, on the graphics card. <code>＜color＞を塗る。</code> paints that pixel, and the picture animates.</p>
+  <p>Every pixel starts with <code>横</code> (０ at the left, １ at the right), <code>縦</code> (０ at the top, １ at the bottom), <code>時間</code> (seconds) and <code>比率</code> (width divided by height). <code>サイン</code>, <code>コサイン</code>, <code>ルート</code>, <code>絶対値</code>, <code>整数</code> and <code>アマリ</code> work here and in the console.</p>
+  <p>A shader has numbers, colors and 真 / 偽. Text, lists, 聞く, panels and 書く do not work. Each variable keeps one type, loop counts must be known in advance, and a function cannot call itself.</p>`,
+  examples: [[`アカは横かける２５５です。\nミドリは縦かける２５５です。\nアオは（時間のサイン）かける１２７たす１２８です。\nアカとミドリとアオの色を塗る。`, 'A moving gradient.'],
+    [`アは横かける１０たす時間のサインです。\nイは縦かける８ひく時間のサインです。\nナミは（アたすイ）かける６０たす１２７です。\nナミと８０と２００の色を塗る。`, 'Plasma.'],
+    [`エックスは（横ひく０．５）かける比率です。\nワイは縦ひく０．５です。\nキョリは（エックスかけるエックスたすワイかけるワイ）のルートです。\nカワは（キョリかける４０ひく時間かける４）のサインです。\nもしカワが０以上なら、青を塗る。\nそうでなければ、白を塗る。`, 'Rings.']]},
+
  {id: 'editor', title: 'editor tips', text: `
   <ul>
    <li>Digits, letters and spaces become full-width as you type (not while a Japanese conversion is open).</li>
@@ -2042,6 +2513,7 @@ const MANUAL = [
   <table>${[
    ['～は～です。', 'set a variable'],
    ['～を書く。', 'print (かく, 書きます, かきます)'],
+   ['～を塗る。', 'paint the pixel in run as shader (ぬる, 塗ります)'],
    ['～で～を聞く。', 'ask for input, with a placeholder (きく, 聞きます, ききます)'],
    ['と', 'join values into text'],
    ['青の「…」', 'show a value in a color (赤 青 緑 黄色 紫 橙 ピンク 茶色 灰色 白 黒, or a color you stored)'],
@@ -2052,6 +2524,7 @@ const MANUAL = [
    ['～の数 (かず)', 'how many items a list has'],
    ['～に～を加える。', 'add to the end of a list (くわえる, 加えます, くわえます)'],
    ['もし～なら、', 'run the lines below only when the condition is true'],
+   ['パネルを出す、', 'put a panel in the console. under it: ～のボタンを押したら、 ～を～から選んだら、 ～を入力したら、'],
    ['～回繰り返す、', 'repeat the lines below that many times (くり返す, くりかえす, 繰り返して)'],
    ['～から～', 'a list of whole numbers, like １から５. ５から１ counts down'],
    ['～の文字数 (もじすう)', 'how many characters a text has'],
@@ -2089,14 +2562,14 @@ function note(text){
   note.timer = setTimeout(() => { $('note').textContent = ''; }, 7000);
 }
 // Replace the program with an example, keeping undo so nothing is lost
-function tryExample(text){
+function tryExample(text, asShader){
   closeManual(false);
   code.focus();
   code.select();
   if (!document.execCommand('insertText', false, text)) { code.value = text; code.dispatchEvent(new Event('input')); }
   code.setSelectionRange(0, 0);
   refresh();
-  run();
+  if (asShader) runShader(); else run();
   note('example loaded. ctrl / ⌘ + Z brings your own program back.');
 }
 function buildManual(){
@@ -2106,9 +2579,13 @@ function buildManual(){
       const text = toFullWidth(sample), box = el('div', {className: 'example'});
       if (caption) box.append(el('p', {className: 'cap', textContent: caption}));
       const out = el('pre', {className: 'exout', lang: 'ja'});
-      inkLine(out, runProgram(text));
+      for (const line of (s.shader ? 'runs as a shader' : runProgram(text)).split('\n')) {
+        const pm = line.match(PANEL_LINE);
+        if (pm) out.append(panelBox(panels[+pm[1]], out));
+        else { inkLine(out, line); out.append('\n'); }
+      }
       const tryIt = el('button', {type: 'button', className: 'try', textContent: 'try it'});
-      tryIt.addEventListener('click', () => tryExample(text));
+      tryIt.addEventListener('click', () => tryExample(text, s.shader));
       box.append(el('pre', {className: 'ex', lang: 'ja'}, highlight(text)), el('div', {className: 'exfoot'}));
       box.lastChild.append(tryIt, out);
       section.append(box);
