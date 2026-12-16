@@ -7,10 +7,13 @@
 <meta name="claude:search" content="An editor for 日本語ード, a custom programming language written in Japanese. Define variables with kanji or katakana names, such as スコアは１８です。 Branch with もし…なら and indentation, do arithmetic with たす, ひく, かける and わる, make lists with 、 and loop over them with それぞれ, join values with と, add ※ comments, define functions with とは and call them like １２００と４のワリカン, print with 書く or 書きます, then press Run to see the output. It has a built-in manual with runnable examples, line numbers, auto indentation, Japanese text input and an option for vertical writing.">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDMincho&family=M+PLUS+Rounded+1c&family=Klee+One&family=DotGothic16&family=Inconsolata:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f3f3;--page:#ffffff;--ink:#000000;--muted:#6e7681;--line:#e5e5e5;--accent:#005fb8;--on:#fff;--name:#001080;--num:#098658;--str:#a31515;--word:#af00db;--fn:#795e26;--bool:#0000ff;--func:#b84600;
+:root{--bg:#f3f3f3;--page:#ffffff;--ink:#000000;--muted:#6e7681;--line:#e5e5e5;--accent:#005fb8;--on:#fff;--name:#001080;--num:#098658;--str:#a31515;--word:#af00db;--fn:#795e26;--bool:#0000ff;--func:#b84600;--err:#c4221b;--sel:#3b82f633;--sel-off:#7f7f7f26;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#181818;--page:#1e1e1e;--ink:#d4d4d4;--muted:#858585;--line:#2b2b2b;--accent:#0078d4;--on:#fff;--name:#9cdcfe;--num:#b5cea8;--str:#ce9178;--word:#c586c0;--fn:#dcdcaa;--bool:#569cd6;--func:#ff9d4d}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#181818;--page:#1e1e1e;--ink:#d4d4d4;--muted:#858585;--line:#2b2b2b;--accent:#0078d4;--on:#fff;--name:#9cdcfe;--num:#b5cea8;--str:#ce9178;--word:#c586c0;--fn:#dcdcaa;--bool:#569cd6;--func:#ff9d4d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#181818;--page:#1e1e1e;--ink:#d4d4d4;--muted:#858585;--line:#2b2b2b;--accent:#0078d4;--on:#fff;--name:#9cdcfe;--num:#b5cea8;--str:#ce9178;--word:#c586c0;--fn:#dcdcaa;--bool:#569cd6;--func:#ff9d4d;--err:#f48771;--sel:#7aa7ff33;--sel-off:#ffffff17}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#181818;--page:#1e1e1e;--ink:#d4d4d4;--muted:#858585;--line:#2b2b2b;--accent:#0078d4;--on:#fff;--name:#9cdcfe;--num:#b5cea8;--str:#ce9178;--word:#c586c0;--fn:#dcdcaa;--bool:#569cd6;--func:#ff9d4d;--err:#f48771;--sel:#7aa7ff33;--sel-off:#ffffff17}
+:root{--i-red:#c4221b;--i-blue:#0451a5;--i-green:#1a7f37;--i-yellow:#9a6700;--i-purple:#8250df;--i-orange:#c75a00;--i-pink:#bf3989;--i-brown:#7d4e24;--i-gray:#6e7681;--i-white:#a0a7b0;--i-black:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--i-red:#ff7b72;--i-blue:#79c0ff;--i-green:#7ee787;--i-yellow:#e3b341;--i-purple:#d2a8ff;--i-orange:#ffa657;--i-pink:#ff9bce;--i-brown:#d9a066;--i-gray:#9da7b3;--i-white:#ffffff}}
+:root[data-theme="dark"]{--i-red:#ff7b72;--i-blue:#79c0ff;--i-green:#7ee787;--i-yellow:#e3b341;--i-purple:#d2a8ff;--i-orange:#ffa657;--i-pink:#ff9bce;--i-brown:#d9a066;--i-gray:#9da7b3;--i-white:#ffffff}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--bg);color:var(--ink);font:16px/28px Inconsolata,"BIZ UDGothic","Noto Sans Mono CJK JP","MS Gothic",Osaka-Mono,monospace}
@@ -30,6 +33,20 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .vertical #rules i{right:auto;top:0;bottom:0;border-top:0;border-left:1px solid var(--line)}
 #code.composing{color:var(--ink)}
 #code::placeholder{color:var(--muted)}
+/* Rounded selection, drawn under the text in place of the browser's own */
+#sel{position:absolute;overflow:hidden;pointer-events:none;fill:var(--sel-off)}
+.field:focus-within #sel{fill:var(--sel)}
+#sel circle{fill:var(--muted)}
+#code::selection{background:transparent}
+/* Drag and drop: where the text will land, and what is being carried */
+#dropmark{position:absolute;pointer-events:none;background:var(--accent);border-radius:2px;transition:left 60ms,top 60ms}
+#dropmark[hidden]{display:none}
+.carrying #sel{opacity:.5}
+.parted #sel{visibility:hidden}
+.push{display:inline-block;vertical-align:top;overflow:hidden;white-space:pre}
+.dragchip{position:fixed;top:0;left:0;z-index:-1;width:max-content;max-width:240px;max-height:240px;padding:4px 10px;overflow:hidden;white-space:pre;background:var(--page);color:var(--ink);border:1px solid var(--accent);border-radius:4px}
+.dragchip.down{writing-mode:vertical-rl;padding:10px 4px}
+@media (prefers-reduced-motion:reduce){#dropmark{transition:none}}
 #hl{position:absolute;top:0;left:0;overflow:hidden;pointer-events:none}
 .name{color:var(--name)}.num{color:var(--num)}.str{color:var(--str)}.word{color:var(--ink)}.end{color:var(--ink)}.fn{color:var(--fn)}.kw{color:var(--word)}.bool{color:var(--bool)}.func{color:var(--func)}.note{color:var(--muted)}
 /* Furigana sits on the ruled line and breaks it. It never moves the text */
@@ -39,7 +56,10 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* The break in the ruled line is under the textarea, so selections stay whole */
 #rules b{position:absolute;background:var(--page)}
 /* A faint dot for each indent level on the line being typed */
-.field:focus-within .dot::before{content:'・';position:absolute;color:var(--muted);opacity:.6}
+.field:focus-within .dot{background:radial-gradient(circle,var(--muted) calc(1.25*var(--u)),transparent calc(1.75*var(--u))) 0 0/100% 100% no-repeat}
+/* On manuscript paper the space after each character is not part of its square */
+.genko .field:focus-within .dot{background-size:calc(100% - 8*var(--u)) 100%}
+.genko .vertical .field:focus-within .dot{background-size:100% calc(100% - 8*var(--u))}
 header>div{display:flex;gap:8px}
 #settings{position:relative}
 #settings summary{list-style:none;cursor:pointer;font-weight:700;border:1px solid var(--muted);border-radius:4px;padding:5px 14px}
@@ -52,6 +72,14 @@ header>div{display:flex;gap:8px}
 .panel input[type=range]{width:110px;height:auto}
 .panel select{font:inherit;background:var(--page);color:var(--ink);border:1px solid var(--muted);border-radius:4px}
 .no-yomi .yomi::after{display:none}
+/* Kanji numerals show digits, or their kana reading when the setting is on */
+.num-kana .yomi[data-alt]::after{content:attr(data-alt)}
+/* A reading wider than its text is squeezed to fit (--fit). Clicking it opens it to full width */
+.yomi::after{transform:translateX(-50%) scaleX(var(--fit,1))}
+.vertical .yomi::after{transform:translateY(-50%) scaleY(var(--fit,1))}
+.yomi.open{z-index:2}
+.yomi.open::after{transform:translateX(-50%);background:var(--page)}
+.vertical .yomi.open::after{transform:translateY(-50%)}
 /* 原稿用紙: 24px squares with a 12px gap between lines for furigana */
 .genko .editor{line-height:calc(36*var(--u))}
 .genko #code,.genko #paint{letter-spacing:calc(8*var(--u))}
@@ -63,7 +91,7 @@ header>div{display:flex;gap:8px}
 .genko #rules i.across{left:0;right:0;top:auto;bottom:auto;border-top:1px solid var(--line)}
 .genko #rules i.down{top:0;bottom:0;left:auto;right:auto;border-left:1px solid var(--line)}
 /* The chosen font applies to code and output */
-.editor,#out{font-family:Inconsolata,var(--code-font,"BIZ UDGothic"),"BIZ UDGothic","Noto Sans Mono CJK JP",monospace}
+.editor,.dragchip,#out,#fullout{font-family:Inconsolata,var(--code-font,"BIZ UDGothic"),"BIZ UDGothic","Noto Sans Mono CJK JP",monospace}
 .vertical{flex-direction:column}
 .vertical .field{min-height:0}
 .vertical #code,.vertical #paint,.vertical #nums{writing-mode:vertical-rl}
@@ -75,9 +103,31 @@ header>div{display:flex;gap:8px}
 /* Pull a line-opening bracket back by its blank half */
 #out div{min-height:calc(28*var(--u))}
 #out .open{text-indent:-.5em}
+/* Errors */
+#out .err,#fullout .err{color:var(--err)}
+#out .err-head,#fullout .err-head{font-weight:700}
+/* Run split button */
+.split{position:relative;display:flex;gap:1px}
+.split>#run{border-radius:4px 0 0 4px;padding:6px 16px}
+#runmore{display:grid;place-items:center;padding:0 9px;border-radius:0 4px 4px 0}
+#runmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:max-content;min-width:200px;padding:4px 0;background:var(--page);border:1px solid var(--muted);border-radius:6px;box-shadow:0 8px 24px #0005}
+#runmenu[hidden]{display:none}
+#runmenu button{display:block;width:100%;text-align:left;background:none;color:var(--ink);border-radius:0;padding:6px 14px;font-weight:400}
+#runmenu button:not(:disabled):hover,#runmenu button:focus-visible{background:var(--accent);color:var(--on);outline:0}
+#runmenu button:disabled{color:var(--muted);opacity:.6;cursor:default}
+/* Fullscreen output */
+#full{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:var(--page);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#full[hidden]{display:none}
+.full-head{display:flex;justify-content:flex-end;padding:12px}
+#fullout{flex:1;min-height:0;margin:0;padding:0 24px 24px;overflow:auto;white-space:pre-wrap;text-spacing-trim:space-all}
+#fullout div{min-height:calc(28*var(--u))}
+#fullout .open{text-indent:-.5em}
+.ask{display:block;width:min(100%,20em);margin:2px 0;padding:2px 8px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:4px}
+.ask:focus{outline:0;border-color:var(--accent)}
+.ask::placeholder{color:var(--muted)}
 /* Text scale: --u is 1px times the slider, and the editor and output are sized from it */
 :root{--u:1px}
-.editor,#out{font-size:calc(16*var(--u));line-height:calc(28*var(--u))}
+.editor,.dragchip,#out,#fullout{font-size:calc(16*var(--u));line-height:calc(28*var(--u))}
 
 /* Manual */
 .ghost{background:none;color:var(--ink);border:1px solid var(--muted);padding:5px 14px}
@@ -113,6 +163,7 @@ pre.exout{flex:1;min-width:0;padding:0 4px;color:var(--muted);white-space:pre-wr
       <summary>settings</summary>
       <div class="panel">
         <label>furigana <input type="checkbox" id="yomi" checked></label>
+        <label>numerals as かな <input type="checkbox" id="numk"></label>
         <label>原稿用紙 paper <input type="checkbox" id="genko"></label>
         <label>vertical writing <input type="checkbox" id="dir"></label>
         <label><span>text scale <span id="scaleval">100%</span></span> <input type="range" id="scale" min="0.75" max="2" step="0.25" value="1"></label>
@@ -121,15 +172,27 @@ pre.exout{flex:1;min-width:0;padding:0 4px;color:var(--muted);white-space:pre-wr
       </div>
     </details>
     <button id="help" class="ghost" type="button">manual</button>
-    <button id="run" title="ctrl / ⌘ + enter">run</button>
+    <div class="split">
+      <button id="run" type="button" title="ctrl / ⌘ + enter">run</button>
+      <button id="runmore" type="button" aria-label="more ways to run" aria-expanded="false" aria-controls="runmenu"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <div id="runmenu" hidden>
+        <button id="runconsole" type="button">run in console</button>
+        <button id="runfull" type="button">run fullscreen</button>
+        <button type="button" disabled title="not available yet">run as shader</button>
+      </div>
+    </div>
   </div>
 </header>
 <div class="editor">
   <pre id="nums" aria-hidden="true">1</pre>
-  <div class="field"><div id="rules" aria-hidden="true"></div><textarea id="code" lang="ja" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="code editor" placeholder="スコアは１８です。&#10;スコアを書く。"></textarea><div id="hl" aria-hidden="true"><pre id="paint"></pre></div></div>
+  <div class="field"><div id="rules" aria-hidden="true"></div><svg id="sel" aria-hidden="true"></svg><textarea id="code" lang="ja" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="code editor" placeholder="スコアは１８です。&#10;スコアを書く。"></textarea><div id="hl" aria-hidden="true"><pre id="paint"></pre></div><i id="dropmark" aria-hidden="true" hidden></i></div>
 </div>
-<div id="status"><span id="pos"></span><span id="count"></span><span id="ime" aria-live="polite"></span><span id="note" aria-live="polite"></span></div>
+<div id="status"><span id="pos"></span><span id="count"></span><span id="ime" aria-live="polite"></span><span id="note" aria-live="polite"></span><span id="yomistatus" aria-live="polite"></span></div>
 <pre id="out" aria-live="polite">output appears here.</pre>
+<div id="full" role="dialog" aria-modal="true" aria-label="program output" hidden>
+  <div class="full-head"><button id="fullclose" class="ghost" type="button">close</button></div>
+  <pre id="fullout"></pre>
+</div>
 <div id="manual" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="manual-title" tabindex="-1">
     <div class="sheet-head"><h2 id="manual-title">manual</h2><button id="manual-close" type="button">close</button></div>
@@ -150,23 +213,130 @@ const NAME_CHARS = 'ァ-ヺ一-龯々〆';
 const NAME_SRC = `[${NAME_CHARS}][${NAME_CHARS}ー]*`;
 const NAME_RE = new RegExp(`^${NAME_SRC}$`);
 // Words the language uses itself, so they cannot be names
-const RESERVED = new Set(['数', '空', '真', '偽', '以上', '以下', '番目', '加', '足', '引', '掛', '割', '受', '取', '返', '書']);
-const NAME = {test: s => NAME_RE.test(s) && !RESERVED.has(s)};
+// Rule 21: <name>を聞く。 asks for input; <hint>で<name>を聞く。 puts its own placeholder in the box
+const ASK = /^(?:(.+)で)?(.+?)を(?:聞く|きく)。$/s;
+const RESERVED = new Set(['聞','数', '空', '真', '偽', '以上', '以下', '番目', '加', '足', '引', '掛', '割', '受', '取', '返', '書', '文字数', '乱数']);
+const NAME = {test: s => NAME_RE.test(s) && !RESERVED.has(s) && !NUMERAL.test(s)};
 // Says why a name is not allowed
 function nameProblem(name, what){
   if (RESERVED.has(name)) return `${name} is a word the language already uses, so it cannot be a ${what} name. choose another, like 点数 or スコア.`;
+  if (NUMERAL.test(name)) return `${name} is a number written in kanji, so it cannot be a ${what} name. number kanji on their own are numbers. add another character, like 点数 or スコア.`;
   if (/[ぁ-ゖ]/.test(name)) return `${name} has hiragana in it. names use kanji and katakana only, like 点数 or スコア. hiragana is kept for particles like は and を.`;
   return `${name} is not a valid ${what} name. names use kanji and katakana only, like 点数 or スコア.`;
 }
 const NUMBER = /^[-－−]?[0-9０-９]+([.．][0-9０-９]+)?$/;
 
+// Rule 19: casual speech. Polite and casual endings, and a dropped を or は, are rewritten to one plain form
+// before parsing, so every later rule only sees the plain sentences. 「」 strings are hidden while it works.
+const VERB_FORMS = {聞く: '聞きます|聞いて|聞こう', きく: 'ききます|きいて|きこう', 書く: '書きます|書いて|書こう', かく: 'かきます|かいて|かこう', 返す: '返します|返して|返そう', かえす: 'かえします|かえして|かえそう',
+  受け取る: '受け取ります|受け取って|受け取ろう', うけとる: 'うけとります|うけとって|うけとろう', 加える: '加えます|加えて|加えよう', くわえる: 'くわえます|くわえて|くわえよう'};
+const STEMS = Object.entries(VERB_FORMS).flatMap(([plain, forms]) => [forms, plain]).join('|');
+const ENDINGS = Object.entries(VERB_FORMS).map(([plain, forms]) => [new RegExp(`(?:${forms})(?=。?$)`), plain]);
+// A dropped を goes between a value and a verb at the end. Only a verb stem can start the verb, so 辞書く
+// can only split as 辞|書く: the other split, 辞書|く, strands the okurigana く. Writing 辞かく forces the boundary
+const DROPPED_WO = new RegExp(`(?<=[\\uE000-\\uE0FF0-9０-９）ァ-ヺー一-龯々〆])[\\s　・]*(?=(?:${STEMS})。?$)`);
+let fnNames = new Set();
+function canon(text){
+  const strings = [];
+  let s = '', depth = 0, held = '';
+  for (const c of text) {
+    if (c === '「') depth++;
+    if (depth) held += c; else s += c;
+    if (c === '」' && depth && !--depth) { s += String.fromCharCode(0xE000 + strings.length); strings.push(held); held = ''; }
+  }
+  s += held;
+  s = s.replace(/^(?:そうじゃなければ|じゃなければ|でなければ)/, 'そうでなければ');
+  if (s.startsWith('もし') && !/^もし.*?なら、/s.test(s)) s = s.replace(/^(もし.*?)(?:だったら|であれば|ならば|たら|れば)(?=[、,])/s, '$1なら');
+  s = s.replace(new RegExp(`^(${NAME_SRC})って(?=[、,])`), '$1とは');
+  s = s.replace(DROPPED_WO, 'を');
+  for (const [re, plain] of ENDINGS) s = s.replace(re, plain);
+  if (fnNames.size) s = s.replace(new RegExp(`(?<=[\\uE000-\\uE0FF0-9０-９）])[\\s　・]*(?=(?:${[...fnNames].join('|')})する。?$)`), 'を');
+  if (!s.includes('は')) s = s.replace(new RegExp(`^([${UNITCH}]+?)(?<![${KNUMS}])([${KNUMS}]+)(?=(?:だ|です)?。$)`), '$1は$2');
+  s = s.replace(new RegExp(`^(${NAME_SRC})[\\s　・]*(?=[0-9０-９－−\\uE000-\\uE0FF])`), '$1は');
+  if (!/^(?:もし|そうでなければ)|として|とは|(?:書く|かく|返す|かえす|受け取る|うけとる|加える|くわえる|聞く|きく|する)。$/.test(s)) {
+    const m = s.match(/^([^。は]+)は([^。]+?)(?:です|だ)?。$/);
+    if (m) s = `${m[1]}は${m[2]}です。`;
+  }
+  return s.replace(/[\uE000-\uE0FF]/g, c => strings[c.charCodeAt(0) - 0xE000]);
+}
+
+// Rule 18: numbers can be written in kanji (千二百 or 一二〇〇), and a number can carry a unit (４人, ２４時間).
+// Number kanji on their own are numbers, so they cannot be names
+const KNUMS = '〇零一二三四五六七八九十百千万億兆';
+const NUMERAL = new RegExp(`^[${KNUMS}]+$`);
+const NUMTXT = `[0-9０-９]+(?:[.．][0-9０-９]+)?|[${KNUMS}]+`;
+const UNITCH = 'ァ-ヺー一-龯々〆';
+const NUM_UNIT = new RegExp(`^([-－−]?[0-9０-９]+(?:[.．][0-9０-９]+)?|[${KNUMS}]+)([ぁ-ゖ${UNITCH}]*)$`);
+const UNIT_RULE = new RegExp(`^(${NUMTXT})([${UNITCH}]+)は(${NUMTXT})([${UNITCH}]+)です。$`);
+// Counters only describe what is counted: [plain, small っ form, voiced form] readings of each
+const COUNTERS = {人: ['にん'], 匹: ['ひき', 'ぴき', 'びき'], 本: ['ほん', 'ぽん', 'ぼん'], 杯: ['はい', 'ぱい', 'ばい'], 枚: ['まい'], 個: ['こ'], 台: ['だい'], 冊: ['さつ'], 回: ['かい'], 歳: ['さい'], 分: ['ふん', 'ぷん'], 秒: ['びょう'], 日: ['にち'], 時間: ['じかん'], つ: ['つ']};
+const GEMINATE = new Set(['匹', '本', '杯', '個', '冊', '回', '歳', '分']);
+const IRREGULAR = {人: {1: 'ひとり', 2: 'ふたり', 4: 'よにん', 7: 'ななにん'}, つ: {1: 'ひとつ', 2: 'ふたつ', 3: 'みっつ', 4: 'よっつ', 5: 'いつつ', 6: 'むっつ', 7: 'ななつ', 8: 'やっつ', 9: 'ここのつ', 10: 'とお'},
+  日: {1: 'いちにち', 2: 'ふつか', 3: 'みっか', 4: 'よっか', 5: 'いつか', 6: 'むいか', 7: 'なのか', 8: 'ようか', 9: 'ここのか', 10: 'とおか'}, 時間: {4: 'よじかん', 7: 'しちじかん', 9: 'くじかん'}};
+function counterReading(n, unit){
+  const k = +n, c = COUNTERS[unit];
+  if (!c || !Number.isInteger(k) || k < 1 || k > 9999) return null;
+  if (IRREGULAR[unit]?.[k]) return IRREGULAR[unit][k];
+  if (unit === 'つ') return null;
+  const d = k % 10, small = GEMINATE.has(unit) && (d === 1 || d === 6 || d === 8 || (d === 0 && /じゅう$/.test(readInt(k))));
+  if (small) return (d ? readInt(k - d) + {1: 'いっ', 6: 'ろっ', 8: 'はっ'}[d] : readInt(k).replace(/う$/, 'っ')) + (c[1] || c[0]);
+  if (GEMINATE.has(unit) && d === 3 && c[2]) return readInt(k) + c[2];
+  if (unit === '分' && d === 4) return readInt(k) + c[1];
+  return readInt(k) + c[0];
+}
+// Units that convert into each other: １日は２４時間です。 makes 日 and 時間 a pair, in both directions
+const rates = new Map(), units = new Set();
+const knownUnit = u => Object.hasOwn(COUNTERS, u) || units.has(u);
+const amount = s => Number((NUMERAL.test(s) ? kanjiValue(s) : s).normalize('NFKC'));
+const withUnit = (r, unit) => unit ? {...r, unit} : r;
+function factor(from, to){
+  if (from === to) return 1;
+  const seen = new Map([[from, 1]]), queue = [from];
+  while (queue.length) {
+    const a = queue.shift();
+    for (const [k, r] of rates) { const [x, y] = k.split('>'); if (x === a && !seen.has(y)) { seen.set(y, seen.get(a) * r); queue.push(y); } }
+  }
+  return seen.get(to);
+}
+// <value> <unit>にして gives a bare number, <value> <unit>として keeps the unit. （ ） can wrap a whole sum
+function castParse(part){
+  const m = part.match(/^(.+)(にして|として)$/s);
+  if (!m) return null;
+  const unit = [...units].filter(u => m[1].endsWith(u)).sort((a, b) => b.length - a.length)[0];
+  if (!unit) return null;
+  const left = m[1].slice(0, -unit.length), value = left.replace(/(?:\s+|を)$/, '').trim();
+  return value && (value !== left.trim() || left.endsWith('）')) ? {value, unit, keep: m[2] === 'として'} : null;
+}
+function convert({value, unit, keep}, vars){
+  const v = evaluate(value, vars);
+  if (v.error) return v;
+  if (v.type !== 'integer' && v.type !== 'decimal') return {error: `にして and として turn a number with a unit into another unit, but ${v.text} is ${kind(v.type)}. write it like １日 時間にして.`};
+  if (!v.unit) return {error: `${v.text} has no unit to convert from. give it one, like ${v.text}${[...units][0] || '日'}.`};
+  const f = factor(v.unit, unit);
+  if (f === undefined) return {error: `${v.unit} cannot be turned into ${unit}. define how they relate first, like １${v.unit}は＜number＞${unit}です。`};
+  const n = Number((asNumber(v).n * f).toPrecision(12)), r = numberResult({n, places: Infinity, decimal: !Number.isInteger(n)});
+  return keep ? {...r, unit} : r;
+}
+// Mixed units: the left side decides the unit, and the right side is converted to it first
+function calc(a, op, b){
+  if (a.unit && b.unit && a.unit !== b.unit) {
+    const f = factor(b.unit, a.unit);
+    if (f === undefined) return {error: `${b.unit} cannot be turned into ${a.unit}. define how they relate first, like １${a.unit}は＜number＞${b.unit}です。`};
+    const n = Number((b.n * f).toPrecision(12));
+    b = {n, places: Infinity, decimal: !Number.isInteger(n), unit: a.unit};
+  }
+  const r = calculate(a, op, b);
+  return r.error ? r : withUnit(r, a.unit && !(op.sign === '/' && b.unit === a.unit) ? a.unit : null);
+}
+
 // Split into sentences. A 。 or line break inside 「」 is part of the string.
 // Each sentence remembers its line's indent (　 or Tab = 2, space = 1)
 function sentences(source){
+  fnNames = new Set([...source.matchAll(new RegExp(`^[ \\u3000\\t]*(${NAME_SRC})(?:とは|って)`, 'gm'))].map(m => m[1]));
   const list = [];
   let text = '', depth = 0, line = 1, start = 1, indent = 0, level = 0, leading = true, comment = false;
   const push = () => {
-    if (text.trim()) list.push({text: text.trim(), line: start, indent: level});
+    if (text.trim()) list.push({text: canon(text.trim()), raw: text.trim(), line: start, indent: level});
     text = '';
   };
   for (const c of source) {
@@ -208,6 +378,13 @@ function literal(value){
   if (isString(value)) return {text: value, type: 'string'};
   if (value === '空' || value === 'から') return listOf([]);
   if (Object.hasOwn(BOOLEANS, value)) return {text: BOOLEANS[value], type: 'boolean'};
+  const pure = value.match(NUM_UNIT);
+  if (pure && (pure[2] || NUMERAL.test(pure[1]))) {
+    const text = NUMERAL.test(pure[1]) ? toFullWidth(kanjiValue(pure[1])) : pure[1];
+    if (!pure[2]) return literal(text);
+    const r = knownUnit(pure[2]) && literal(text);
+    return r ? {...r, unit: pure[2]} : null;
+  }
   if (!NUMBER.test(value)) return null;
   const n = Number(value.normalize('NFKC').replace('−', '-'));
   const decimal = /[.．]/.test(value);
@@ -234,7 +411,7 @@ function topFlags(text){
 function splitOutside(value, separator){
   const parts = [''], top = topFlags(value);
   for (let i = 0; i < value.length; i++) {
-    if (top[i] && value.startsWith(separator, i)) { parts.push(''); i += separator.length - 1; }
+    if (top[i] && value.startsWith(separator, i) && !(separator === 'と' && value.startsWith('として', i))) { parts.push(''); i += separator.length - 1; }
     else parts[parts.length - 1] += value[i];
   }
   return parts.map(p => p.trim());
@@ -249,9 +426,9 @@ const COUNT = new RegExp(`^(${NAME_SRC})の(?:数|かず)$`);
 const ADD = /^(.+?)に(.+)を(?:加える|くわえる|加えます|くわえます)。$/s;
 const EACH = /^(.+)のそれぞれを(.+)$/s;
 
-const listOf = items => ({type: 'list', items, text: items.map(v => v.text).join('、') || '空'});
+const listOf = items => ({type: 'list', items, text: items.map(v => v.text + (v.unit || '')).join('、') || '空'});
 
-const kind = t => ({integer: 'a whole number', decimal: 'a decimal', string: 'text', list: 'a list', boolean: '真 or 偽', function: 'a function'}[t] || t);
+const kind = t => ({integer: 'a whole number', decimal: 'a decimal', string: 'text', list: 'a list', boolean: '真 or 偽', function: 'a function', color: 'a color'}[t] || t);
 const fullNum = n => toFullWidth(String(n));
 
 function findList(name, vars){
@@ -289,6 +466,12 @@ function bracketed(part){
 }
 
 function single(part, vars, word){
+  const colored = inked(part, vars);
+  if (colored) return colored;
+  const counted = countedValue(part, vars);
+  if (counted) return counted;
+  const cast = castParse(part);
+  if (cast) return convert(cast, vars);
   if (bracketed(part)) {
     const inner = part.slice(1, -1).trim();
     return inner ? evaluate(inner, vars) : {error: 'there is nothing between （ and ）.'};
@@ -302,7 +485,7 @@ function single(part, vars, word){
     return found.error ? found : list.items[found.at];
   }
   const isName = NAME.test(part);
-  const result = isName ? vars.get(part) : literal(part);
+  const result = (isName && vars.get(part)) || literal(part) || (isName && namedColor(part));
   if (result) return result;
   if (isName) return {error: `${part} has not been defined yet. define it first, like ${part}は１です。 if it is meant as text, put it in 「」, like 「${part}」.`};
   if (part && [...vars].some(([n, f]) => f.type === 'function' && part.includes(n))) return {error: `${part} is not a value. a function call has to be in （ ） when it is part of arithmetic, like （１と２のゴウケイ）たす１.`};
@@ -337,7 +520,7 @@ function mathParts(expression){
 // A number value as {n, places, decimal}. places is how many digits follow the point
 const asNumber = r => {
   const digits = r.text.normalize('NFKC').replace('−', '-');
-  return {n: Number(digits), places: (digits.split('.')[1] || '').length, decimal: r.type === 'decimal'};
+  return {n: Number(digits), places: (digits.split('.')[1] || '').length, decimal: r.type === 'decimal', unit: r.unit};
 };
 
 // Round away binary noise so 0.1たす0.2 gives 0.3. A divide has no fixed length, so it keeps full precision
@@ -383,17 +566,17 @@ function sum(expression, vars){
   const terms2 = [numbers[0]], later = [];
   for (const [i, op] of ops.entries()) {
     if (op.sign === '*' || op.sign === '/') {
-      const r = calculate(terms2.pop(), op, numbers[i + 1]);
+      const r = calc(terms2.pop(), op, numbers[i + 1]);
       if (r.error) return r;
       terms2.push(r);
     } else { later.push(op); terms2.push(numbers[i + 1]); }
   }
   let total = terms2[0];
   for (const [i, op] of later.entries()) {
-    total = calculate(total, op, terms2[i + 1]);
+    total = calc(total, op, terms2[i + 1]);
     if (total.error) return total;
   }
-  return numberResult(total);
+  return withUnit(numberResult(total), total.unit);
 }
 
 // Rule 4: <value>と<value> joins values into one string
@@ -423,12 +606,162 @@ function joined(expression, vars){
     if (call) i -= Math.max(call.fn.params.length, 1) - 1;
   }
   if (results.length === 1) return results[0]; // a single value keeps its type
-  return {text: `「${results.map(shown).join('')}」`, type: 'string'};
+  const segs = results.flatMap(segsOf);
+  return {text: `「${results.map(shown).join('')}」`, type: 'string', ...(segs.some(([, c]) => c) && {segs})};
 }
 
 // A value as it prints: strings lose their outer 「」
 const shown = v => v.type === 'list' ? v.items.map(shown).join('、')
-  : v.type === 'string' ? v.text.slice(1, -1) : v.text;
+  : v.type === 'string' ? v.text.slice(1, -1) : v.text + (v.unit || '');
+
+// Rule 22: <color>の<value> shows that value in a color, like 青の「こんにちは」.
+// A color is a name (赤, 青, 緑 …), a variable holding a color, or （１３と２５５と０の色） for an exact shade.
+// 青い「こんにちは」 works too for the colors that have an い form
+const INKS = {赤: 'red', 青: 'blue', 緑: 'green', 黄: 'yellow', 黄色: 'yellow', 紫: 'purple', 橙: 'orange', オレンジ: 'orange', ピンク: 'pink', 茶: 'brown', 茶色: 'brown', 灰色: 'gray', グレー: 'gray', 白: 'white', 黒: 'black'};
+const INK_ADJ = {赤い: '赤', 青い: '青', 黄色い: '黄色', 白い: '白', 黒い: '黒', 茶色い: '茶色'};
+const INK_WORDS = Object.keys(INKS).sort((a, b) => b.length - a.length);
+const colorOf = (ink, text) => ({type: 'color', text, ink});
+const namedColor = name => Object.hasOwn(INKS, name) ? colorOf(INKS[name], name) : null;
+// 色 is built in: three whole numbers from ０ to ２５５ (red, green, blue) make a color
+const COLOR_FN = {type: 'function', name: '色', text: '関数', params: ['赤', '緑', '青'], native: values => {
+  const rgb = [];
+  for (const v of values) {
+    const n = Number(v.text.normalize('NFKC').replace('−', '-'));
+    if (v.type !== 'integer' || n < 0 || n > 255) return {error: `色 needs three whole numbers from ０ to ２５５ (赤と緑と青), but ${v.text}${v.unit || ''} is ${v.type === 'integer' ? 'outside that range' : kind(v.type)}.`};
+    rgb.push(n);
+  }
+  return colorOf(rgb.join(','), `（${rgb.map(fullNum).join('と')}の色）`);
+}};
+// The color at the start of a piece, and the value after it. null when the piece has no color
+function inkPiece(part, vars){
+  if (part.startsWith('（')) {
+    let str = 0, par = 0, end = -1;
+    for (let i = 0; i < part.length && end < 0; i++) {
+      const c = part[i];
+      if (str) { if (c === '「') str++; else if (c === '」') str--; }
+      else if (c === '「') str = 1;
+      else if (c === '（') par++;
+      else if (c === '）' && !--par) end = i;
+    }
+    if (end < 0 || part[end + 1] !== 'の') return null;
+    const color = evaluate(part.slice(1, end).trim(), vars);
+    return color.error || color.type === 'color' ? {color, rest: part.slice(end + 2).trim()} : null;
+  }
+  const held = part.match(new RegExp(`^(${NAME_SRC})の(.*)$`, 's'));
+  if (held && vars.get(held[1])?.type === 'color') return {color: vars.get(held[1]), rest: held[2].trim()};
+  for (const word of INK_WORDS) {
+    if (vars.has(word)) continue; // a variable of that name wins
+    if (part.startsWith(word + 'の')) return {color: namedColor(word), rest: part.slice(word.length + 1).trim()};
+  }
+  for (const [adj, word] of Object.entries(INK_ADJ)) {
+    if (!vars.has(word) && part.startsWith(adj) && part.length > adj.length) return {color: namedColor(word), rest: part.slice(adj.length).trim()};
+  }
+  return null;
+}
+// A value with a color on it, or null when the piece has none
+function inked(part, vars){
+  const found = inkPiece(part, vars);
+  if (!found) return null;
+  if (found.color.error) return found.color;
+  if (!found.rest) return {error: 'a color needs a value after の, like 青の「こんにちは」.'};
+  const value = sum(found.rest, vars);
+  return value.error ? value : {...value, color: found.color.ink};
+}
+// A value as [text, color] pieces. A color put on a value covers all of it
+function segsOf(v){
+  const base = v.segs || (v.type === 'list' ? v.items.flatMap((item, i) => [...(i ? [['、', null]] : []), ...segsOf(item)]) : [[shown(v), null]]);
+  return v.color ? base.map(([t]) => [t, v.color]) : base;
+}
+// Colored text travels through the output between private markers: start, color, separator, text, end
+const MARK = /\uF8F0([^\uF8F1]*)\uF8F1([^\uF8F2]*)\uF8F2/g;
+const mark = (ink, text) => text.split('\n').map(p => p && `\uF8F0${ink}\uF8F1${p}\uF8F2`).join('\n');
+const lineOf = v => { const segs = segsOf(v); return segs.some(([, c]) => c) ? segs.map(([t, c]) => c ? mark(c, t) : t).join('') : shown(v); };
+const unmarked = s => s.replace(MARK, (_, ink, text) => text);
+// Puts text with markers into an element, as plain text and colored spans
+function inkLine(parent, text){
+  let at = 0;
+  for (const m of text.matchAll(MARK)) {
+    if (m.index > at) parent.append(text.slice(at, m.index));
+    const span = document.createElement('span');
+    span.style.color = m[1].includes(',') ? `rgb(${m[1]})` : `var(--i-${m[1]})`;
+    span.textContent = m[2];
+    parent.append(span);
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) parent.append(text.slice(at));
+}
+
+// Rule 23: <n>回繰り返す、 repeats the lines under it. １から５ is the list １、２、３、４、５ (５から１ counts down),
+// so １から５のそれぞれをカズとして、 is a counter
+// Rule 24: <text>の文字数 is how many characters the text has
+// Rule 25: １から６の乱数 is a random whole number from １ to ６, both included
+const REPEAT_WORD = /回(?:繰り返|くり返|くりかえ)(?:す|して|します|そう)[、,]?/g;
+const MAX_REPEAT = 10000, MAX_STEPS = 20000;
+let steps = 0;
+function tick(node){
+  if (++steps > MAX_STEPS) problem(`this program repeats more than ${fullNum(MAX_STEPS)} times in total, which is probably a mistake. use smaller numbers.`, node);
+}
+// The same seed gives the same numbers, so a program that is run again after an answer rolls the same dice
+function mulberry(a){
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+let rng = Math.random;
+const LENGTH = /^(.+)の(?:文字数|もじすう)$/s;
+const RANDOM = /^(.+)の(?:乱数|らんすう|ランダム)$/s;
+// The header of a 回繰り返す line: how many times, and what follows on the same line
+function repeatHeader(text){
+  const top = topFlags(text);
+  for (const m of text.matchAll(REPEAT_WORD)) {
+    if (!top[m.index]) continue;
+    return {count: text.slice(0, m.index).trim(), rest: text.slice(m.index + m[0].length).trim()};
+  }
+  return null;
+}
+const rangeEnds = text => {
+  const ends = splitOutside(text.replace(/まで$/, ''), 'から');
+  return ends.length === 2 && ends[0] && ends[1] ? ends : null;
+};
+function wholeEnds(ends, vars, word){
+  const found = [];
+  for (const end of ends) {
+    const r = sum(end, vars);
+    if (r.error) return r;
+    if (r.type !== 'integer') return {error: `${word} needs whole numbers on both sides of から, but ${r.text}${r.unit || ''} is ${kind(r.type)}.`};
+    found.push(Number(r.text.normalize('NFKC').replace('−', '-')));
+  }
+  return {a: found[0], b: found[1]};
+}
+// A text length, a random number or a range of numbers. null when the piece is none of them
+function countedValue(part, vars){
+  const len = part.match(LENGTH);
+  if (len) {
+    const v = sum(len[1].trim(), vars);
+    if (v.error) return v;
+    if (v.type !== 'string') return {error: `文字数 counts the characters in text, but ${v.text}${v.unit || ''} is ${kind(v.type)}.${v.type === 'list' ? ' for how many items a list has, use リストの数.' : ' put it in 「」 to count it as text.'}`};
+    return literal(toFullWidth(String([...v.text.slice(1, -1)].length)));
+  }
+  const rnd = part.match(RANDOM);
+  if (rnd) {
+    const ends = rangeEnds(rnd[1]);
+    if (!ends) return {error: '乱数 needs a start and an end joined by から, like １から６の乱数.'};
+    const r = wholeEnds(ends, vars, '乱数');
+    if (r.error) return r;
+    const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b);
+    return literal(toFullWidth(String(lo + Math.floor(rng() * (hi - lo + 1)))));
+  }
+  const ends = rangeEnds(part);
+  if (!ends) return null;
+  const r = wholeEnds(ends, vars, 'から');
+  if (r.error) return r;
+  const size = Math.abs(r.b - r.a) + 1;
+  if (size > MAX_REPEAT) return {error: `${part} would be a list of ${fullNum(size)} numbers. a list made with から can hold at most ${fullNum(MAX_REPEAT)}.`};
+  return listOf(Array.from({length: size}, (_, k) => literal(toFullWidth(String(r.a <= r.b ? r.a + k : r.a - k)))));
+}
 
 // Rule 6: もし<value>が<value>なら、 runs what follows only when true.
 // The body is on the same line, or indented on the lines below.
@@ -494,6 +827,7 @@ function callTerm(parts, i, vars, call, needValue = true){
 
 // Runs the body on a copy of the variables, so a function can read globals but never changes them
 function invoke(fn, values, vars){
+  if (fn.native) return fn.native(values);
   if (callDepth >= 200) problem(`${fn.name} keeps calling itself (over ２００ calls deep). add a もし inside it that returns before it calls itself again.`, here);
   const local = new Map(vars), outer = here;
   fn.params.forEach((name, k) => local.set(name, values[k]));
@@ -522,7 +856,7 @@ function parse(list){
     return nodes;
   }
   function body(rest, header){
-    if (rest) return [statement({...header, text: rest})];
+    if (rest) return [statement({...header, text: canon(rest), raw: rest})];
     const next = list[i];
     if (!next || next.indent <= header.indent) problem('this line opens a block, so the lines that belong to it must be indented below it. press Tab, or press Enter at the end of this line and the editor indents for you.', header);
     return block(next.indent);
@@ -563,6 +897,11 @@ function parse(list){
     return {...s, define: def[1], params, fbody: body('', s)};
   }
   function loop(s){
+    const rep = repeatHeader(s.text);
+    if (rep) {
+      if (!rep.count) problem('回繰り返す needs a number in front of it, like ３回繰り返す、', s);
+      return {...s, count: rep.count, repeat: body(rep.rest.replace(/^[、,]/, '').trim(), s)};
+    }
     const [header, ...after] = splitOutside(s.text, 'として');
     const each = header.match(EACH);
     if (!each) {
@@ -625,8 +964,20 @@ function execute(nodes, vars, printed){
       const list = check(evaluate(node.source, vars));
       if (list.type !== 'list') problem(`それぞれ only works on a list, but ${node.source} is ${list.text} (${kind(list.type)}).`, node);
       for (const item of list.items) {
+        tick(node);
         vars.set(node.name, item);
         execute(node.each, vars, printed);
+      }
+      continue;
+    }
+    if (node.repeat) {
+      const n = check(evaluate(node.count, vars));
+      if (n.type !== 'integer') problem(`回繰り返す needs a whole number in front of 回, but ${n.text}${n.unit || ''} is ${kind(n.type)}.`, node);
+      const times = Number(n.text.normalize('NFKC').replace('−', '-'));
+      if (times < 0 || times > MAX_REPEAT) problem(`${n.text}回 is not allowed. a loop can repeat from ０ to ${fullNum(MAX_REPEAT)} times.`, node);
+      for (let k = 0; k < times; k++) {
+        tick(node);
+        execute(node.repeat, vars, printed);
       }
       continue;
     }
@@ -643,11 +994,30 @@ function execute(nodes, vars, printed){
       if (!callDepth) problem('返す only works inside a function. put this line under a definition like ニバイとは、カズを受け取る。', node);
       throw {returned: check(evaluate(ret[1], vars))};
     }
+    const ask = sentence.match(ASK);
+    if (ask) {
+      const [, hint, name] = ask;
+      if (!NAME.test(name)) problem(nameProblem(name, 'variable'), node);
+      const placeholder = hint === undefined ? name : shown(check(evaluate(hint, vars)));
+      // Nothing typed yet: stop here. The program is run again from the top once there is an answer
+      if (asked >= given.length) throw {ask: placeholder};
+      const answer = toFullWidth(given[asked++]);
+      sink.push(answer);
+      vars.set(name, NUMBER.test(answer) || NUMERAL.test(answer) ? check(sum(answer, vars)) : {type: 'string', text: `「${answer}」`});
+      continue;
+    }
     const print = sentence.match(PRINT);
     if (print) {
       const result = evaluate(print[1], vars);
       if (result.error) problem(result.error, node);
-      printed.push(shown(result));
+      printed.push(lineOf(result));
+      continue;
+    }
+    const rule = sentence.match(UNIT_RULE);
+    if (rule) {
+      const [, a, x, b, y] = rule, na = amount(a), nb = amount(b);
+      if (x === y || !na || !nb) problem(x === y ? `${x} is on both sides. a rule links two different units, like １日は２４時間です。` : 'the numbers in a unit rule cannot be zero.', node);
+      rates.set(`${x}>${y}`, nb / na); rates.set(`${y}>${x}`, na / nb); units.add(x); units.add(y);
       continue;
     }
     const parts = splitOutside(sentence.replace(/。$/, ''), 'と'), call = parseCall(parts.at(-1), vars);
@@ -682,41 +1052,76 @@ function execute(nodes, vars, printed){
   }
 }
 
-function runProgram(source){
-  const vars = new Map(), printed = [];
+// Which output row the last run's error starts on (Infinity when it had none)
+let errorRow = Infinity;
+// Answers typed so far, how many this run has used, and the question it is waiting on
+let given = [], asked = 0, waiting = null;
+function runProgram(source, answers = [], seed = Math.random() * 2 ** 32 >>> 0){
+  given = answers; asked = 0; waiting = null; steps = 0; rng = mulberry(seed);
+  errorRow = Infinity;
+  const vars = new Map([['色', COLOR_FN]]), printed = [];
+  rates.clear(); units.clear();
   sink = printed; callDepth = 0;
   try {
     execute(parse(sentences(source)), vars, printed);
   } catch (e) {
+    if (e.ask !== undefined) { waiting = {placeholder: e.ask}; return printed.join('\n'); }
     if (!e.why) throw e;
     const trail = e.calls || [];
-    return [...printed, `line ${e.sentence.line}: ${e.why}`, e.sentence.text, ...trail.slice(0, 3), ...(trail.length > 3 ? [`…and ${fullNum(trail.length - 3)} more calls`] : [])].join('\n');
+    const n = String(e.sentence.line), pad = ' '.repeat(n.length);
+    errorRow = printed.length ? printed.join('\n').split('\n').length : 0;
+    return [...printed,
+      `error: ${e.why}`,
+      `${pad}--> line ${n}`,
+      `${pad} |`,
+      `${n} | ${e.sentence.raw ?? e.sentence.text}`,
+      `${pad} |`,
+      ...trail.slice(0, 3).map(call => `${pad} = ${call}`),
+      ...(trail.length > 3 ? [`${pad} = …and ${fullNum(trail.length - 3)} more calls`] : [])].join('\n');
   }
   if (printed.length) return printed.join('\n');
-  return vars.size ? [...vars].map(([name, v]) => `${name} = ${v.text}  (${v.type})`).join('\n') : 'nothing to show.';
+  const mine = [...vars].filter(([, v]) => !v.native);
+  return mine.length ? mine.map(([name, v]) => `${name} = ${v.text}${v.unit || ''}  (${v.type})`).join('\n') : 'nothing to show.';
 }
 
 /* ===== Colors ===== */
-const TOKEN = /(?<name>(?!ー)(?:(?!書く|書きます|足す|引く|掛ける|割る|加える|加えます|受け取る|受け取ります|返す|返します|以上|以下|番目)[ァ-ヺー一-龯々〆])+)|(?<num>[-－−]?[0-9０-９]+(?:[.．][0-9０-９]+)?)|(?<kw>もし|そうでなければ|なら|それぞれ|として|とは)|(?<word>です|は|を|と|が|の|に)|(?<fn>番目|ばんめ|数|かず|加える|くわえる|加えます|くわえます|書きます|かきます|書く|かく|足す|たす|引く|ひく|掛ける|かける|割る|わる|受け取ります|うけとります|受け取る|うけとる|返します|かえします|返す|かえす|する|以上|いじょう|以下|いか|より大きい|よりおおきい|より小さい|よりちいさい)|(?<bool>真|しん|偽|ぎ|空|から)|(?<end>。)/g;
+const TOKEN = /(?<name>(?!ー)(?:(?!(?:繰り返|くり返|くりかえ)(?:す|して|します|そう)|聞く|聞きます|聞いて|聞こう|書く|書きます|書いて|書こう|返して|返そう|加えて|加えよう|受け取って|受け取ろう|足す|引く|掛ける|割る|加える|加えます|受け取る|受け取ります|返す|返します|以上|以下|番目)[ァ-ヺー一-龯々〆])+)|(?<num>[-－−]?[0-9０-９]+(?:[.．][0-9０-９]+)?)|(?<kw>もし|そうでなければ|じゃなければ|だったら|なら|たら|れば|それぞれ|として|とは|って)|(?<word>です|で|だ|は|を|と|が|の|に)|(?<fn>(?:繰り返|くり返|くりかえ)(?:す|して|します|そう)|聞きます|ききます|聞いて|聞こう|きいて|きこう|聞く|きく|書いて|書こう|かいて|かこう|返して|返そう|かえして|かえそう|加えて|加えよう|くわえて|くわえよう|受け取って|受け取ろう|うけとって|うけとろう|番目|ばんめ|数|かず|加える|くわえる|加えます|くわえます|書きます|かきます|書く|かく|足す|たす|引く|ひく|掛ける|かける|割る|わる|受け取ります|うけとります|受け取る|うけとる|返します|かえします|返す|かえす|する|以上|いじょう|以下|いか|より大きい|よりおおきい|より小さい|よりちいさい)|(?<bool>真|しん|偽|ぎ|空|から)|(?<end>。)/g;
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // Readings for the kanji in the language's own words
-const YOMI = {'書':'か', '以上':'いじょう', '以下':'いか', '大':'おお', '小':'ちい', '足':'た', '引':'ひ', '掛':'か', '割':'わ', '受':'う', '取':'と', '返':'かえ', '真':'しん', '偽':'ぎ', '番目':'ばんめ', '数':'かず', '加':'くわ', '空':'から'};
-const furigana = word => word.replace(/書|以上|以下|大|小|足|引|掛|割|受|取|返|真|偽|番目|数|加|空/g, k => `<span class="yomi" data-yomi="${YOMI[k]}">${k}</span>`);
+const YOMI = {'繰':'く', '聞':'き', '書':'か', '以上':'いじょう', '以下':'いか', '大':'おお', '小':'ちい', '足':'た', '引':'ひ', '掛':'か', '割':'わ', '受':'う', '取':'と', '返':'かえ', '真':'しん', '偽':'ぎ', '番目':'ばんめ', '数':'かず', '加':'くわ', '空':'から'};
+const furigana = word => word.replace(/繰|聞|書|以上|以下|大|小|足|引|掛|割|受|取|返|真|偽|番目|数|加|空/g, k => `<span class="yomi" data-yomi="${YOMI[k]}">${k}</span>`);
 // Names of the functions defined anywhere in the program, found before coloring starts
-let functionNames = new Set();
+let functionNames = new Set(), unitNames = new Set(), definedNames = new Set();
+const NUMLEAD = new RegExp(`^[${KNUMS}]+`), NUMTAIL = new RegExp(`[0-9０-９${KNUMS}]$`);
+// A unit right after a number (４人, 二日) is colored like the number
+const isUnitWord = (word, rest) => {
+  const [at, whole] = rest.slice(-3);
+  return (knownUnit(word) || unitNames.has(word)) && NUMTAIL.test(whole.slice(0, at)) || NUMLEAD.test(word) && (knownUnit(word.replace(NUMLEAD, '')) || unitNames.has(word.replace(NUMLEAD, '')));
+};
 const plain = s => esc(s).replace(TOKEN, (match, ...rest) => {
   const groups = rest.at(-1);
   let kind = Object.keys(groups).find(k => groups[k]);
   if (kind === 'name') {
     // The words 真 偽 空 数 are names to the pattern, but they are the language's own
     if (match === '真' || match === '偽' || match === '空') kind = 'bool';
-    else if (match === '数') kind = 'fn';
+    else if (match === '数' || match === '文字数' || match === '乱数') kind = 'fn';
     else if (functionNames.has(match)) kind = 'func';
+    // A color word is drawn in its own color, unless the program made a variable of that name
+    else if (Object.hasOwn(INKS, match) && !definedNames.has(match)) return `<span class="name" style="color:var(--i-${INKS[match]})">${match}</span>`;
+    else if (NUMERAL.test(match) || isUnitWord(match, rest)) kind = 'num';
+  }
+  // から between two values makes a range; on its own it is the empty list
+  if (kind === 'bool' && match === 'から') {
+    const [at, whole] = rest.slice(-3);
+    if (at === 0 || /[0-9０-９）」ァ-ヺー一-龯々〆]/.test(whole[at - 1])) kind = 'word';
   }
   return `<span class="${kind}">${kind === 'name' || kind === 'func' ? match : furigana(match)}</span>`;
 });
 function highlight(source){
+  unitNames = new Set([...source.matchAll(new RegExp(`[0-9０-９${KNUMS}]([${UNITCH}]+)は[0-9０-９${KNUMS}.．]+([${UNITCH}]+)です`, 'g'))].flatMap(m => [m[1], m[2]]));
   functionNames = new Set([...source.matchAll(/^[ \u3000\t]*([ァ-ヺ一-龯々〆][ァ-ヺー一-龯々〆]*)とは/gm)].map(m => m[1]));
+  functionNames.add('色');
+  definedNames = new Set([...source.matchAll(/^[ \u3000\t]*([ァ-ヺ一-龯々〆][ァ-ヺー一-龯々〆]*)は/gm)].map(m => m[1]));
   let out = '', other = '', str = '', depth = 0, note = false;
   const string = (cls = 'str') => `<span class="${cls}">${esc(str)}</span>`;
   for (const c of source) {
@@ -750,17 +1155,47 @@ function refresh(){
   const rows = highlight(code.value).split('\n'), at = before.length - 1;
   rows[at] = rows[at].replace(/^[ 　\t]+/, lead => lead.replace(/　|  |\t/g, level => `<span class="dot">${level}</span>`));
   paint.innerHTML = rows.join('\n');
+  if (!composing) decorate();
+  fitSig = '';
   sync();
   $('pos').textContent = `line ${before.length}, column ${[...before.at(-1)].length + 1}`;
   $('count').textContent = `${[...code.value.replace(/\n/g,'')].length} characters`;
 }
+// The console shows numbers and letters as ordinary half-width text
+const toPlain = s => s
+  .replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+  .replace(/(?<=\d)．(?=\d)/g, '.')
+  .replace(/[－−](?=\d)/g, '-');
+// The program being run is kept, so editing it does not change a question already on screen
+let running = {source: '', answers: []};
 function run(){
-  $('out').replaceChildren(...runProgram(code.value).split('\n').map(line => {
+  running = {source: code.value, answers: [], seed: Math.random() * 2 ** 32 >>> 0};
+  show();
+}
+function show(){
+  const target = $('full').hidden ? $('out') : $('fullout');
+  const text = runProgram(running.source, running.answers, running.seed);
+  const rows = waiting && !text ? [] : text.split('\n').map((line, i) => {
     const row = document.createElement('div');
-    row.textContent = line;
-    if (/^[「『（【]/.test(line)) row.className = 'open';
+    inkLine(row, toPlain(line));
+    if (i >= errorRow) row.classList.add('err');
+    if (i === errorRow) row.classList.add('err-head');
+    if (/^[「『（【]/.test(unmarked(line))) row.classList.add('open');
     return row;
-  }));
+  });
+  target.replaceChildren(...rows);
+  if (!waiting) return;
+  const box = Object.assign(document.createElement('input'), {className: 'ask', type: 'text', lang: 'ja', autocomplete: 'off', placeholder: toPlain(waiting.placeholder)});
+  box.setAttribute('aria-label', box.placeholder);
+  box.addEventListener('keydown', e => {
+    // Enter while converting only confirms the Japanese input
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    running.answers.push(box.value);
+    show();
+  });
+  target.append(box);
+  box.focus();
 }
 
 // Swap in full-width numbers, letters and spaces, keeping the cursor and undo history
@@ -786,6 +1221,8 @@ code.addEventListener('input', e => {
 });
 // Keep the line numbers and colored layer lined up with the textarea
 function sync(){
+  const sig = [u, code.closest('.vertical') ? 1 : 0, document.body.className, document.documentElement.style.getPropertyValue('--code-font')].join();
+  if (sig !== fitSig) { fitSig = sig; fit(); }
   nums.scrollTop = code.scrollTop;
   nums.scrollLeft = code.scrollLeft;
   nums.style.marginRight = code.closest('.vertical') ? `${code.offsetWidth - code.clientWidth - code.clientLeft}px` : '';
@@ -794,6 +1231,127 @@ function sync(){
   hl.style.height = code.clientHeight + 'px';
   paint.style.transform = `translate(${-code.scrollLeft}px,${-code.scrollTop}px)`;
   drawRules();
+  drawSelection();
+}
+
+// One rounded outline around each run of selected lines, plus a dot on each selected space
+// Where the lines and characters sit, measured from the given layer
+function textLayout(svg){
+  const vertical = !!code.closest('.vertical'), style = getComputedStyle(paint), step = parseFloat(style.lineHeight);
+  const origin = svg.getBoundingClientRect(), page = paint.getBoundingClientRect();
+  const nodes = [], walker = document.createTreeWalker(paint, NodeFilter.SHOW_TEXT);
+  for (let n, off = 0; n = walker.nextNode(); off += n.length) nodes.push([n, off]);
+  const rect = (a, b) => {
+    const [first, i] = nodes.findLast(([, o]) => o <= a), [last, j] = nodes.findLast(([, o]) => o < b);
+    const range = document.createRange();
+    range.setStart(first, a - i);
+    range.setEnd(last, b - j);
+    return range.getBoundingClientRect();
+  };
+  // "along" runs with the text, "across" runs from one line to the next
+  const lead = vertical ? page.top - origin.top + parseFloat(style.paddingTop) : page.left - origin.left + parseFloat(style.paddingLeft);
+  const edge = vertical ? page.right - origin.left - parseFloat(style.paddingRight) : page.top - origin.top + parseFloat(style.paddingTop);
+  const across = vertical ? -step : step;
+  const shift = document.body.classList.contains('genko') ? 4 * u : 0;
+  return {vertical, rect, lead, edge, across, shift, origin};
+}
+
+// Where each selected line's ends are drawn right now, so they can glide to where they belong
+let shownEnds = new Map(), glideFrame = 0;
+function drawSelection(){
+  cancelAnimationFrame(glideFrame);
+  const svg = $('sel'), w = code.clientWidth, h = code.clientHeight;
+  Object.assign(svg.style, {left: code.clientLeft + 'px', top: code.clientTop + 'px', width: w + 'px', height: h + 'px'});
+  const from = code.selectionStart, to = code.selectionEnd;
+  if (from === to) { svg.innerHTML = ''; shownEnds.clear(); return; }
+  const {vertical, rect, lead, edge, across, shift, origin} = textLayout(svg);
+  // Indent levels already have their own dot while the editor is focused
+  const marked = new Set(), walker = document.createTreeWalker(paint, NodeFilter.SHOW_TEXT);
+  for (let n, off = 0; n = walker.nextNode(); off += n.length) {
+    if (document.activeElement === code && n.parentNode.closest('.dot')) for (let k = 0; k < n.length; k++) marked.add(off + k);
+  }
+  const point = (along, cross) => vertical ? [cross, along] : [along, cross];
+  const groups = [], dots = [];
+  let start = 0, previous = null;
+  code.value.split('\n').forEach((text, i) => {
+    const end = start + text.length, a = Math.max(from, start), b = Math.min(to, end);
+    const near = edge + i * across, far = near + across;
+    if (from <= end && to > start && Math.max(near, far) > 0 && Math.min(near, far) < (vertical ? w : h)) {
+      const position = at => {
+        if (at === start) return lead;
+        const box = rect(start, at);
+        return vertical ? box.bottom - origin.top : box.right - origin.left;
+      };
+      const row = {i, a: position(a) - shift, b: position(b) - shift + (to > end ? 6 * u : 0), near, far};
+      // Rows that do not touch each other get separate outlines
+      if (previous && previous.i === i - 1 && row.a < previous.b && row.b > previous.a) groups.at(-1).push(row);
+      else groups.push([row]);
+      previous = {...row, i};
+      for (let k = a; k < b; k++) {
+        if (!/[ 　]/.test(code.value[k]) || marked.has(k)) continue;
+        const box = rect(k, k + 1);
+        const x = box.left + box.width / 2 - origin.left - (vertical ? 0 : shift), y = box.top + box.height / 2 - origin.top - (vertical ? shift : 0);
+        dots.push(`<circle cx="${x}" cy="${y}" r="${1.5 * u}"/>`);
+      }
+    }
+    start = end + 1;
+  });
+  groups.forEach(rows => {
+    // Ends that nearly line up are made level, so there are no tiny ledges
+    for (let pass = 0; pass < rows.length; pass++) rows.slice(1).forEach((row, i) => {
+      const last = rows[i];
+      if (Math.abs(row.a - last.a) < 14 * u) row.a = last.a = Math.min(row.a, last.a);
+      if (Math.abs(row.b - last.b) < 14 * u) row.b = last.b = Math.max(row.b, last.b);
+    });
+  });
+  // Ends are kept relative to the text, so scrolling never lags behind
+  const targets = groups.flat(), next = new Map();
+  for (const r of targets) next.set(r.i, shownEnds.get(r.i) || {a: r.a - lead, b: r.a - lead});
+  shownEnds = next;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now();
+  const frame = now => {
+    const ease = still ? 1 : 1 - Math.exp(-Math.max(8, now - last) / 40);
+    last = now;
+    let moving = false;
+    const outlines = [];
+    let previous = null;
+    for (const r of targets) {
+      const end = shownEnds.get(r.i);
+      for (const [key, goal] of [['a', r.a - lead], ['b', r.b - lead]]) {
+        end[key] += (goal - end[key]) * ease;
+        if (Math.abs(goal - end[key]) < .3) end[key] = goal; else moving = true;
+      }
+      const row = {i: r.i, a: end.a + lead, b: end.b + lead, near: r.near, far: r.far};
+      if (previous && previous.i === row.i - 1 && row.a < previous.b && row.b > previous.a) outlines.at(-1).push(row);
+      else outlines.push([row]);
+      previous = row;
+    }
+    svg.innerHTML = outlines.map(rows => {
+      const down = rows.flatMap(r => [point(r.b, r.near), point(r.b, r.far)]);
+      const up = [...rows].reverse().flatMap(r => [point(r.a, r.far), point(r.a, r.near)]);
+      return `<path d="${rounded([...down, ...up], 4)}"/>`;
+    }).join('') + dots.join('');
+    if (moving) glideFrame = requestAnimationFrame(frame);
+  };
+  frame(last);
+}
+
+// An SVG path through the corners, rounding both the outer and the inner ones
+function rounded(corners, radius){
+  const same = (p, q) => Math.abs(p[0] - q[0]) < .5 && Math.abs(p[1] - q[1]) < .5;
+  let pts = corners.filter((p, i) => !same(p, corners[(i + 1) % corners.length]));
+  pts = pts.filter((p, i) => {
+    const a = pts.at(i - 1), b = pts[(i + 1) % pts.length];
+    return Math.abs((p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0])) > .5;
+  });
+  return pts.map((p, i) => {
+    const toward = q => {
+      const length = Math.hypot(q[0] - p[0], q[1] - p[1]), t = Math.min(radius, length / 2) / length;
+      return `${p[0] + (q[0] - p[0]) * t} ${p[1] + (q[1] - p[1]) * t}`;
+    };
+    return `${i ? 'L' : 'M'}${toward(pts.at(i - 1))}Q${p[0]} ${p[1]} ${toward(pts[(i + 1) % pts.length])}`;
+  }).join('') + 'Z';
 }
 
 // Page-colored patches that interrupt the ruled line behind each reading
@@ -801,7 +1359,8 @@ function lineBreaks(box, vertical){
   if (document.body.classList.contains('no-yomi')) return [];
   const origin = box.getBoundingClientRect();
   return [...paint.querySelectorAll('.yomi')].map(word => {
-    const at = word.getBoundingClientRect(), length = (word.dataset.yomi.length * 9 + 6) * u;
+    const shown = document.body.classList.contains('num-kana') && word.dataset.alt || word.dataset.yomi;
+    const at = word.getBoundingClientRect(), length = Number(word.dataset.w) || (shown.length * (/^\w+$/.test(shown) ? 5 : 9) + 6) * u;
     const patch = document.createElement('b');
     const x = vertical ? at.right - 4 * u : at.left + (at.width - length) / 2;
     const y = vertical ? at.top + (at.height - length) / 2 : at.top - 5 * u;
@@ -871,6 +1430,197 @@ function drawRules(){
   }
   box.replaceChildren(...lines, ...lineBreaks(box, vertical));
 }
+/* ===== Automatic furigana and number annotations =====
+   The source text is never touched: readings are found for character ranges, then
+   the ranges are wrapped in .yomi spans inside the colored layer only. */
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+const DICT = CDN + 'kuromoji@0.1.2/dict/'; // point this at a local copy to work offline
+let kuro = null, morph = {text: '', list: []}, lineCache = new Map(), timer = 0, gen = 0;
+
+// --- Numbers: Arabic digits get a hiragana reading, kanji numerals get digits ---
+const ONES = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+const part = (d, base, special) => d ? special[d] || ONES[d] + base : '';
+const group = n => part(n / 1000 | 0, 'せん', {1: 'せん', 3: 'さんぜん', 8: 'はっせん'})
+  + part((n / 100 | 0) % 10, 'ひゃく', {1: 'ひゃく', 3: 'さんびゃく', 6: 'ろっぴゃく', 8: 'はっぴゃく'})
+  + part((n / 10 | 0) % 10, 'じゅう', {1: 'じゅう'}) + ONES[n % 10];
+const digitwise = s => [...s].map(c => c == '0' ? 'れい' : ONES[c]).join('');
+function readInt(s){
+  s = String(s);
+  if (s.length > 16 || /^0./.test(s)) return digitwise(s);
+  if (+s === 0) return 'れい';
+  let r = '';
+  for (let i = 0; s.length > i * 4; i++) {
+    const g = +s.slice(Math.max(0, s.length - 4 * i - 4), s.length - 4 * i);
+    if (g) r = group(g) + ['', 'まん', 'おく', 'ちょう'][i] + r;
+  }
+  return r;
+}
+const KD = {〇: 0, 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9}, KU = {十: 10, 百: 100, 千: 1000}, KB = {万: 1e4, 億: 1e8, 兆: 1e12};
+function kanjiValue(s){
+  if ([...s].every(c => c in KD)) return [...s].map(c => KD[c]).join(''); // 二〇二四 is positional
+  let total = 0, sec = 0, cur = null;
+  for (const c of s) {
+    if (c in KD) cur = KD[c];
+    else if (c in KU) { sec += (cur ?? 1) * KU[c]; cur = null; }
+    else { total += ((sec + (cur ?? 0)) || 1) * KB[c]; sec = 0; cur = null; }
+  }
+  return String(total + sec + (cur ?? 0));
+}
+const KNUM = /(?<![一-龯々〇])[〇零一二三四五六七八九十百千万億兆]+(?=[人個円回点年月日時分秒歳枚本匹台階番]|(?![一-龯々〇]))/g;
+function numbers(text){
+  const out = [];
+  for (const m of text.matchAll(/[0-9０-９]+(?:[.．][0-9０-９]+)?/g)) {
+    const [whole, decimals = ''] = m[0].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).split(/[.．]/);
+    const end = m.index + m[0].length, unit = decimals ? null : Object.keys(COUNTERS).find(k => text.startsWith(k, end)), r = unit && counterReading(whole, unit);
+    out.push(r ? {s: m.index, e: end + unit.length, y: r} : {s: m.index, e: end, y: readInt(whole) + (decimals ? 'てん' + digitwise(decimals) : '')});
+  }
+  for (const m of text.matchAll(KNUM)) {
+    const value = kanjiValue(m[0]);
+    out.push({s: m.index, e: m.index + m[0].length, y: value, alt: readInt(value)});
+  }
+  return out;
+}
+
+// --- Words: Kuromoji through Kuroshiro, one line at a time ---
+// Katakana names become それ, and a dropped を is put back before a verb (合計書く → 合計を書く).
+// Every character keeps the index it came from, so readings map back onto the real text.
+function normalize(line){
+  let w = '', o = [], p = 0;
+  const add = (s, at) => { for (let k = 0; k < s.length; k++) { w += s[k]; o.push(at < 0 ? -1 : at + k); } };
+  for (const m of line.matchAll(/[ァ-ヶー]+/g)) { add(line.slice(p, m.index), p); add('それ', -1); p = m.index + m[0].length; }
+  add(line.slice(p), p);
+  let nw = '', no = []; p = 0;
+  for (const m of w.matchAll(/(?<=それ|[一-龯々])(?=聞く|聞きます|聞いて|聞こう|書く|書きます|書いて|書こう|返して|返そう|加えて|加えよう|受け取って|受け取ろう|足す|引く|掛ける|割る|返す|返します|加える|加えます|受け取る|受け取ります)/g)) {
+    nw += w.slice(p, m.index) + 'を'; no.push(...o.slice(p, m.index), -1); p = m.index;
+  }
+  return [nw + w.slice(p), no.concat(o.slice(p))];
+}
+async function morphLine(line){
+  const [w, o] = normalize(line);
+  let html;
+  try { html = await kuro.convert(w, {mode: 'furigana', to: 'hiragana'}); } catch { return []; }
+  const out = []; let pos = 0;
+  for (const piece of html.split(/(<ruby>.*?<\/ruby>)/g)) {
+    const m = piece.match(/^<ruby>(.*?)<rp>.*<rt>(.*?)<\/rt>/);
+    if (!m) { pos += piece.length; continue; }
+    const len = m[1].length, s = o[pos];
+    if (s >= 0 && o[pos + len - 1] - s === len - 1) out.push({s, e: s + len, y: m[2]});
+    pos += len;
+  }
+  return pos === w.length ? out : []; // if the analyzer changed the text, trust nothing
+}
+async function analyze(){
+  if (composing || !kuro) return; // compositionend refreshes and schedules again
+  const text = code.value, mine = ++gen, list = [];
+  let base = 0;
+  for (const line of text.split('\n')) {
+    if (/[一-龯々]/.test(line)) {
+      let r = lineCache.get(line);
+      if (!r) {
+        r = await morphLine(line);
+        if (mine !== gen) return;
+        lineCache.set(line, r);
+        if (lineCache.size > 500) lineCache.delete(lineCache.keys().next().value);
+      }
+      for (const a of r) list.push({...a, s: a.s + base, e: a.e + base});
+    }
+    base += line.length + 1;
+  }
+  if (mine !== gen || code.value !== text) return;
+  morph = {text, list};
+  refresh();
+}
+const schedule = (ms = 200) => { clearTimeout(timer); if (kuro && !composing) timer = setTimeout(analyze, ms); };
+// Keep old readings in place while typing: slide them past the edit, drop any it touched
+function shift(a, b, list){
+  let p = 0, q = 0;
+  const m = Math.min(a.length, b.length);
+  while (p < m && a[p] === b[p]) p++;
+  while (q < m - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+  const d = b.length - a.length, tail = a.length - q;
+  return list.filter(x => x.e <= p || x.s >= tail).map(x => x.s >= tail ? {...x, s: x.s + d, e: x.e + d} : x);
+}
+function annotations(text){
+  if (morph.text !== text) { morph = {text, list: shift(morph.text, text, morph.list)}; schedule(); }
+  const nums = numbers(text);
+  return [...nums, ...morph.list.filter(m => !nums.some(n => m.s < n.e && n.s < m.e))];
+}
+// Wrap each range in a .yomi span, last first so earlier offsets stay valid
+function decorate(){
+  const list = annotations(code.value);
+  if (!list.length) return;
+  const nodes = [], walker = document.createTreeWalker(paint, NodeFilter.SHOW_TEXT);
+  let off = 0;
+  for (let n; n = walker.nextNode();) { nodes.push([n, off]); off += n.length; }
+  for (const a of list.sort((x, y) => y.s - x.s)) {
+    const first = nodes.findLast(([, o]) => o <= a.s), last = nodes.findLast(([, o]) => o < a.e);
+    if (!first || !last || a.s - first[1] > first[0].length || a.e - last[1] > last[0].length || first[0].parentNode.closest('.yomi') || last[0].parentNode.closest('.yomi')) continue;
+    const span = document.createElement('span'), range = document.createRange();
+    span.className = 'yomi';
+    span.dataset.yomi = a.y;
+    if (a.alt) span.dataset.alt = a.alt;
+    range.setStart(first[0], a.s - first[1]);
+    range.setEnd(last[0], a.e - last[1]);
+    span.append(range.extractContents());
+    range.insertNode(span);
+  }
+}
+const loadScript = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.head.append(s); });
+(async () => {
+  const status = $('yomistatus');
+  status.textContent = 'furigana: loading';
+  try {
+    await loadScript(CDN + 'kuroshiro@1.2.0/dist/kuroshiro.min.js');
+    await loadScript(CDN + 'kuroshiro-analyzer-kuromoji@1.1.0/dist/kuroshiro-analyzer-kuromoji.min.js');
+    const K = window.Kuroshiro.default || window.Kuroshiro, A = window.KuromojiAnalyzer.default || window.KuromojiAnalyzer;
+    const engine = new K();
+    await engine.init(new A({dictPath: DICT}));
+    kuro = engine;
+    status.textContent = 'furigana: ready';
+    schedule(0);
+  } catch { status.textContent = 'furigana: dictionary unavailable, built-in readings only'; }
+})();
+
+let fitSig = '', opened = {text: '', keys: new Set()};
+// Squeeze each reading to the width of the text under it, unless the person opened it
+function fit(){
+  const style = getComputedStyle(paint), vertical = code.closest('.vertical'), kana = document.body.classList.contains('num-kana');
+  const ctx = fit.ctx ||= document.createElement('canvas').getContext('2d');
+  ctx.font = `${style.fontWeight} ${9 * u}px ${style.fontFamily}`;
+  const starts = new Map(), walker = document.createTreeWalker(paint, NodeFilter.SHOW_TEXT);
+  let off = 0;
+  for (let n; n = walker.nextNode(); off += n.length) {
+    const span = n.parentNode.closest('.yomi');
+    if (span && !starts.has(span)) starts.set(span, off);
+  }
+  if (opened.text !== code.value) opened = {text: code.value, keys: new Set()};
+  for (const [span, at] of starts) {
+    const natural = ctx.measureText(kana && span.dataset.alt || span.dataset.yomi).width + 6 * u, box = span.getBoundingClientRect();
+    const open = opened.keys.has(at), scale = open ? 1 : Math.min(1, Math.max(.35, (vertical ? box.height : box.width) / natural));
+    span.dataset.at = at;
+    span.dataset.w = natural * scale;
+    span.classList.toggle('open', open);
+    span.style.setProperty('--fit', scale);
+  }
+}
+// The text layer ignores the mouse, so a click is matched against where each reading is drawn
+code.addEventListener('click', e => {
+  if (code.selectionStart !== code.selectionEnd || document.body.classList.contains('no-yomi')) return;
+  const vertical = code.closest('.vertical'), genko = document.body.classList.contains('genko');
+  for (const span of paint.querySelectorAll('.yomi')) {
+    const box = span.getBoundingClientRect(), w = Number(span.dataset.w) || 0;
+    const near = vertical
+      ? e.clientX >= box.right - 6 * u && e.clientX <= box.right + 8 * u && Math.abs(e.clientY - (box.top + box.height / 2 - (genko ? 4 * u : 0))) <= w / 2 + 2 * u
+      : e.clientY >= box.top - 7 * u && e.clientY <= box.top + 5 * u && Math.abs(e.clientX - (box.left + box.width / 2 - (genko ? 4 * u : 0))) <= w / 2 + 2 * u;
+    if (!near) continue;
+    const at = Number(span.dataset.at);
+    opened.keys.has(at) ? opened.keys.delete(at) : opened.keys.add(at);
+    fitSig = '';
+    sync();
+    return;
+  }
+});
+
 addEventListener('resize', sync);
 code.addEventListener('scroll', sync);
 new ResizeObserver(sync).observe(code);
@@ -930,6 +1680,191 @@ code.addEventListener('keydown', e => {
 });
 $('run').addEventListener('click', run);
 
+/* ===== Drag and drop ===== */
+let carried = null; // the selected range being dragged from the editor
+const dropmark = $('dropmark');
+// Character boundaries as they were before anything was pushed aside, so the drop point stays steady
+let spots = null;
+function measureSpots(){
+  const sig = [code.value, u, document.body.className, !!code.closest('.vertical')].join('|');
+  if (spots?.sig === sig) return spots;
+  const {vertical, rect, lead, origin} = textLayout($('sel'));
+  let start = 0;
+  const lines = code.value.split('\n').map(line => {
+    const marks = [[start, 0]];
+    let at = start;
+    for (const c of line) {
+      const box = rect(at, at + c.length);
+      at += c.length;
+      marks.push([at, (vertical ? box.bottom - origin.top : box.right - origin.left) - lead]);
+    }
+    start += line.length + 1;
+    return marks;
+  });
+  return spots = {sig, lines};
+}
+// The text position closest to the pointer, and where its marker goes
+function dropSpot(e){
+  const {lines} = measureSpots();
+  const {vertical, lead, edge, across, shift, origin} = textLayout($('sel'));
+  const x = e.clientX - origin.left, y = e.clientY - origin.top;
+  const i = Math.max(0, Math.min(lines.length - 1, Math.floor(((vertical ? x : y) - edge) / across)));
+  const pointer = (vertical ? y : x) - lead + shift, marks = lines[i];
+  let k = 0;
+  while (k < marks.length - 1 && pointer >= (marks[k][1] + marks[k + 1][1]) / 2) k++;
+  const [at, offset] = marks[k];
+  const near = edge + i * across, cross = Math.min(near, near + across), size = Math.abs(across), along = lead + offset - shift - 1;
+  return {at, box: vertical ? {left: cross, top: along, width: size, height: 2} : {left: along, top: cross + 3, width: 2, height: size - 6}};
+}
+
+// Once the text is dropped, open up its place from nothing, pushing what follows out of the way
+let pushFrame = 0;
+function push(from, to){
+  cancelAnimationFrame(pushFrame);
+  const dropped = toFullWidth(code.value);
+  // Added lines cannot slide open inside a line, so they simply appear
+  if (code.value.slice(from, to).includes('\n') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const began = performance.now();
+  const wrap = () => {
+    const nodes = [], walker = document.createTreeWalker(paint, NodeFilter.SHOW_TEXT);
+    for (let n, off = 0; n = walker.nextNode(); off += n.length) nodes.push([n, off]);
+    const [first, i] = nodes.findLast(([, o]) => o <= from), [last, j] = nodes.findLast(([, o]) => o < to);
+    const range = document.createRange(), box = Object.assign(document.createElement('span'), {className: 'push'});
+    range.setStart(first, from - i);
+    range.setEnd(last, to - j);
+    // A word with its reading moves as one piece
+    const head = first.parentElement.closest('.yomi'), tail = last.parentElement.closest('.yomi');
+    if (head) range.setStartBefore(head);
+    if (tail) range.setEndAfter(tail);
+    box.append(range.extractContents());
+    range.insertNode(box);
+    return box;
+  };
+  const finish = () => {
+    const box = paint.querySelector('.push');
+    box?.replaceWith(...box.childNodes);
+    code.parentNode.classList.remove('parted');
+    drawRules();
+    drawSelection();
+  };
+  let full = null;
+  const frame = () => {
+    const t = Math.min(1, (performance.now() - began) / 220);
+    if (t === 1 || toFullWidth(code.value) !== dropped) { finish(); return; }
+    // The layer is redrawn whenever the selection changes, so wrap the text again if needed
+    const box = paint.querySelector('.push') || wrap();
+    if (full === null) {
+      const size = box.getBoundingClientRect();
+      full = code.closest('.vertical') ? size.height : size.width;
+    }
+    box.style.inlineSize = full * (1 - (1 - t) ** 3) + 'px';
+    drawRules();
+    pushFrame = requestAnimationFrame(frame);
+  };
+  code.parentNode.classList.add('parted'); // the highlight returns once the text is in place
+  frame();
+}
+function endDrag(){
+  dropmark.hidden = true;
+  code.parentNode.classList.remove('carrying');
+  spots = null;
+}
+// The preview that follows the pointer: the selected text with its colors, in the editor's writing direction
+function dragChip(from, to){
+  const chip = document.createElement('div');
+  chip.className = code.closest('.vertical') ? 'dragchip down' : 'dragchip';
+  chip.lang = 'ja';
+  const walker = document.createTreeWalker(paint, NodeFilter.SHOW_TEXT);
+  for (let n, off = 0; n = walker.nextNode(); off += n.length) {
+    const text = n.data.slice(Math.max(0, from - off), Math.max(0, to - off));
+    if (!text) continue;
+    const color = n.parentElement.closest('.name,.num,.str,.word,.end,.fn,.kw,.bool,.func,.note');
+    chip.append(Object.assign(document.createElement('span'), {className: color?.className || '', textContent: text}));
+  }
+  return chip;
+}
+code.addEventListener('dragstart', e => {
+  const from = code.selectionStart, to = code.selectionEnd;
+  if (from === to) return;
+  carried = {from, to, text: code.value.slice(from, to)};
+  e.dataTransfer.setData('text/plain', carried.text);
+  e.dataTransfer.effectAllowed = 'copyMove';
+  const chip = dragChip(from, to);
+  document.body.append(chip);
+  e.dataTransfer.setDragImage(chip, -12, -8);
+  setTimeout(() => chip.remove());
+  code.parentNode.classList.add('carrying');
+});
+code.addEventListener('dragover', e => {
+  if (composing || !e.dataTransfer.types.includes('text/plain')) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = !carried || e.ctrlKey || e.altKey ? 'copy' : 'move';
+  // Scroll when held near an edge
+  const view = code.getBoundingClientRect(), pull = (at, low, high) => at < low + 24 ? -12 : at > high - 24 ? 12 : 0;
+  code.scrollBy(pull(e.clientX, view.left, view.right), pull(e.clientY, view.top, view.bottom));
+  const {box} = dropSpot(e);
+  Object.assign(dropmark.style, {left: code.clientLeft + box.left + 'px', top: code.clientTop + box.top + 'px', width: box.width + 'px', height: box.height + 'px'});
+  dropmark.hidden = false;
+});
+code.addEventListener('dragleave', () => { dropmark.hidden = true; });
+code.addEventListener('dragend', () => { carried = null; endDrag(); });
+code.addEventListener('drop', e => {
+  const dropped = e.dataTransfer.getData('text/plain').replace(/\r\n?/g, '\n');
+  if (composing || !dropped) return;
+  // Do the edit here, so the text lands exactly where the marker was
+  e.preventDefault();
+  let {at} = dropSpot(e), from = at, to = at, text = dropped, begin = at;
+  const move = carried && !(e.ctrlKey || e.altKey);
+  if (move) {
+    if (at >= carried.from && at <= carried.to) { carried = null; endDrag(); return; }
+    const value = code.value;
+    if (at < carried.from) { to = carried.to; text = carried.text + value.slice(at, carried.from); }
+    else { from = carried.from; text = value.slice(carried.to, at) + carried.text; begin = at - carried.text.length; }
+  }
+  carried = null;
+  endDrag();
+  code.focus();
+  code.setSelectionRange(from, to);
+  if (!document.execCommand('insertText', false, text)) { code.setRangeText(text); code.dispatchEvent(new Event('input')); }
+  code.setSelectionRange(begin, begin + dropped.length);
+  refresh();
+  push(begin, begin + dropped.length);
+});
+
+/* Run menu and fullscreen output */
+const runmenu = $('runmenu'), runmore = $('runmore'), full = $('full');
+function showRunMenu(on){
+  runmenu.hidden = !on;
+  runmore.setAttribute('aria-expanded', on);
+}
+runmore.addEventListener('click', () => { $('settings').open = false; showRunMenu(runmenu.hidden); });
+$('run').addEventListener('click', () => showRunMenu(false));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.split')) showRunMenu(false); });
+document.querySelector('.split').addEventListener('focusout', e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) showRunMenu(false); });
+const behindFull = () => [...document.body.children].filter(e => e !== full && e.tagName !== 'SCRIPT');
+function runFull(){
+  showRunMenu(false);
+  behindFull().forEach(e => { e.inert = true; });
+  full.hidden = false;
+  $('fullclose').focus();
+  run();
+}
+function closeFull(){
+  full.hidden = true;
+  behindFull().forEach(e => { e.inert = false; });
+  runmore.focus();
+  // A question still waiting for an answer moves to the console
+  if (waiting) show();
+}
+$('runconsole').addEventListener('click', () => { showRunMenu(false); runmore.focus(); run(); });
+$('runfull').addEventListener('click', runFull);
+$('fullclose').addEventListener('click', closeFull);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.isComposing) return;
+  if (!full.hidden) closeFull();
+  else if (!runmenu.hidden) { showRunMenu(false); runmore.focus(); }
+});
+
 try { code.value = toFullWidth(localStorage.getItem('draft') || ''); } catch {}
 refresh();
 
@@ -949,6 +1884,9 @@ const MANUAL = [
 スコアを書く。`], [`スコアは１８です。
 スコアは２０です。`, 'Nothing is printed here, so every variable is listed.'], [`点数は７５です。
 もし点数が６０以上なら、「合格」を書く。`, 'Kanji names read like ordinary Japanese.']]},
+
+ {id: 'input', title: 'input', text: `
+  <p><code>「お名前」で名前を聞く。</code> shows a box in the console with お名前 as its placeholder. Type an answer and press Enter, and it is saved as 名前. <code>名前を聞く。</code> uses the name itself as the placeholder. A number you type is stored as a number, and anything else as text.</p>`},
 
  {id: 'values', title: 'values', text: `
   <p>There are five kinds of value.</p>
@@ -973,10 +1911,47 @@ const MANUAL = [
 ６割る２を書く。
 ０．１たす０．２を書く。`], [`１割る０を書く。`, 'Dividing by zero is an error, and the message says why.']]},
 
+ {id: 'casual', title: 'casual speech', text: `
+  <p>Polite and casual endings mean the same thing. <code>です。</code>, <code>だ。</code> and a bare <code>。</code> all end an assignment. <code>書きます</code>, <code>書く</code>, <code>書いて</code> and <code>書こう</code> all print, and so do the matching forms of <code>返す</code>, <code>受け取る</code> and <code>加える</code>. A function header can end in <code>とは、</code> or <code>って、</code>. A choice can use <code>なら、</code>, <code>たら、</code>, <code>れば、</code> or <code>だったら、</code>, and <code>そうでなければ、</code> or <code>じゃなければ、</code> for the other case.</p>
+  <p>You can drop を before a verb (<code>「あ」書く。</code>) and は before a value (<code>ゴウケイ０だ。</code>). Keep の and と between names, like <code>イとンのワリカン</code>, or they merge into one word.</p>
+  <p>When a name runs into a verb, only the verb's own kanji can start it: <code>辞書く</code> is <code>辞を書く</code>, because <code>辞書</code> + <code>く</code> would strand the く. Write <code>辞書かく</code> in hiragana to force <code>辞書</code> as the name. A <code>・</code> or space also separates a name from a verb. ※ is only for notes, and the program never reads it.</p>`,
+  examples: [[`スコア７５だ。
+もしスコアが６０以上だったら、「ごうかく」書く。
+じゃなければ、「ざんねん」書く。`], [`ワリカンって、キンガクと、ニンズウ受け取る。
+　キンガク割るニンズウ返す。
+ケッカは１２００と４のワリカンだ。
+ケッカ書く。`], [`辞は３だ。
+辞書は９だ。
+辞書く。
+辞書かく。`, '辞書く prints 辞 (３). 辞書かく prints 辞書 (９).']]},
+
+ {id: 'units', title: 'kanji numbers & units', text: `
+  <p>Numbers can be written in kanji: <code>千二百</code> and <code>一二〇〇</code> are both １２００. Number kanji alone are numbers, so they cannot be names.</p>
+  <p>A number can carry a unit. <b>Counters</b> like <code>４人</code>, <code>３匹</code>, <code>５枚</code> and <code>４つ</code> are ordinary numbers that say what is counted, and furigana shows the irregular reading (よにん, よっつ).</p>
+  <p><b>Convertible units</b> are defined with a rule: <code>１日は２４時間です。</code> After that <code>２４時間たす１</code> is <code>２５時間</code>. <code>たす</code> and <code>ひく</code> convert the right side to the left side's unit, so <code>１日たす６時間</code> is <code>１．２５日</code> but <code>６時間たす１日</code> is <code>３０時間</code>.</p>
+  <p><code>＜value＞ ＜unit＞にして</code> converts and gives a bare number. <code>＜value＞ ＜unit＞として</code> converts and keeps the unit. Put （ ） round a whole sum to cast it.</p>`,
+  examples: [[`ニンズウは４人です。
+ニンズウたす２を書く。`], [`１日は２４時間です。
+１時間は６０分です。
+ナガサは１日たす６時間です。
+ナガサを書く。
+（６時間たす１日）を書く。`, 'The left side decides the unit.'], [`１日は２４時間です。
+アは１日　時間にしてです。
+イは１日　時間としてです。
+アとイを書く。`, 'にして gives a bare number, として keeps the unit.'], [`カズは千二百です。
+ネンは二〇二四です。
+カズたすネンを書く。`]]},
+
  {id: 'join', title: 'joining text', text: `
   <p><code>と</code> joins values into one piece of text. Anything can be joined, numbers included. <code>たす</code> only adds numbers.</p>`,
   examples: [[`スコアは１８です。
 「スコアは」とスコアと「点」を書く。`]]},
+
+ {id: 'colors', title: 'colors', text: `
+  <p><code>青の「こんにちは」</code> shows a value in a color. Put the color and <code>の</code> in front of any piece, and each piece of a line can have its own: <code>青の「こんにちは」と赤の「！」を書く。</code> A piece with no color keeps the console's normal one.</p>
+  <p>The colors are <code>赤</code> <code>青</code> <code>緑</code> <code>黄色</code> <code>紫</code> <code>橙</code> <code>ピンク</code> <code>茶色</code> <code>灰色</code> <code>白</code> <code>黒</code>. Dark and light themes each get a version that stays readable, so <code>黒</code> is the normal text color and <code>白</code> shows as light gray on the light theme. <code>赤い</code>, <code>青い</code>, <code>黄色い</code>, <code>白い</code>, <code>黒い</code> and <code>茶色い</code> work without の, like <code>青い「こんにちは」</code>.</p>
+  <p>For an exact shade, <code>１３と２５５と０の色</code> makes a color from red, green and blue, each a whole number from ０ to ２５５. Put it in （ ） in front of a piece: <code>（１３と２５５と０の色）の「こんにちは」</code>. A color can be stored in a variable and used again, like <code>ミドリの「こんにちは」</code>. A color covers the one value after it, so put a calculation in （ ）: <code>赤の（１たす２）</code>. If you have a variable named like a color, such as <code>赤</code>, the variable wins.</p>`,
+  examples: [[`青の「こんにちは」と赤の「！」を書く。`], [`ミドリは１３と２５５と０の色です。\nミドリの「こんにちは」と赤の「！」を書く。`], [`（２５５と１４０と０の色）の「こんにちは」を書く。`], [`ナマエは「ヤマダ」です。\n「ようこそ、」と緑のナマエと「さん」を書く。`]]},
 
  {id: 'lists', title: 'lists', text: `
   <p>Join values with <code>、</code> to make a list. <code>リストの２番目</code> is one item (counting from １), <code>リストの数</code> is how many items there are, <code>リストに４を加える。</code> adds to the end, and <code>リストの２番目は９です。</code> replaces an item.</p>
@@ -1037,6 +2012,20 @@ const MANUAL = [
 スコアは１８です。　※ ここもコメント
 スコアを書く。`]]},
 
+ {id: 'loops', title: 'repeating', text: `
+  <p><code>３回繰り返す、</code> runs the lines under it that many times. Indent the lines to repeat, like a もし block, or write one on the same line. <code>くり返す</code>, <code>くりかえす</code> and <code>繰り返して</code> work too, and the number can be a variable or a calculation in （ ）.</p>
+  <p><code>１から５</code> is the list １、２、３、４、５, and <code>５から１</code> counts down. A counter is a それぞれ over one: <code>１から５のそれぞれをカズとして、</code> runs its lines once for each number, with カズ set to it. <code>１から５まで</code> works too.</p>
+  <p>A loop repeats at most １００００ times, and a whole program at most ２００００ steps in total, so a mistake cannot freeze the page.</p>`,
+  examples: [[`３回繰り返す、\n　「こんにちは」を書く。`], [`１から５のそれぞれをカズとして、\n　カズを書く。`], [`ゴウケイは０です。\n１から１０のそれぞれをカズとして、\n　ゴウケイはゴウケイたすカズです。\nゴウケイを書く。`, 'Adds １ to １０.'], [`５から１のそれぞれをカズとして、\n　カズを書く。\n「はっしゃ」を書く。`, 'Counting down.']]},
+
+ {id: 'length', title: 'text length', text: `
+  <p><code>「こんにちは」の文字数</code> is how many characters a text has (もじすう works too). It is a number, so it can be used anywhere a number can. Put a joined text in （ ） first, like <code>（「あ」と「い」）の文字数</code>. For how many items a list has, use <code>リストの数</code>.</p>`,
+  examples: [[`「こんにちは」の文字数を書く。`], [`ナマエは「ヤマダタロウ」です。\n「ナマエは」とナマエの文字数と「文字」を書く。`], [`ナマエは「ヤマダ」です。\nもしナマエの文字数が３以上なら、「ながい」を書く。`]]},
+
+ {id: 'random', title: 'random numbers', text: `
+  <p><code>１から６の乱数</code> is a random whole number from １ to ６, both ends included (らんすう and ランダム work too, and so does <code>１から６までの乱数</code>). Each run gives new numbers, but if the program asks a question with <code>聞く</code> the numbers stay the same while you answer.</p>`,
+  examples: [[`サイコロは１から６の乱数です。\nサイコロを書く。`], [`５回繰り返す、\n　１から６の乱数を書く。`, 'Five dice rolls.'], [`ヒミツは１から１０の乱数です。\n「１から１０の数字を当ててください」を書く。\n「あなたの数は」でスウジを聞く。\nもしスウジがヒミツなら、「あたり」を書く。\nそうでなければ、「ざんねん、」とヒミツと「でした」を書く。`, 'A guessing game.']]},
+
  {id: 'editor', title: 'editor tips', text: `
   <ul>
    <li>Digits, letters and spaces become full-width as you type (not while a Japanese conversion is open).</li>
@@ -1044,6 +2033,7 @@ const MANUAL = [
    <li><kbd>Tab</kbd> adds a level and <kbd>Shift + Tab</kbd> removes one. With several lines selected, they all move.</li>
    <li><kbd>ctrl / ⌘ + Enter</kbd> runs the program.</li>
    <li>Function names are colored orange, so you can tell them from variables.</li>
+   <li>Furigana is added to kanji automatically while you type (not during a Japanese conversion). Digits show how to read them aloud, and kanji numerals such as <code>十二</code> show digits; turn on <b>numerals as かな</b> to see their reading instead.</li>
    <li>Your program is saved in this browser as you type.</li>
    <li>settings: furigana on or off, 原稿用紙 manuscript paper, vertical writing, text scale, font and theme.</li>
   </ul>`},
@@ -1052,13 +2042,20 @@ const MANUAL = [
   <table>${[
    ['～は～です。', 'set a variable'],
    ['～を書く。', 'print (かく, 書きます, かきます)'],
+   ['～で～を聞く。', 'ask for input, with a placeholder (きく, 聞きます, ききます)'],
    ['と', 'join values into text'],
+   ['青の「…」', 'show a value in a color (赤 青 緑 黄色 紫 橙 ピンク 茶色 灰色 白 黒, or a color you stored)'],
+   ['～と～と～の色', 'make a color from red, green and blue, each ０ to ２５５. put it in （ ） before の'],
    ['、', 'make a list'],
    ['空 / から', 'the empty list'],
    ['～の２番目 (ばんめ)', 'one item of a list, counting from １'],
    ['～の数 (かず)', 'how many items a list has'],
    ['～に～を加える。', 'add to the end of a list (くわえる, 加えます, くわえます)'],
    ['もし～なら、', 'run the lines below only when the condition is true'],
+   ['～回繰り返す、', 'repeat the lines below that many times (くり返す, くりかえす, 繰り返して)'],
+   ['～から～', 'a list of whole numbers, like １から５. ５から１ counts down'],
+   ['～の文字数 (もじすう)', 'how many characters a text has'],
+   ['～から～の乱数 (らんすう, ランダム)', 'a random whole number, both ends included'],
    ['そうでなければ、', 'otherwise, straight after a もし block'],
    ['が', 'compare: equal, or with 以上 (いじょう), 以下 (いか), より大きい (よりおおきい), より小さい (よりちいさい)'],
    ['真 / 偽', 'true / false (しん, ぎ)'],
@@ -1108,7 +2105,8 @@ function buildManual(){
     for (const [sample, caption] of s.examples || []) {
       const text = toFullWidth(sample), box = el('div', {className: 'example'});
       if (caption) box.append(el('p', {className: 'cap', textContent: caption}));
-      const out = el('pre', {className: 'exout', lang: 'ja', textContent: runProgram(text)});
+      const out = el('pre', {className: 'exout', lang: 'ja'});
+      inkLine(out, runProgram(text));
       const tryIt = el('button', {type: 'button', className: 'try', textContent: 'try it'});
       tryIt.addEventListener('click', () => tryExample(text));
       box.append(el('pre', {className: 'ex', lang: 'ja'}, highlight(text)), el('div', {className: 'exfoot'}));
@@ -1157,7 +2155,7 @@ function setFurigana(on){
   $('yomi').checked = on;
   sync();
 }
-document.fonts.ready.then(sync);
+document.fonts.ready.then(() => { fitSig = ''; sync(); });
 // An empty theme follows the device
 function setTheme(theme){
   if (theme) document.documentElement.dataset.theme = theme;
@@ -1194,7 +2192,7 @@ function setFont(font){
 }
 $('font').addEventListener('change', e => { setFont(e.target.value); save('font', e.target.value); });
 // Web fonts arrive late, so line things up again once they do
-document.fonts.addEventListener('loadingdone', sync);
+document.fonts.addEventListener('loadingdone', () => { fitSig = ''; sync(); });
 setFont(load('font') || '');
 $('dir').addEventListener('change', e => { setVertical(e.target.checked); save('vertical', e.target.checked ? '1' : ''); });
 $('yomi').addEventListener('change', e => { setFurigana(e.target.checked); save('furigana', e.target.checked ? '' : 'off'); });
@@ -1202,6 +2200,14 @@ $('theme').addEventListener('change', e => { setTheme(e.target.value); save('the
 setVertical(load('vertical') === '1');
 setFurigana(load('furigana') !== 'off');
 setTheme(load('theme') || '');
+
+function setNumKana(on){
+  document.body.classList.toggle('num-kana', on);
+  $('numk').checked = on;
+  sync();
+}
+$('numk').addEventListener('change', e => { setNumKana(e.target.checked); save('numkana', e.target.checked ? '1' : ''); });
+setNumKana(load('numkana') === '1');
 
 // Close the panel on an outside click or Escape
 const settings = $('settings');
