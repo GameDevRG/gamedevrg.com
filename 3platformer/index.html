@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
 <title>geometry dash 3d platformer</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#6e6764;font-family:system-ui,sans-serif}
+  html,body{margin:0;height:100%;overflow:hidden;background:#6e6764;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:700}
   canvas{display:block;touch-action:none}
   #help{position:fixed;left:8px;bottom:8px}
   body.editing #help{display:none}
-  button{font:700 19px 'Bai Jamjuree',system-ui,sans-serif;color:#000;background:#fff;border:0;cursor:pointer;touch-action:manipulation}
+  button{font:700 19px 'Chakra Petch',system-ui,sans-serif;color:#000;background:#fff;border:0;cursor:pointer;touch-action:manipulation}
   button[aria-pressed="true"]{background:#3dff24}
   #mode{position:fixed;left:12px;top:16px;width:171px;height:33px;z-index:1}
   #panel{position:fixed;left:0;right:0;bottom:0;z-index:1;display:none;gap:12px;height:193px;padding:15px 19px 18px 12px;box-sizing:border-box;background:rgba(40,55,70,.68)}
@@ -25,11 +25,159 @@
   #slots button[aria-pressed="true"]{border:4px solid #3dff24;padding:0;background:rgba(61,255,36,.15)}
   #slots button:disabled{cursor:default}
   #slots canvas{display:block;width:100%;height:100%;cursor:pointer}
+  body{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .touchui{display:none;position:fixed;z-index:2;touch-action:none}
+  body.touch .touchui{display:block}
+  #stick{left:calc(18px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:3px solid #fff;background:rgba(15,30,45,.4)}
+  #knob{position:absolute;left:33px;top:33px;width:48px;height:48px;border-radius:50%;background:#fff;pointer-events:none}
+  #jump{right:calc(18px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;opacity:.85}
+  #retry{right:calc(12px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));height:33px;padding:0 12px}
+  body.editing #jump,body.editing #retry,body:not(.touch) .height{display:none}
+  body.editing #stick{bottom:calc(var(--panel,0px) + 8px);transform:scale(.8);transform-origin:left bottom}
+  body.touch #help{left:50%;top:0;bottom:auto;transform:translateX(-50%);font-size:11px;white-space:nowrap;pointer-events:none}
+  #mode{margin-top:env(safe-area-inset-top)}
+  body.touch #mode{width:96px;height:40px}
+
+  /* GD-style skin */
+  button,#help,#opts h2,#opts h3{color:#fff;letter-spacing:.03em;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,.7px .7px 0 #000,-.7px .7px 0 #000,.7px -.7px 0 #000,-.7px -.7px 0 #000}
+  #help{font-size:18px;left:14px;bottom:12px}
+  button{background:linear-gradient(#a6f53a,#43b81c);border:3px solid #000;border-radius:12px;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -5px 0 rgba(0,0,0,.2),0 4px 0 rgba(0,0,0,.35)}
+  button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  button[aria-pressed="true"]{background:linear-gradient(#ffe94a,#ff9d0a)}
+  [data-mode],#swipe,#rotate,.height,#retry{background:linear-gradient(#5fe0ff,#1479e0)}
+  [data-mode="delete"][aria-pressed="true"]{background:linear-gradient(#ff7a6a,#d61f1f)}
+  #mode,#jump{font-size:22px}
+  body.editing #panel{background:linear-gradient(rgba(20,70,160,.94),rgba(8,28,76,.96));border-top:3px solid #fff;box-shadow:0 -3px 0 #000}
+  #slots{background:rgba(0,0,0,.35);border:3px solid #000;border-radius:14px;grid-template-columns:repeat(7,63px);padding:4px}
+  #slots button{background:linear-gradient(#8a9bb8,#4d5c7c);border:3px solid #000;border-radius:10px;padding:2px}
+  #slots button[aria-pressed="true"]{background:linear-gradient(#b8ff6a,#3fb51c);border:3px solid #fff;padding:2px;box-shadow:0 0 0 3px #000}
+  #slots button:disabled{display:none}
+  #stick{border:4px solid #fff;box-shadow:0 0 0 3px #000,inset 0 0 0 3px #000}
+  #knob{left:32px;top:32px;background:linear-gradient(#5fe0ff,#1479e0);border:3px solid #000}
+  #jump{border-radius:50%;border-width:4px;opacity:.95}
+  body.touch #help{left:50%;bottom:auto;top:2px;font-size:11px}
+  @media (max-width:600px){ body.touch #help{display:none} }
+
+  /* square corners, bevels lit from the top left */
+  button,#slots,#slots button,#stick,#knob,#jump{border-radius:0}
+  button,#slots button,#slots button[aria-pressed="true"],#knob{border:4px solid;border-color:rgba(255,255,255,.7) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.7);box-shadow:0 0 0 3px #000,5px 5px 0 3px rgba(0,0,0,.35);padding-top:0;padding-bottom:0}
+  #slots button,#slots button[aria-pressed="true"]{padding:1px}
+  #slots button[aria-pressed="true"]{box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
+  #slots{padding:8px;border-color:rgba(0,0,0,.6) rgba(255,255,255,.35) rgba(255,255,255,.35) rgba(0,0,0,.6)}
+
+  /* bigger UI */
+  #mode,#retry,#jump,#stick,#help{zoom:1.2}
+  body.editing #stick{bottom:calc(var(--panel,0px) / 1.2 + 8px)}
+  #panel button{box-shadow:0 0 0 3px #000}
+  #slots button[aria-pressed="true"]{background:linear-gradient(#2c354a,#1b2233);border-color:rgba(0,0,0,.55) rgba(255,255,255,.3) rgba(255,255,255,.3) rgba(0,0,0,.55);box-shadow:0 0 0 3px #000}
+  button{box-shadow:0 0 0 3px #000,0 0 0 5px #fff,5px 5px 0 5px rgba(0,0,0,.35)}
+  #panel button,#slots button[aria-pressed="true"]{box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+  #panel #slots{gap:12px}
+  /* roomier editor panel */
+  body.editing #panel{height:auto;min-height:232px;gap:26px;padding:22px 26px}
+  #panel .col{gap:18px}
+  #modes{width:170px}
+  #actions{width:130px}
+  #panel #slots{gap:16px;padding:16px}
+  body.editing #panel{background:linear-gradient(rgba(20,70,160,.5),rgba(8,28,76,.65));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  button,#knob{background-origin:border-box !important;-webkit-tap-highlight-color:transparent}
+  /* edit mode pad */
+  #editpad{display:none;flex:1;flex-wrap:wrap;gap:30px;justify-content:center;align-items:center}
+  #panel[data-mode="edit"] #editpad{display:flex}
+  #panel[data-mode="edit"] #slots{display:none}
+  #arrows{display:grid;grid-template-columns:repeat(4,52px);grid-template-rows:repeat(3,52px);gap:6px;place-items:center}
+  #arrows .f{grid-area:1/2} #arrows .l{grid-area:2/1} #stepnow{grid-area:2/2;color:#fff;font-size:22px} #arrows .r{grid-area:2/3} #arrows .b{grid-area:3/2}
+  #arrows .lift{grid-area:1/4;width:46px;height:46px} #arrows .down{grid-area:3/4}
+  #editpad .arrow{background:none;border:0;box-shadow:none;padding:0;width:52px;height:52px}
+  .arrow svg{width:100%;height:100%;display:block;fill:#7ade2c;stroke:#fff;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 1px #000)}
+  #units,#ops{display:grid;gap:14px;grid-auto-rows:56px}
+  #units{grid-template-columns:repeat(4,62px)} #ops{grid-template-columns:repeat(3,62px)}
+  #units button{background:#999}
+  #units button[aria-pressed="true"]{background:#28e6e6}
+  #ops button{background:#7ade2c;font-size:26px}
+  #arrows{display:block;position:relative;width:180px;height:180px}
+  #arrows canvas{width:100%;height:100%;cursor:pointer}
+  #stepnow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000}
+  #arrows{flex:none;width:156px;height:156px}
+  #editpad{gap:20px;min-width:0}
+  #ops button:disabled,#rotate:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+  #box{position:fixed;z-index:1;display:none;border:2px dashed #fff;background:rgba(255,230,0,.18);pointer-events:none}
+  #arrows{width:176px;height:176px;box-sizing:border-box;background:rgba(0,0,0,.35);border:3px solid;border-color:rgba(0,0,0,.6) rgba(255,255,255,.35) rgba(255,255,255,.35) rgba(0,0,0,.6)}
+  #arrows canvas{display:block}
+  #stepnow{color:#fff;font-size:24px;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,.7px .7px 0 #000,-.7px .7px 0 #000,.7px -.7px 0 #000,-.7px -.7px 0 #000}
+  #editpad{box-sizing:border-box;padding:16px;background:rgba(0,0,0,.35);border:3px solid;border-color:rgba(0,0,0,.6) rgba(255,255,255,.35) rgba(255,255,255,.35) rgba(0,0,0,.6)}
+  /* compact desktop panel: edit mode stays on one row */
+  @media (min-width:1001px) and (min-height:501px){
+    body.editing #panel{min-height:0;gap:16px;padding:16px}
+    #panel .col{gap:14px}
+    #modes{width:140px} #actions{width:120px}
+    #panel #slots{grid-template-columns:repeat(7,60px);grid-auto-rows:60px;gap:12px;padding:12px}
+    #editpad{flex-wrap:nowrap;gap:16px;padding:10px}
+    #arrows{width:148px;height:148px}
+    #units,#ops{gap:10px;grid-auto-rows:48px}
+    #units{grid-template-columns:repeat(4,52px)} #ops{grid-template-columns:repeat(3,52px)}
+  }
+  #optbtn{position:fixed;right:14px;top:16px;height:40px;padding:0 16px;z-index:1;display:none}
+  body.editing #optbtn{display:block}
+  #opts,#opts .pop{color:#fff;margin:auto;width:min(460px,92vw);max-height:90%;box-sizing:border-box;padding:22px 24px;border:4px solid;border-color:rgba(255,255,255,.7) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.7);box-shadow:0 0 0 3px #000,0 0 0 5px #fff;text-align:center;background:linear-gradient(rgba(20,70,160,.5),rgba(8,28,76,.65)) border-box;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;overflow:auto;touch-action:pan-y}
+  #opts::backdrop,#opts .pop::backdrop{background:transparent}
+  #opts h2{margin:0 0 8px;font-size:24px}
+  #opts h3{margin:22px 0 12px;font-size:17px}
+  #opts .row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:4px}
+  #opts .row button{width:44px;height:40px;font-size:15px}
+  #opts .row button[aria-pressed="true"]{outline:4px solid #3dff24;outline-offset:5px}
+  #opts .pick{height:44px;min-width:130px;margin:18px 8px 0}
+  #opts .pop{width:min(360px,88vw)}
+  #opts .pop h3{margin-top:0}
+  #opts .close{margin-top:22px;height:40px;min-width:120px}
+  #opts .done{margin-top:30px;width:100%;height:44px}
+  /* golden title: gradient letters with a thin black outline */
+  #opts h2{font-size:32px;line-height:1.3;background:linear-gradient(#ff9d0a 25%,#ffee55 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+    filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}
+  /* phones and small windows: every mobile rule lives here */
+  @media (max-width:1000px),(max-height:500px){
+    #mode,#retry,#jump,#stick,#help{zoom:1}
+    body.touch #mode,#mode,#optbtn,#retry{top:10px;height:40px;font-size:17px}
+    #mode{left:calc(10px + env(safe-area-inset-left));width:88px}
+    body.touch #mode{width:88px}
+    #optbtn,#retry{right:calc(10px + env(safe-area-inset-right));margin-top:env(safe-area-inset-top)}
+    body.editing #stick{bottom:calc(var(--panel,0px) + 10px);transform:scale(.7)}
+
+    body.editing #panel{flex-wrap:wrap;height:auto;min-height:0;gap:10px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+    #panel #slots,#panel[data-mode="edit"] #editpad{order:-1;flex:none;width:100%;box-sizing:border-box;overflow-x:auto;touch-action:pan-x}
+    #panel #slots{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,52px);grid-auto-columns:52px;justify-content:safe center;gap:10px;padding:8px}
+    #panel[data-mode="edit"] #slots{display:none}
+    #slots button{height:52px;touch-action:pan-x}
+    #panel[data-mode="edit"] #editpad{flex-wrap:nowrap;justify-content:safe center;gap:8px;padding:6px}
+    #arrows{width:108px;height:108px}
+    #stepnow{font-size:16px}
+    #units,#ops{gap:6px;grid-auto-rows:34px}
+    #units{grid-template-columns:repeat(4,34px)} #ops{grid-template-columns:repeat(2,34px)}
+    #units button,#ops button{font-size:14px}
+    #panel .col{flex-direction:row;width:auto;flex:1 1 0;gap:8px}
+    #panel .col button{flex:1;min-width:0;min-height:40px;padding:0 2px;font-size:14px}
+    #modes,#actions{flex-basis:100% !important}
+  }
+  /* wide but short (phone on its side): modes and actions share one row */
+  @media (max-height:500px) and (min-width:600px){ #modes,#actions{flex-basis:0 !important} }
 </style>
 </head>
 <body>
 <div id="help">3d platformer test, fanmade gd game, not official</div>
 <button id="mode">edit</button>
+<div id="stick" class="touchui"><div id="knob"></div></div>
+<button id="jump" class="touchui">jump</button>
+<button id="retry" class="touchui">retry</button>
+<button id="optbtn">level options</button>
+<dialog id="opts" aria-label="level options">
+  <h2>level options</h2>
+  <button class="pick" data-pop="sky">sky</button>
+  <dialog class="pop" aria-label="sky colour"><h3>sky colour</h3><div class="row" data-opt="sky"></div><button class="close">back</button></dialog>
+  <button class="pick" data-pop="ground">ground</button>
+  <dialog class="pop" aria-label="ground colour"><h3>ground colour</h3><div class="row" data-opt="ground"></div><button class="close">back</button></dialog>
+  <h3>move speed</h3><div class="row" data-opt="speed"></div>
+  <button class="done">done</button>
+</dialog>
 <div id="panel">
   <div class="col" id="modes">
     <button data-mode="build" aria-pressed="true">build</button>
@@ -47,18 +195,25 @@
     <button data-tool="blue" title="blue orb (9)" aria-label="blue orb (9)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
     <button data-tool="spawn" title="spawn point (0)" aria-label="spawn point (0)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
     <button data-tool="checkpoint" title="checkpoint" aria-label="checkpoint" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
-    <button disabled aria-label="empty slot"></button>
-    <button disabled aria-label="empty slot"></button>
-    <button disabled aria-label="empty slot"></button>
-    <button disabled aria-label="empty slot"></button>
+    <button data-tool="padYellow" title="yellow pad" aria-label="yellow pad" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="padPink" title="pink pad" aria-label="pink pad" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="padRed" title="red pad" aria-label="red pad" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="padBlue" title="blue pad" aria-label="blue pad" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
     <button disabled aria-label="empty slot"></button>
     <button disabled aria-label="empty slot"></button>
     <button disabled aria-label="empty slot"></button>
     <button disabled aria-label="empty slot"></button>
   </div>
+  <div id="editpad">
+    <div id="arrows"><canvas width="360" height="360" aria-label="move arrows"></canvas><b id="stepnow">1</b></div>
+    <div id="units"><button data-step="10" aria-pressed="false">10</button><button data-step="5" aria-pressed="false">5</button><button data-step="1" aria-pressed="true">1</button><button data-step="0.1" aria-pressed="false">0.1</button><button data-step="0.5" aria-pressed="false">1/2</button><button data-step="0.25" aria-pressed="false">1/4</button><button data-step="0.125" aria-pressed="false">1/8</button></div>
+    <div id="ops"><button disabled data-op="fh" title="flip sideways" aria-label="flip sideways">⇔</button><button disabled data-op="fv" title="flip upside down" aria-label="flip upside down">⇕</button><button disabled data-op="cw" title="rotate right" aria-label="rotate right">↻</button><button disabled data-op="ccw" title="rotate left" aria-label="rotate left">↺</button><button disabled data-op="x" title="tip on x" aria-label="tip on x">↻x</button><button disabled data-op="z" title="tip on z" aria-label="tip on z">↻z</button></div>
+  </div>
   <div class="col" id="actions">
     <button id="swipe" aria-pressed="false">swipe</button>
     <button id="rotate">rotate</button>
+    <button class="height" data-lift="1">higher</button>
+    <button class="height" data-lift="-1">lower</button>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -137,19 +292,19 @@ const sideSkin = blockSkin(false), topSkin = blockSkin(true);
 // what a block shows behind itself: the floor (or sky) painted fresh, so
 // there are no shadows, faces or anything else in it
 const behind = new THREE.ShaderMaterial({
-  uniforms: {tile:{value:tile}, skyMap:{value:skyTex}},
+  uniforms: {tile:{value:tile}, skyMap:{value:skyTex}, tint:{value:ground.material.color}},
   polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4,
   vertexShader: `varying vec3 world;
     void main(){
       world = (modelMatrix * vec4(position, 1.0)).xyz;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`,
-  fragmentShader: `uniform sampler2D tile, skyMap; varying vec3 world;
+  fragmentShader: `uniform sampler2D tile, skyMap; uniform vec3 tint; varying vec3 world;
     void main(){
       vec3 ray = normalize(world - cameraPosition);
       vec3 hit = cameraPosition - ray * (cameraPosition.y / min(ray.y, -0.001));
       vec2 uv = vec2(hit.x + ${HALF.toFixed(2)}, ${HALF.toFixed(2)} - hit.z) / ${SIZE.toFixed(2)};
-      vec3 ground = texture2D(tile, uv).rgb * 0.70;   // same brightness as the lit floor
+      vec3 ground = texture2D(tile, uv).rgb * tint * 1.05;   // same brightness as the lit floor
       vec3 above = texture2D(skyMap, vec2(0.5, 1.0 - acos(ray.y)/3.14159265)).rgb;
       bool onFloor = ray.y < 0.0 && max(abs(hit.x), abs(hit.z)) < ${HALF.toFixed(2)};
       gl_FragColor = vec4(onFloor ? ground : above, 1.0);
@@ -238,6 +393,14 @@ for(const orb of Object.values(ORBS)){
 }
 const orbGeo = new THREE.SphereGeometry(SIZE*.36, 16, 12);
 const unseen = new THREE.MeshBasicMaterial({visible:false});   // only for editor clicks
+// jump pads: fire on touch. rise = launch height in blocks
+const PADS = {padYellow:{rise:4.4, color:0xffee22}, padPink:{rise:1.8, color:0xff55ee},
+  padRed:{rise:6.9, color:0xff4422}, padBlue:{color:0x33e6ff}};
+const padBox = new THREE.BoxGeometry(SIZE, SIZE*.2, SIZE); padBox.translate(0, -SIZE*.4, 0);
+const padDome = new THREE.SphereGeometry(SIZE*.42, 24, 8, 0, Math.PI*2, 0, Math.PI/2); padDome.scale(1, .4, 1);
+const padRing = new THREE.TorusGeometry(SIZE*.43, SIZE*.025, 8, 32); padRing.rotateX(Math.PI/2);
+const pads = [];
+let lastPad = null;   // so one touch launches once
 const orbs = [];
 // checkpoints: touch one and you respawn there
 const gemGeo = new THREE.OctahedronGeometry(SIZE*.34);
@@ -249,7 +412,7 @@ let checkpoint = null;   // the one you'll respawn at: {mesh, i, j, k, gravity}
 function newSquare(b){   // start a square somewhere around its orb
   b.angle = Math.random()*Math.PI*2; b.lean = (Math.random()-.5)*1.4;
   b.far = SIZE*(.3 + Math.random()*.45); b.size = SIZE*(.04 + Math.pow(Math.random(),2)*.13);
-  b.age = 0; b.life = .5 + Math.random()*.9;
+  b.age = 0; b.life = .35 + Math.random()*.6;
 }
 function makeOrb(type){
   const mesh = new THREE.Mesh(orbGeo, unseen);
@@ -257,7 +420,7 @@ function makeOrb(type){
   face.raycast = ()=>{}; mesh.add(face);
   const squares = Array.from({length:18}, (_,n)=>{
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({color:ORBS[type].bits[n%2],
-      transparent:true, depthWrite:false}));
+      transparent:true, depthWrite:false, opacity:.45, blending:THREE.AdditiveBlending}));   // glows into what's behind
     sprite.raycast = ()=>{}; mesh.add(sprite);
     const b = {sprite}; newSquare(b); b.age = Math.random()*b.life;
     return b;
@@ -290,34 +453,64 @@ function updateOrbs(dt){
   }
   for(const o of orbs){
     const {face, squares} = o.anim;
-    face.scale.setScalar(SIZE*(1 + Math.sin(orbClock*7)*.05));
+    o.pulse = Math.max(0, (o.pulse || 0) - dt/.3);   // a click swells the orb, then it settles
+    face.scale.setScalar(SIZE*(1 + Math.sin(orbClock*7)*.05 + .7*o.pulse*o.pulse));
     for(const b of squares){
-      b.age += dt; b.angle += dt*.9;
+      b.age += dt; b.angle += dt*5;
+      b.sprite.material.rotation = b.angle;   // each square turns as it circles
       if(b.age >= b.life) newSquare(b);
       const t = b.age/b.life, far = b.far*(1 - t*.35);   // swirl inward
       b.sprite.position.set(Math.cos(b.angle)*far, Math.sin(b.angle)*far*Math.cos(b.lean),
                             Math.sin(b.angle)*far*Math.sin(b.lean));
       b.sprite.scale.set(b.size, b.size, 1);
-      b.sprite.material.opacity = Math.min(1, Math.sin(t*Math.PI)*1.8);
+      b.sprite.material.opacity = Math.sin(t*Math.PI)*.45;   // soft fade in and out
     }
   }
 }
 
 // the level. i,j = floor cell (the low end of a slope), k = height in blocks
 const level = new Map();
+// which way a spike or pad points (0 = up)
+const UPS = [[0,1,0],[0,0,1],[0,-1,0],[0,0,-1],[1,0,0],[-1,0,0]].map(v=>new THREE.Vector3(...v));
+const AXES = {x:new THREE.Vector3(1,0,0), y:new THREE.Vector3(0,1,0), z:new THREE.Vector3(0,0,1)};
+const tiltable = t=>t === 'spike' || !!PADS[t];
+const turned = (up, axis)=>{
+  const v = UPS[up].clone().applyAxisAngle(AXES[axis], Math.PI/2).round();
+  return UPS.findIndex(u=>u.distanceTo(v) < .1);
+};
+let upTurn = 0;
 const blocks = [], spikes = [], slopes = [];   // used by collision and drawing
 const taken = new Map();                       // cell -> object in it
 const pickable = [];              // used by editor clicks
+// z-fighting fix: an object that overlaps earlier ones is drawn a hair larger than them,
+// so two faces never sit at exactly the same depth
+function separate(){
+  const near = new Map();   // whole-block bucket -> [object, rank]
+  for(const o of level.values()){
+    const at = [o.i,o.j,o.k].map(Math.floor);
+    let rank = 0;
+    for(const x of [-1,0,1]) for(const y of [-1,0,1]) for(const z of [-1,0,1])
+      for(const [p, r] of near.get([at[0]+x, at[1]+y, at[2]+z].join()) || [])
+        if(Math.abs(p.i-o.i) < .999 && Math.abs(p.j-o.j) < .999 && Math.abs(p.k-o.k) < .999) rank = Math.max(rank, r+1);
+    const key = at.join();
+    if(!near.has(key)) near.set(key, []);
+    near.get(key).push([o, rank]);
+    for(const mesh of [o.mesh, o.solid]) if(mesh) mesh.scale.setScalar(1 + rank*.0015);
+  }
+}
 function refresh(){
+  separate();
   blocks.length = spikes.length = slopes.length = pickable.length = 0;
   taken.clear();
   orbs.length = 0;
+  pads.length = 0;
   checkpoints.length = 0;
   for(const o of level.values()){
     pickable.push(o.mesh);
     const m = o.mesh.position;
     for(const c of cellsOf(o.type,o.i,o.j,o.k,o.dir)) taken.set(c.join(), o);
     if(o.type === 'checkpoint'){ checkpoints.push(o); continue; }
+    if(PADS[o.type]){ pads.push(o); continue; }
     if(ORBS[o.type]){
       orbs.push({type:o.type, pos:m, anim:o.anim});
       continue;
@@ -329,18 +522,23 @@ function refresh(){
       continue;
     }
     if(o.type === 'block') blocks.push({mesh:o.mesh, x:m.x, z:m.z, bottom:o.k*SIZE, top:(o.k+1)*SIZE});
-    else spikes.push(m);
+    else { m.face = UPS[o.up]; o.mesh.quaternion.setFromUnitVectors(AXES.y, m.face); spikes.push(m); }
+  }
+  for(const o of pads){   // a pad with a block only above it hangs from the ceiling
+    const at = d=>(taken.get([o.i,o.j,o.k+d].join()) || {}).type === 'block';
+    o.hang = o.k > 0 && at(1) && !at(-1);
+    o.face = o.hang && !o.up ? UPS[2] : UPS[o.up];
+    o.mesh.quaternion.setFromUnitVectors(AXES.y, o.face);
   }
 }
+const round3 = v=>Math.round(v*1000)/1000;
 function cellsOf(type,i,j,k,dir){
-  return Array.from({length:lengthOf(type) || 1}, (_,n)=>[i+DIRS[dir][0]*n, j+DIRS[dir][1]*n, k]);
+  return Array.from({length:lengthOf(type) || 1}, (_,n)=>[i+DIRS[dir][0]*n, j+DIRS[dir][1]*n, k].map(round3));
 }
-function removeAt(i,j,k){
-  const o = taken.get([i,j,k].join());
-  if(!o) return;
-  const key = [o.i,o.j,o.k].join();
+function remove(o){
+  if(!level.delete(o)) return;
   scene.remove(o.mesh); if(o.solid) scene.remove(o.solid);
-  level.delete(key); refresh();
+  refresh();
 }
 function buildModel(type){
   const o = {};
@@ -357,7 +555,13 @@ function buildModel(type){
     o.anim = o.mesh.userData.anim;
     return o;
   }
-  if(ORBS[type]){
+  if(PADS[type]){
+    o.mesh = new THREE.Mesh(padBox, unseen);
+    const mat = new THREE.MeshBasicMaterial({color:PADS[type].color});
+    for(const [geo, m] of [[padDome, mat], [padRing, white]]){
+      const part = new THREE.Mesh(geo, m); part.position.y = -SIZE*.48; part.raycast = ()=>{}; o.mesh.add(part);
+    }
+  } else if(ORBS[type]){
     o.mesh = makeOrb(type); o.anim = o.mesh.userData.anim;
   } else if(type === 'block'){
     o.mesh = new THREE.Mesh(boxGeo, [sideSkin,sideSkin,topSkin,topSkin,sideSkin,sideSkin]);
@@ -387,20 +591,21 @@ function buildModel(type){
   }
   return o;
 }
-function placeAt(type,i,j,k,dir=0){
+function placeAt(type,i,j,k,dir=0,up=0,inside=false){
+  [i,j,k] = [i,j,k].map(round3);
   const cells = cellsOf(type,i,j,k,dir);
-  if(k < 0 || k > 15 || cells.some(([a,b,c])=>taken.has([a,b,c].join())
+  if(k < 0 || k > 15 || cells.some(([a,b,c])=>(!inside && taken.has([a,b,c].join()))
     || a < -28 || a > 27 || b < -28 || b > 27
     || (a === spawn.i && b === spawn.j && c === spawn.k))) return;   // keep the spawn cell empty
-  const key = [i,j,k].join();
-  const o = {type,i,j,k,dir};
+  const o = {type,i,j,k,dir,up};
   Object.assign(o, buildModel(type));
   const reach = (cells.length-1)/2;
   o.mesh.position.set((i+.5+DIRS[dir][0]*reach)*SIZE, (k+.5)*SIZE, (j+.5+DIRS[dir][1]*reach)*SIZE);
   if(lengthOf(type)) o.mesh.rotation.y = -dir*Math.PI/2;
   o.mesh.castShadow = !ORBS[type]; o.mesh.userData = o; scene.add(o.mesh);
   if(o.solid){ o.solid.position.copy(o.mesh.position); o.solid.rotation.copy(o.mesh.rotation); scene.add(o.solid); }
-  level.set(key,o); refresh();
+  level.set(o,o); refresh();
+  return o;
 }
 const SAVE = 'gd3d-level';
 const SPAWN_SAVE = 'gd3d-spawn';
@@ -408,17 +613,25 @@ const spawn = {i:0, j:0, k:0};   // the cell the cube starts in
 try{ const c = JSON.parse(localStorage.getItem(SPAWN_SAVE)); if(c) Object.assign(spawn, c); }catch(e){}
 const spawnX = ()=>(spawn.i+.5)*SIZE, spawnZ = ()=>(spawn.j+.5)*SIZE;
 function saveLevel(){
-  try{ localStorage.setItem(SAVE, JSON.stringify([...level.values()].map(o=>[o.type,o.i,o.j,o.k,o.dir]))); }catch(e){}
+  try{ localStorage.setItem(SAVE, JSON.stringify([...level.values()].map(o=>[o.type,o.i,o.j,o.k,o.dir,o.up]))); }catch(e){}
 }
 let saved = null;
 try{ saved = JSON.parse(localStorage.getItem(SAVE)); }catch(e){}
-if(Array.isArray(saved)) saved.forEach(o=>placeAt(...o));
+if(Array.isArray(saved)) saved.forEach(([type,i,j,k,dir,up])=>placeAt(type,i,j,k,dir,up,true));
 else {
   [-2,-1,0,1].forEach(i=>placeAt('block',i,-5,0));
   [3,4,5].forEach(i=>placeAt('spike',i,-3,0));
 }
 // forgiving hitbox, smaller than the cone you see
 const hitsSpike = (x,z,h)=>spikes.some(k=>{
+  if(k.face !== UPS[0]){   // tilted: overlap a narrow box running from the base toward the tip
+    const near = (axis, lo, hi)=>{
+      const n = k.face[axis], a = k[axis] - n*SIZE/2, b = k[axis] + n*SIZE*.1;
+      const pad = n ? 0 : SIZE*.22;
+      return lo < Math.max(a,b)+pad && hi > Math.min(a,b)-pad;
+    };
+    return near('x', x-SIZE/2, x+SIZE/2) && near('y', h, h+SIZE) && near('z', z-SIZE/2, z+SIZE/2);
+  }
   const base = k.y - SIZE/2;
   return h < base + SIZE*0.6 && h + SIZE*0.8 > base &&
     Math.hypot(Math.max(0, Math.abs(x-k.x)-SIZE/2), Math.max(0, Math.abs(z-k.z)-SIZE/2)) < SIZE*0.22;
@@ -447,11 +660,18 @@ const floorAt = (x,z,h)=>slopes.reduce((f,r)=>{
   if(!onSlope(r,x,z)) return f;
   const t = slopeTop(r,x,z);
   return t <= h+STEP ? Math.max(f,t) : f;
-}, blocks.reduce((f,b)=>over(b,x,z) && h >= b.top-EPS ? Math.max(f,b.top) : f, 0));
+}, blocks.reduce((f,b)=>over(b,x,z) && h >= b.top-(grounded && gravity > 0 ? LEDGE : EPS) ? Math.max(f,b.top) : f, 0));
 // a slope under the destination lifts the cube first, so its top leads onto blocks
 const lifted = (x,z,h)=>slopes.reduce((f,r)=>
   onSlope(r,x,z) && slopeTop(r,x,z) <= h+STEP ? Math.max(f,slopeTop(r,x,z)) : f, h);
-const hitsSide = (x,z,h)=>blocks.some(b=>over(b,x,z) && lifted(x,z,h) < b.top-EPS && h+SIZE > b.bottom+EPS)
+const LEDGE = SIZE*0.3;   // on the ground, the cube walks up anything this low
+// the cube's height after stepping onto any small ledge at (x,z)
+const stepped = (x,z,h)=>grounded && gravity > 0
+  ? blocks.reduce((f,b)=>over(b,x,z) && b.top-h <= LEDGE+EPS ? Math.max(f,b.top) : f, h) : h;
+const hitsSide = (x,z,h)=>blocks.some(b=>{
+  const up = stepped(x,z,h);   // also checks there's headroom up there
+  return over(b,x,z) && Math.max(up, lifted(x,z,h)) < b.top-EPS && up+SIZE > b.bottom+EPS;
+})
   || slopes.some(r=>onSlope(r,x,z) && slopeTop(r,x,z) > h+STEP && h+SIZE > r.base+EPS);
 // upward speed a slope gives, from your uphill speed right now (GD's formula)
 const slopeKick = r=>Math.min(1.12/Math.atan(SIZE/r.run), 1.54)
@@ -512,7 +732,7 @@ const UP = new THREE.Vector3(0,1,0), tiltAxis = new THREE.Vector3(1,0,0);
 const tilt = new THREE.Quaternion(), wantTilt = new THREE.Quaternion();
 
 // Geometry Dash values in blocks (1 block = one cube width)
-const SPEED = 10.386*SIZE;  // 1x speed, blocks/s
+let SPEED = 10.386*SIZE;  // 1x speed, blocks/s
 const JUMP = 20.1*SIZE;     // takeoff velocity, blocks/s
 const GRAVITY = 94*SIZE;    // blocks/s^2, so a jump peaks near 2.15 blocks
 const AIR_ACCEL = 42*SIZE;     // blocks/s^2, fitted to a jump trail from the game
@@ -594,7 +814,7 @@ function updateChunks(dt){
   }
 }
 function respawn(){
-  dead = 0; player.visible = true; tilt.identity(); raise = 0; lastRamp = null; gravity = checkpoint ? checkpoint.gravity : 1; clicked = false;
+  dead = 0; lastPad = null; player.visible = true; tilt.identity(); raise = 0; lastRamp = null; gravity = checkpoint ? checkpoint.gravity : 1; clicked = false;
   chunks.forEach(c=>c.mesh.visible = false);
   const at = checkpoint || spawn;
   player.position.set((at.i+.5)*SIZE, at.k*SIZE, (at.j+.5)*SIZE); y = at.k*SIZE; vy = spin = spinRest = vx = vz = slide = 0; grounded = true;
@@ -638,17 +858,54 @@ addEventListener('pointercancel', liftFinger);
 addEventListener('blur', ()=>{ mouseJump = null; clicked = false; });
 addEventListener('contextmenu', e=>e.preventDefault()); // no right-click menu
 // mouse: left jumps, right drags the camera. touch: tap jumps, drag looks around
+const fingers = new Map();   // pointer id -> last position
+const orbit = (dx,dy)=>{
+  camYaw -= dx * 0.006;
+  camPitch = Math.min(1.3, Math.max(0.05, camPitch + dy * 0.005));
+};
 el.addEventListener('pointerdown', e=>{
-  if(e.button !== (e.pointerType === 'mouse' ? 2 : 0)) return;
-  if(e.pointerType !== 'mouse' && editing && swipe && mode !== 'edit') return;
-  el.setPointerCapture(e.pointerId);
+  if(e.pointerType !== 'mouse') fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(e.button === (e.pointerType === 'mouse' ? 2 : 0)) el.setPointerCapture(e.pointerId);
 });
 el.addEventListener('pointermove', e=>{
-  // e.buttons still sees the right button if it was pressed while holding left
-  if(!(e.pointerType === 'mouse' ? e.buttons & 2 : el.hasPointerCapture(e.pointerId))) return;
-  camYaw -= e.movementX * 0.006;
-  camPitch = Math.min(1.3, Math.max(0.05, camPitch + e.movementY * 0.005));
+  if(e.pointerType === 'mouse'){ if(e.buttons & 2) orbit(e.movementX, e.movementY); return; }
+  const f = fingers.get(e.pointerId); if(!f) return;
+  const other = [...fingers].find(([id])=>id !== e.pointerId);
+  // two fingers on the screen: pinch to zoom (in play, one of them may just be holding jump)
+  if(other && editing){
+    const o = other[1], change = Math.hypot(f.x-o.x, f.y-o.y) - Math.hypot(e.clientX-o.x, e.clientY-o.y);
+    camDist = Math.min(20, Math.max(4, camDist + change*.03));
+    press = stroke = null;
+  } else if(!(editing && swipe)) orbit(e.clientX-f.x, e.clientY-f.y);
+  f.x = e.clientX; f.y = e.clientY;
 });
+for(const type of ['pointerup','pointercancel']) addEventListener(type, e=>fingers.delete(e.pointerId));
+
+// touch controls
+const joy = {x:0, y:0};
+const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+let stickId = null;
+const touchOn = ()=>document.body.classList.add('touch');
+if(matchMedia('(pointer:coarse)').matches) touchOn();
+addEventListener('touchstart', touchOn, {passive:true});
+function steer(e){
+  if(e.pointerId !== stickId) return;
+  const r = stick.getBoundingClientRect(), half = r.width/2;
+  let x = (e.clientX-r.left-half)/half, y = (e.clientY-r.top-half)/half;
+  const len = Math.hypot(x,y); if(len > 1){ x /= len; y /= len; }
+  knob.style.transform = `translate(${x*40}px,${y*40}px)`;
+  joy.x = len > .2 ? x : 0; joy.y = len > .2 ? y : 0;
+}
+const letGo = ()=>{ stickId = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+stick.addEventListener('pointerdown', e=>{ stickId = e.pointerId; stick.setPointerCapture(e.pointerId); steer(e); });
+stick.addEventListener('pointermove', steer);
+for(const type of ['pointerup','pointercancel','lostpointercapture']) stick.addEventListener(type, letGo);
+addEventListener('blur', letGo);
+document.getElementById('jump').addEventListener('pointerdown', e=>{
+  lastTouch = performance.now(); startJump({id:e.pointerId, x:e.clientX, y:e.clientY});
+});
+document.getElementById('retry').addEventListener('pointerdown', ()=>respawn());
+
 el.addEventListener('wheel', e=>{
   e.preventDefault();
   camDist = Math.min(20, Math.max(4, camDist + e.deltaY * 0.01));
@@ -724,6 +981,8 @@ function drawOutline(){
       const a = i/16*Math.PI*2;
       shape.push(new THREE.Vector3(k.x + Math.cos(a)*SIZE/2, k.y-SIZE/2, k.z + Math.sin(a)*SIZE/2));
     }
+    const q = pickable.find(m=>m.position === k).quaternion;
+    shape.forEach(v=>v.sub(k).applyQuaternion(q).add(k));
     trace(hullOf(shape));
     pen.fill();
   }
@@ -788,25 +1047,61 @@ function updateBits(dt){
   }
 }
 
-let orbHeight = 2;   // blocks above the clicked spot
+let orbHeight = 0;   // blocks above the clicked spot
 let editing = false, tool = 'block', turn = 0, lastPointer = null;
 const focus = new THREE.Vector3();
 const ghost = new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({color:0x3dff24, wireframe:true}));
 ghost.visible = false; scene.add(ghost);
-const grid = new THREE.GridHelper(HALF*2, 56, 0xffffff, 0xffffff);
-grid.material.transparent = true; grid.material.opacity = .25;
-grid.position.y = .01; grid.visible = false; scene.add(grid);
+// smooth grid: fine cell lines, brighter every 4 cells, fading with distance, framed at the edge
+const grid = new THREE.Mesh(new THREE.PlaneGeometry(HALF*2, HALF*2), new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, extensions:{derivatives:true},
+  uniforms:{at:{value:new THREE.Vector3()}, cell:{value:SIZE}, bound:{value:HALF}},
+  vertexShader:`varying vec3 w; void main(){ w = (modelMatrix*vec4(position,1.)).xyz;
+    gl_Position = projectionMatrix*viewMatrix*vec4(w,1.); }`,
+  fragmentShader:`uniform vec3 at; uniform float cell, bound; varying vec3 w;
+    float lines(float step){ vec2 c = w.xz/step, d = abs(fract(c-.5)-.5)/fwidth(c);
+      return 1.-min(min(d.x,d.y),1.); }
+    void main(){
+      float fade = 1.-smoothstep(8., 32., distance(w.xz, at.xz));
+      float a = max(lines(cell)*.28, lines(cell*4.)*.65)*fade;
+      float edge = step(bound-.12, max(abs(w.x), abs(w.z)));
+      gl_FragColor = vec4(1., 1., 1., max(a, edge*.9));
+    }`}));
+grid.rotation.x = -Math.PI/2; grid.position.y = .015; grid.visible = false; scene.add(grid);
 
 const modeButton = document.getElementById('mode'), panel = document.getElementById('panel');
 let mode = 'build', swipe = false;
 let selected = null;   // the object picked in edit mode
 const marker = new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({color:0xffe600, wireframe:true}));
 marker.visible = false; scene.add(marker);
-function fit(){ panel.style.zoom = Math.min(1, innerWidth/1130); }   // shrink the panel on narrow screens
+function fit(){   // narrow screens use the stacked layout; in between, shrink to fit
+  panel.style.zoom = matchMedia('(max-width:1000px),(max-height:500px)').matches ? 1 : Math.min(1, innerWidth/1000);
+  // every tab gets the height of the tallest one
+  panel.style.height = '';
+  const current = panel.dataset.mode || 'build';
+  const tallest = Math.max(...['build','edit'].map(m=>{ panel.dataset.mode = m; return panel.offsetHeight; }));
+  panel.dataset.mode = current;
+  if(tallest) panel.style.height = tallest + 'px';
+  document.body.style.setProperty('--panel', tallest + 'px');
+}
 addEventListener('resize', fit); fit();
 const mark = (selector, test)=>panel.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed', test(b)));
+let group = [];   // everything currently selected
+const extras = new THREE.Group(); scene.add(extras);
+const extraLine = new THREE.LineBasicMaterial({color:0xffe600});
+function selectMany(list){
+  select(list[0] || null);
+  group = list;
+  for(const o of list.slice(1)){
+    const g = o.mesh.geometry.type === 'BoxGeometry' || lengthOf(o.type) ? o.mesh.geometry : boxGeo;
+    const line = new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), extraLine);
+    line.position.copy(o.mesh.position); line.quaternion.copy(o.mesh.quaternion); line.scale.setScalar(1.06);
+    extras.add(line);
+  }
+}
 function select(o){
-  selected = o;
+  if(o && ORBS[o.type]) o.pulse = 1;
+  selected = o; group = o ? [o] : []; extras.clear();
   marker.visible = !!o;
   if(!o) return;
   marker.geometry = o.mesh.geometry.type === 'BoxGeometry' || lengthOf(o.type) ? o.mesh.geometry : boxGeo;
@@ -816,6 +1111,7 @@ function select(o){
 function refreshGhost(){ if(lastPointer && editing) showGhost(lastPointer); }
 function setMode(m){
   mode = m; select(null);
+  panel.dataset.mode = m; document.getElementById('rotate').disabled = m === 'edit'; fit();
   mark('[data-mode]', b=>b.dataset.mode === m);
   refreshGhost();
 }
@@ -830,40 +1126,72 @@ function setEditing(on){
   checkpoint = null;
   document.body.classList.toggle('editing', on);
   modeButton.textContent = on ? 'play' : 'edit';
-  grid.visible = on; ghost.visible = false; showSpawn();
+  grid.visible = on; ghost.visible = false; showSpawn(); fit();
   respawn();
   if(on){ player.visible = false; focus.set(spawnX(), spawn.k*SIZE, spawnZ()); bits.concat(sparks).forEach(b=>b.mesh.visible = false); }
 }
 // moves or turns an object, putting it back if it doesn't fit
-function change(o, i, j, k, dir){
-  removeAt(o.i,o.j,o.k);
-  placeAt(o.type, i, j, k, dir);
-  let now = level.get([i,j,k].join());
-  if(!now){ placeAt(o.type, o.i, o.j, o.k, o.dir); now = level.get([o.i,o.j,o.k].join()); }
+function change(o, i, j, k, dir, up=o.up){
+  remove(o);
+  const now = placeAt(o.type, i, j, k, dir, up, true) || placeAt(o.type, o.i, o.j, o.k, o.dir, o.up, true);
   select(now); saveLevel();
 }
-function rotate(){
-  if(mode === 'edit'){
-    if(selected) change(selected, selected.i, selected.j, selected.k, (selected.dir+1) % 4);
-    return;
-  }
-  turn = (turn+1) % 4;
+function rotate(axis='y'){
+  if(mode === 'edit') return;   // rotation is switched off here for now
+  if(axis === 'y') turn = (turn+1) % 4;
+  upTurn = turned(upTurn, axis);
   refreshGhost();
+}
+let step = 1;   // how far one arrow press moves, in blocks
+function nudge(way){
+  const o = selected; if(!o) return;
+  const sign = way[0] === '+' ? 1 : -1;
+  const [x,z,y] = ['x','z','y'].map(axis=>way[1] === axis ? sign : 0);
+  const old = group.slice();
+  old.forEach(remove);
+  let now = old.map(g=>placeAt(g.type, g.i+x*step, g.j+z*step, g.k+y*step, g.dir, g.up, true));
+  if(now.some(n=>!n)){   // something would leave the build area: keep everything where it was
+    now.forEach(n=>n && remove(n));
+    now = old.map(g=>placeAt(g.type, g.i, g.j, g.k, g.dir, g.up, true));
+  }
+  selectMany(now); saveLevel();
+}
+function transform(op){
+  const o = selected; if(!o) return;
+  if(op === 'x' || op === 'z') return rotate(op);
+  const slope = !!lengthOf(o.type);
+  let dir = o.dir, up = o.up;
+  if(op === 'cw' || op === 'ccw'){
+    const times = op === 'ccw' ? 1 : 3;
+    dir = (dir + (op === 'cw' ? 1 : 3)) % 4;
+    if(tiltable(o.type)) for(let n=0; n<times; n++) up = turned(up, 'y');
+  } else if(op === 'fh'){
+    if(slope) dir = (dir+2) % 4;
+    else if(tiltable(o.type) && UPS[up].y === 0) for(let n=0; n<2; n++) up = turned(up, 'y');
+  } else if(tiltable(o.type)) up = UPS.findIndex(u=>u.distanceTo(UPS[up].clone().negate()) < .1);
+  change(o, o.i, o.j, o.k, dir, up);
 }
 modeButton.addEventListener('click', ()=>{ modeButton.blur(); setEditing(!editing); });
 panel.addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   b.blur();
-  if(b.dataset.tool) setTool(b.dataset.tool);
+  if(b.dataset.op) transform(b.dataset.op);
+  else if(b.dataset.step){
+    step = +b.dataset.step; document.getElementById('stepnow').textContent = b.textContent;
+    mark('[data-step]', u=>u === b);
+  }
+  else if(b.dataset.lift){ orbHeight = Math.min(10, Math.max(0, orbHeight + +b.dataset.lift)); refreshGhost(); }
+  else if(b.dataset.tool) setTool(b.dataset.tool);
   else if(b.dataset.mode) setMode(b.dataset.mode);
   else if(b.id === 'rotate') rotate();
   else if(b.id === 'swipe'){ swipe = !swipe; b.setAttribute('aria-pressed', swipe); }
 });
 addEventListener('keydown', e=>{
   if(e.repeat) return;
-  if(e.code === 'KeyE') setEditing(!editing);
+  if(e.code === 'KeyP') setEditing(!editing);
   if(!editing) return;
-  if(e.code === 'KeyR') rotate();
+  const axis = {KeyE:'x', KeyR:'y', KeyT:'z'}[e.code];
+  if(axis) rotate(axis);
   if(e.code === 'KeyZ' || e.code === 'KeyX'){
     orbHeight = Math.min(10, Math.max(0, orbHeight + (e.code === 'KeyX' ? 1 : -1)));
     refreshGhost();
@@ -898,6 +1226,7 @@ const icons = [...panel.querySelectorAll('[data-tool]')].map(button=>{
   const type = button.dataset.tool, o = buildModel(type);
   const world = new THREE.Scene(), spin = new THREE.Group();
   spin.add(o.mesh); world.add(spin);
+  if(PADS[type]) o.mesh.position.y = SIZE*.4;   // center it in the slot
   if(o.solid){
     const back = new THREE.Mesh(o.solid.geometry, iconBack);
     back.renderOrder = -1; spin.add(back);
@@ -931,7 +1260,7 @@ function drawIcons(dt){
     if(c.anim){
       c.anim.face.scale.setScalar(SIZE);
       for(const b of c.anim.squares){
-        if(c.over) b.angle += dt*.9;
+        if(c.over){ b.angle += dt*5; b.sprite.material.rotation = b.angle; }
         const far = b.far*.8;
         b.sprite.position.set(Math.cos(b.angle)*far, Math.sin(b.angle)*far*Math.cos(b.lean), Math.sin(b.angle)*far*Math.sin(b.lean));
         b.sprite.scale.set(b.size, b.size, 1);
@@ -980,7 +1309,7 @@ function setSpawn(c){
   Object.assign(spawn, {i:c.i, j:c.j, k:c.k}); showSpawn();
   try{ localStorage.setItem(SPAWN_SAVE, JSON.stringify(spawn)); }catch(e){}
 }
-function place(c){ if(tool === 'spawn') return setSpawn(c); placeAt(tool, c.i, c.j, c.k + (ORBS[tool] ? orbHeight : 0), turn); }
+function place(c){ if(tool === 'spawn') return setSpawn(c); placeAt(tool, c.i, c.j, c.k + (ORBS[tool] ? orbHeight : 0), turn, tiltable(tool) ? upTurn : 0); }
 let press = null;
 // swipe: hold left (or a finger) and drag to build or delete along the way
 let stroke = null;   // the layer a swipe started on, so it doesn't stack on itself
@@ -988,7 +1317,7 @@ function swipeAt(e){
   const {hit, add} = pick(e);
   if(mode === 'delete'){
     if(!hit || (stroke.k !== null && hit.k !== stroke.k)) return;
-    stroke.k = hit.k; removeAt(hit.i,hit.j,hit.k);
+    stroke.k = hit.k; remove(hit);
   } else {
     if(stroke.k === null){
       if(!add) return;
@@ -1018,15 +1347,134 @@ el.addEventListener('pointerup', e=>{
   if(!editing || !press || Math.hypot(e.clientX-press.x, e.clientY-press.y) > 6) return;
   const {hit, add} = pick(e);
   if(press.button === 2 || (press.button === 0 && mode === 'delete')){
-    if(hit){ if(hit === selected) select(null); removeAt(hit.i,hit.j,hit.k); }
+    if(hit){ if(group.includes(hit)) select(null); remove(hit); }
   } else if(press.button === 0 && mode === 'build'){ if(add) place(add); }
   else if(press.button === 0){       // edit: click picks an object, click elsewhere moves it
     if(hit && hit !== selected) select(hit);
-    else if(!hit && selected && add) change(selected, add.i, add.j, add.k + (ORBS[selected.type] ? orbHeight : 0), selected.dir);
+    else if(!hit && selected && add && group.length === 1) change(selected, add.i, add.j, add.k + (ORBS[selected.type] ? orbHeight : 0), selected.dir, selected.up);
     else select(null);
   }
   saveLevel(); showGhost(e);
 });
+
+// editor visuals: tinted volumes with clean edges, a see-through preview and floor guides
+const edgeCache = new Map();
+const edgesOf = g=>edgeCache.get(g) || edgeCache.set(g, new THREE.EdgesGeometry(g, 20)).get(g);
+const glass = (mesh, opacity)=>{
+  Object.assign(mesh.material, {wireframe:false, transparent:true, opacity, depthWrite:false});
+  const lines = new THREE.LineSegments(edgesOf(boxGeo), new THREE.LineBasicMaterial({transparent:true}));
+  mesh.add(lines); return lines;
+};
+const ghostLines = glass(ghost, .14), markerLines = glass(marker, .12);
+const flat = geo=>{
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:0x3dff24, transparent:true,
+    opacity:.45, depthWrite:false, side:THREE.DoubleSide}));
+  m.rotation.x = -Math.PI/2; m.visible = false; scene.add(m); return m;
+};
+const floorMark = flat(new THREE.RingGeometry(SIZE*.6, SIZE*.69, 4, 1, Math.PI/4));
+const startRing = flat(new THREE.RingGeometry(SIZE*.72, SIZE*.84, 48));
+const drop = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), UP]),
+  new THREE.LineBasicMaterial({transparent:true, opacity:.7}));
+scene.add(drop);
+const previews = {};
+function previewOf(type){
+  if(previews[type]) return previews[type];
+  const o = buildModel(type);
+  const faded = m=>{ const c = m.clone(); c.transparent = true; c.opacity *= .6; c.depthWrite = false; return c; };
+  o.mesh.traverse(part=>{
+    part.raycast = ()=>{};
+    if(part.material) part.material = Array.isArray(part.material) ? part.material.map(faded) : faded(part.material);
+  });
+  if(ORBS[type]) o.anim.face.scale.setScalar(SIZE);
+  scene.add(o.mesh); return previews[type] = o.mesh;
+}
+function dressEditor(dt){
+  grid.material.uniforms.at.value.copy(target);
+  for(const m of Object.values(previews)) m.visible = false;
+  const shown = editing && ghost.visible;
+  ghostLines.geometry = edgesOf(ghost.geometry);
+  markerLines.geometry = edgesOf(marker.geometry);
+  ghostLines.material.color.copy(ghost.material.color);
+  markerLines.material.color.copy(marker.material.color);
+  if(shown && mode === 'build'){
+    const m = previewOf(tool);
+    m.visible = true; m.position.copy(ghost.position);
+    if(tiltable(tool)) m.quaternion.setFromUnitVectors(AXES.y, UPS[upTurn]);
+    else m.rotation.set(0, lengthOf(tool) ? -turn*Math.PI/2 : 0, 0);
+  }
+  const at = shown ? ghost : editing && marker.visible ? marker : null;
+  floorMark.visible = !!at; drop.visible = !!at && at.position.y > SIZE;
+  if(at){
+    floorMark.position.set(at.position.x, .03, at.position.z);
+    floorMark.material.color.copy(at.material.color); drop.material.color.copy(at.material.color);
+    drop.position.set(at.position.x, 0, at.position.z);
+    drop.scale.y = Math.max(.01, at.position.y - SIZE/2);
+  }
+  startRing.visible = editing;
+  startRing.position.set(spawnX(), spawn.k*SIZE + .04, spawnZ());
+  const pulse = 1 + .05*Math.sin(performance.now()/250);
+  startRing.scale.set(pulse, pulse, 1);
+}
+
+// move arrows: flat two-tone shapes, projected from the camera's angle so each points where it will move
+const gizmoCanvas = document.querySelector('#arrows canvas'), gz = gizmoCanvas.getContext('2d');
+const gizmoArrows = [['x','#ff6a5e','#d9271f'],['y','#a6f53a','#43b81c'],['z','#5fe0ff','#1479e0']]
+  .flatMap(([axis,light,dark])=>[1,-1].map(sign=>({way:(sign > 0 ? '+' : '-') + axis,
+    dir:AXES[axis].clone().multiplyScalar(sign), light, dark, path:null})));
+function drawGizmo(){
+  const inverse = camera.quaternion.clone().invert();
+  gz.clearRect(0,0,360,360);
+  gz.lineJoin = 'round';
+  gizmoArrows.map(a=>({a, v:a.dir.clone().applyQuaternion(inverse)}))
+    .sort((m,n)=>m.v.z - n.v.z)   // far ones first
+    .forEach(({a,v})=>{
+      const len = Math.hypot(v.x, v.y), ux = len ? v.x/len : 0, uy = len ? -v.y/len : -1;
+      const base = 96*len, tip = base + 62*Math.max(.35, len), from = 30*len;
+      const at = (r,w)=>[180 + ux*r - uy*w, 180 + uy*r + ux*w];
+      const shape = pts=>{ const p = new Path2D(); pts.forEach((q,i)=>i ? p.lineTo(...at(...q)) : p.moveTo(...at(...q))); p.closePath(); return p; };
+      a.path = shape([[from,13],[base,13],[base,34],[tip,0],[base,-34],[base,-13],[from,-13]]);
+      gz.strokeStyle = '#000'; gz.lineWidth = 17; gz.stroke(a.path);
+      gz.strokeStyle = '#fff'; gz.lineWidth = 10; gz.stroke(a.path);
+      gz.fillStyle = a.light; gz.fill(a.path);
+      gz.fillStyle = a.dark; gz.fill(shape([[from,0],[tip,0],[base,-34],[base,-13],[from,-13]]));
+      a.z = v.z;
+    });
+}
+gizmoCanvas.addEventListener('pointerdown', e=>{
+  const r = gizmoCanvas.getBoundingClientRect();
+  const x = (e.clientX-r.left)/r.width*360, y = (e.clientY-r.top)/r.height*360;
+  const hit = gizmoArrows.filter(a=>a.path && gz.isPointInPath(a.path, x, y)).sort((m,n)=>n.z - m.z)[0];
+  if(hit) nudge(hit.way);
+});
+
+// swipe in edit mode: drag a box around objects to select them all
+const boxEl = document.body.appendChild(Object.assign(document.createElement('div'), {id:'box'}));
+let boxFrom = null;
+const endBox = ()=>{ boxFrom = null; boxEl.style.display = 'none'; };
+const rectTo = e=>({l:Math.min(boxFrom.x, e.clientX), t:Math.min(boxFrom.y, e.clientY),
+  w:Math.abs(e.clientX-boxFrom.x), h:Math.abs(e.clientY-boxFrom.y)});
+el.addEventListener('pointerdown', e=>{
+  if(fingers.size > 1) return endBox();
+  if(editing && swipe && mode === 'edit' && e.button === 0){
+    boxFrom = {id:e.pointerId, x:e.clientX, y:e.clientY}; el.setPointerCapture(e.pointerId);
+  }
+});
+el.addEventListener('pointermove', e=>{
+  if(!boxFrom || e.pointerId !== boxFrom.id) return;
+  const r = rectTo(e);
+  Object.assign(boxEl.style, {display:'block', left:r.l+'px', top:r.t+'px', width:r.w+'px', height:r.h+'px'});
+});
+el.addEventListener('pointerup', e=>{
+  if(!boxFrom || e.pointerId !== boxFrom.id) return;
+  const r = rectTo(e); endBox();
+  if(Math.hypot(r.w, r.h) <= 6) return;   // a plain click still selects one
+  selectMany([...level.values()].filter(o=>{
+    const v = o.mesh.position.clone().project(camera);
+    const x = (v.x+1)/2*innerWidth, y = (1-v.y)/2*innerHeight;
+    return v.z < 1 && x >= r.l && x <= r.l+r.w && y >= r.t && y <= r.t+r.h;
+  }));
+});
+addEventListener('pointercancel', endBox);
 
 const clock = new THREE.Clock();
 const target = new THREE.Vector3(spawnX(), (spawn.k+1)*SIZE, spawnZ());
@@ -1035,11 +1483,12 @@ function loop(){
   updateOrbs(dt);
   if(editing){
     drawIcons(dt);
-    const f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
-    const r = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
+    const f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) - joy.y;
+    const r = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0) + joy.x;
     focus.x += (-Math.sin(camYaw)*f + Math.cos(camYaw)*r) * 14*dt;
     focus.z += (-Math.cos(camYaw)*f - Math.sin(camYaw)*r) * 14*dt;
-    target.copy(focus);
+    target.lerp(focus, 1 - Math.exp(-14*dt));
+    dressEditor(dt);
     camera.position.set(
       target.x + Math.sin(camYaw)*Math.cos(camPitch)*camDist,
       target.y + Math.sin(camPitch)*camDist,
@@ -1050,11 +1499,13 @@ function loop(){
     sun.target.position.copy(focus);
     renderer.render(scene, camera);
     drawOutline();
+    if(mode === 'edit') drawGizmo();
     requestAnimationFrame(loop);
     return;
   }
-  const f = dead > 0 ? 0 : (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
-  const r = dead > 0 ? 0 : (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
+  dressEditor(dt);   // hides the editor guides during play
+  const f = dead > 0 ? 0 : (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) - joy.y;
+  const r = dead > 0 ? 0 : (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0) + joy.x;
 
   let x = 0, z = 0;
   if(f || r){
@@ -1121,10 +1572,26 @@ function loop(){
     for(let i=0; i<12; i++){ const a = i/12*Math.PI*2; puff(Math.cos(a)*SIZE*.7, Math.sin(a)*SIZE*.7, 4); }
   }
 
+  // touching a jump pad launches right away
+  const pad = dead <= 0 && pads.find(o=>{
+    const near = (axis, v)=>Math.abs(v - (o.mesh.position[axis] - o.face[axis]*SIZE*.4))
+      < SIZE*(o.face[axis] ? .6 : .9);
+    return near('x', p.x) && near('y', y+SIZE/2) && near('z', p.z);
+  });
+  if(pad && pad !== lastPad){
+    if(pad.type === 'padBlue'){ gravity = -gravity; vy = -0.57*JUMP*gravity; }
+    else vy = orbSpeed(PADS[pad.type].rise * (pad.face.y ? 1 : .4))*gravity;
+    if(!pad.face.y){ vx = pad.face.x*SPEED*1.6; vz = pad.face.z*SPEED*1.6; }   // wall pads shove sideways
+    grounded = false; flipping = true; lastRamp = null;
+    for(let i=0; i<10; i++){ const a = i/10*Math.PI*2; puff(Math.cos(a)*SIZE*.7, Math.sin(a)*SIZE*.7, 3); }
+  }
+  lastPad = pad || null;
+
   // click while touching an orb
   const orb = dead <= 0 && clicked && orbs.find(o=>Math.abs(p.x-o.pos.x) < SIZE*1.1
     && Math.abs(p.z-o.pos.z) < SIZE*1.1 && Math.abs(y+SIZE/2-o.pos.y) < SIZE*1.1);
   if(orb){
+    orb.pulse = 1;
     if(orb.type === 'blue'){ gravity = -gravity; vy = -0.4*JUMP*gravity; }
     else vy = orbSpeed(ORBS[orb.type].rise)*gravity;
     grounded = false; clicked = false; flipping = true; lastRamp = null;
@@ -1235,6 +1702,49 @@ function loop(){
   requestAnimationFrame(loop);
 }
 loop();
+
+// level options: sky colour, ground colour and move speed, saved with the level
+const OPTS_SAVE = 'gd3d-options';
+const CHOICES = {
+  sky: ['#5c7fb0','#287dff','#8b3fd9','#e0457b','#e8862a','#1f9e6a','#101426'],
+  ground: ['#aaaaaa','#3d7be0','#7d55c7','#c2546e','#c98a3c','#4aa56c','#4a4f5c'],
+  speed: [0.8, 1, 1.25, 1.5, 2],
+};
+const opts = {sky:CHOICES.sky[0], ground:CHOICES.ground[0], speed:1};
+try{ Object.assign(opts, JSON.parse(localStorage.getItem(OPTS_SAVE))); }catch(e){}
+const dialog = document.getElementById('opts');
+function applyOptions(){
+  const g = skyTex.image.getContext('2d'), h = skyTex.image.height;
+  const gr = g.createLinearGradient(0,0,0,h), top = new THREE.Color(opts.sky);
+  const toward = t=>'#' + top.clone().lerp(new THREE.Color('#eef8f8'), t).getHexString();
+  [[0,opts.sky],[.4,toward(.55)],[.49,toward(.92)],[.51,'#8a827e'],[1,'#5e5754']].forEach(([p,c])=>gr.addColorStop(p,c));
+  g.fillStyle = gr; g.fillRect(0,0,skyTex.image.width,h); skyTex.needsUpdate = true;
+  ground.material.color.set(opts.ground);
+  SPEED = 10.386*SIZE*opts.speed;
+  dialog.querySelectorAll('.pick').forEach(b=>b.style.background = opts[b.dataset.pop]);   // shows the chosen colour
+  dialog.querySelectorAll('[data-value]').forEach(b=>
+    b.setAttribute('aria-pressed', b.dataset.value === String(opts[b.parentNode.dataset.opt])));
+}
+for(const row of dialog.querySelectorAll('[data-opt]')) for(const value of CHOICES[row.dataset.opt]){
+  const b = document.createElement('button'), key = row.dataset.opt;
+  b.dataset.value = value;
+  if(key === 'speed') b.textContent = value + 'x';
+  else { b.style.background = value; b.setAttribute('aria-label', key + ' ' + value); }
+  b.addEventListener('click', ()=>{
+    opts[key] = value; applyOptions();
+    try{ localStorage.setItem(OPTS_SAVE, JSON.stringify(opts)); }catch(e){}
+  });
+  row.appendChild(b);
+}
+for(const b of dialog.querySelectorAll('.pick')){
+  const pop = b.nextElementSibling;
+  b.addEventListener('click', ()=>pop.showModal());
+  pop.querySelector('.close').addEventListener('click', ()=>pop.close());
+}
+document.getElementById('optbtn').addEventListener('click', e=>{ e.currentTarget.blur(); dialog.showModal(); });
+dialog.querySelector('.done').addEventListener('click', ()=>dialog.close());
+dialog.addEventListener('keydown', e=>e.stopPropagation());   // keys don't drive the editor behind
+applyOptions();
 </script>
 </body>
 </html>
