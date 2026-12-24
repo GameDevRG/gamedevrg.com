@@ -3,16 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Geometry Dash 3D platformer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@700&display=swap" rel="stylesheet">
+<title>geometry dash 3d platformer</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#6e6764;font-family:system-ui,sans-serif}
-  canvas{display:block;touch-action:none;cursor:grab}
-  canvas:active{cursor:grabbing}
+  canvas{display:block;touch-action:none}
   #help{position:fixed;left:8px;bottom:8px}
+  body.editing #help{display:none}
+  button{font:700 19px 'Bai Jamjuree',system-ui,sans-serif;color:#000;background:#fff;border:0;cursor:pointer;touch-action:manipulation}
+  button[aria-pressed="true"]{background:#3dff24}
+  #mode{position:fixed;left:12px;top:16px;width:171px;height:33px;z-index:1}
+  #panel{position:fixed;left:0;right:0;bottom:0;z-index:1;display:none;gap:12px;height:193px;padding:15px 19px 18px 12px;box-sizing:border-box;background:rgba(40,55,70,.68)}
+  body.editing #panel{display:flex}
+  .col{display:flex;flex-direction:column;gap:12px}
+  #modes{width:232px}
+  #modes button{flex:1}
+  #actions{width:171px;gap:17px}
+  #actions button{flex:1}
+  #slots{flex:1;display:grid;grid-template-columns:repeat(9,63px);grid-auto-rows:63px;gap:10px 9px;place-content:center;background:rgba(15,30,45,.6)}
+  #slots button{background:none;border:2px solid #fff;padding:1px}
+  #slots button[aria-pressed="true"]{border:4px solid #3dff24;padding:0;background:rgba(61,255,36,.15)}
+  #slots button:disabled{cursor:default}
+  #slots canvas{display:block;width:100%;height:100%;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="help">3d platformer test, fanmade gd game, NOT OFFICIAL</div>
+<div id="help">3d platformer test, fanmade gd game, not official</div>
+<button id="mode">edit</button>
+<div id="panel">
+  <div class="col" id="modes">
+    <button data-mode="build" aria-pressed="true">build</button>
+    <button data-mode="edit" aria-pressed="false">edit</button>
+    <button data-mode="delete" aria-pressed="false">delete</button>
+  </div>
+  <div id="slots">
+    <button data-tool="block" title="block (1)" aria-label="block (1)" aria-pressed="true"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="spike" title="spike (2)" aria-label="spike (2)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="slope1" title="slope (4)" aria-label="slope (4)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="slope2" title="long slope (5)" aria-label="long slope (5)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="yellow" title="yellow orb (6)" aria-label="yellow orb (6)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="pink" title="pink orb (7)" aria-label="pink orb (7)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="red" title="red orb (8)" aria-label="red orb (8)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="blue" title="blue orb (9)" aria-label="blue orb (9)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="spawn" title="spawn point (0)" aria-label="spawn point (0)" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button data-tool="checkpoint" title="checkpoint" aria-label="checkpoint" aria-pressed="false"><canvas width="128" height="128"></canvas></button>
+    <button disabled aria-label="empty slot"></button>
+    <button disabled aria-label="empty slot"></button>
+    <button disabled aria-label="empty slot"></button>
+    <button disabled aria-label="empty slot"></button>
+    <button disabled aria-label="empty slot"></button>
+    <button disabled aria-label="empty slot"></button>
+    <button disabled aria-label="empty slot"></button>
+    <button disabled aria-label="empty slot"></button>
+  </div>
+  <div class="col" id="actions">
+    <button id="swipe" aria-pressed="false">swipe</button>
+    <button id="rotate">rotate</button>
+  </div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const renderer = new THREE.WebGLRenderer({antialias:true});
@@ -51,13 +99,15 @@ sky.renderOrder = -3;
 scene.add(sky);
 
 // flat ground with faint tiles so movement is visible
-const HALF = 40;
+// grid: one cell = one block. Cell centers are at (n + 0.5) * SIZE
+const SIZE = 1.4;
+const HALF = 28*SIZE;   // whole number of cells, so tile edges land on the grid
 const tile = canvasTexture(128, (g,s)=>{
   g.fillStyle = '#fff'; g.fillRect(0,0,s,s);
   g.strokeStyle = '#d4d4d4'; g.lineWidth = 3; g.strokeRect(0,0,s,s);
 });
 tile.wrapS = tile.wrapT = THREE.RepeatWrapping;
-tile.repeat.set(HALF*2/1.4, HALF*2/1.4); // one tile per block
+tile.repeat.set(HALF*2/SIZE, HALF*2/SIZE); // one tile per block
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(HALF*2, HALF*2),
   new THREE.MeshLambertMaterial({map:tile, color:0xaaaaaa}));
 ground.rotation.x = -Math.PI/2;
@@ -73,9 +123,6 @@ sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera, {left:-12,right:12,top:12,bottom:-12,near:1,far:35});
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
-
-// cube
-const SIZE = 1.4;
 
 // a row of four solid blocks: white frame, black fading to see-through
 const blockSkin = (top)=>new THREE.MeshBasicMaterial({transparent:true, map:canvasTexture(128,(g,n)=>{
@@ -101,50 +148,322 @@ const behind = new THREE.ShaderMaterial({
     void main(){
       vec3 ray = normalize(world - cameraPosition);
       vec3 hit = cameraPosition - ray * (cameraPosition.y / min(ray.y, -0.001));
-      vec2 uv = vec2(hit.x + ${HALF}.0, ${HALF}.0 - hit.z) / 1.4;
+      vec2 uv = vec2(hit.x + ${HALF.toFixed(2)}, ${HALF.toFixed(2)} - hit.z) / ${SIZE.toFixed(2)};
       vec3 ground = texture2D(tile, uv).rgb * 0.70;   // same brightness as the lit floor
       vec3 above = texture2D(skyMap, vec2(0.5, 1.0 - acos(ray.y)/3.14159265)).rgb;
-      bool onFloor = ray.y < 0.0 && max(abs(hit.x), abs(hit.z)) < ${HALF}.0;
+      bool onFloor = ray.y < 0.0 && max(abs(hit.x), abs(hit.z)) < ${HALF.toFixed(2)};
       gl_FragColor = vec4(onFloor ? ground : above, 1.0);
     }`
 });
-const blocks = [-1.5,-0.5,0.5,1.5].map(i=>{
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(SIZE,SIZE,SIZE),
-    [sideSkin,sideSkin,topSkin,topSkin,sideSkin,sideSkin]);
-  mesh.position.set(i*SIZE, SIZE/2, -5*SIZE);
-  mesh.castShadow = true;
-  const shade = new THREE.Mesh(new THREE.PlaneGeometry(SIZE,SIZE),
-    new THREE.ShadowMaterial({opacity:.35}));  // shows the cube's shadow on top
-  shade.rotation.x = -Math.PI/2; shade.position.y = SIZE/2 + 0.01;
-  shade.receiveShadow = true;
-  mesh.add(shade); scene.add(mesh);
-  // backing copy, drawn after the floor but before anything else
-  const solid = new THREE.Mesh(mesh.geometry, behind);
-  solid.position.copy(mesh.position);
-  solid.renderOrder = -1; scene.add(solid);
-  return {x:i*SIZE, z:-5*SIZE, top:SIZE};
-});
-// three black spikes with a white rim
-const spikeGeo = new THREE.ConeGeometry(SIZE/2, SIZE, 32);
+const boxGeo = new THREE.BoxGeometry(SIZE,SIZE,SIZE);
+const topGeo = new THREE.PlaneGeometry(SIZE,SIZE);
+const shadeMat = new THREE.ShadowMaterial({opacity:.35});
+// open-ended: a bottom cap would lie flat on the floor and flicker
+const spikeGeo = new THREE.ConeGeometry(SIZE/2, SIZE, 32, 1, true);
+// black center, inset so the white edge is as thick as a block's (6px of its 128px face)
+const EDGE = SIZE*6/128;
+const spikeCore = new THREE.ConeGeometry(SIZE/2 - 1.62*EDGE, SIZE - 3.24*EDGE, 32);
+spikeCore.translate(0, -0.62*EDGE, 0);
+// white ring around the base: a thin rounded tube, so nothing lies flat against the floor
+const spikeFoot = new THREE.TorusGeometry(SIZE/2 - EDGE, 0.7*EDGE, 8, 48);
+spikeFoot.rotateX(Math.PI/2);
+spikeFoot.translate(0, -SIZE/2 + 0.7*EDGE, 0);
 const black = new THREE.MeshBasicMaterial({color:0x000000});
 const rim = new THREE.MeshBasicMaterial({color:0xffffff, side:THREE.BackSide});
-const spikes = [0,1,2].map(i=>{
-  const mesh = new THREE.Mesh(spikeGeo, black);
-  mesh.position.set((3.8 + i*0.85)*SIZE, SIZE/2, -3*SIZE);
-  mesh.castShadow = true;
-  const edge = new THREE.Mesh(spikeGeo, rim);
-  edge.scale.set(1.05,1.03,1.05); mesh.add(edge);
-  scene.add(mesh);
-  return mesh.position;
-});
+
+// slopes: rise one block over 1 or 2 blocks of length
+const DIRS = [[1,0],[0,1],[-1,0],[0,-1]];   // which way is uphill
+const lengthOf = type=>type === 'slope1' ? 1 : type === 'slope2' ? 2 : 0;
+function wedge(len){
+  const x = len*SIZE/2, h = SIZE/2;
+  const pos = [], uv = [];
+  const tri = (pts, uvs)=>{ pts.forEach(v=>pos.push(...v)); uvs.forEach(v=>uv.push(...v)); };
+  const quad = (a,b,c,d,u0=0)=>{ tri([a,b,c],[[u0,0],[1,0],[1,1]]); tri([a,c,d],[[u0,0],[1,1],[u0,1]]); };
+  for(const z of [-h,h]) tri([[-x,-h,z],[x,-h,z],[x,h,z]], [[0,0],[1,0],[1,1]]);
+  quad([-x,-h,-h],[x,h,-h],[x,h,h],[-x,-h,h]);           // slanted face
+  quad([x,-h,-h],[x,-h,h],[x,h,h],[x,h,-h], 1-1/len);    // tall back: one block's worth of tiles
+  quad([-x,-h,-h],[x,-h,-h],[x,-h,h],[-x,-h,h]);         // bottom
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2));
+  g.computeVertexNormals();
+  return g;
+}
+const wedges = {slope1:wedge(1), slope2:wedge(2)};
+// Flat dark tiles, 3 x 3 per block, with see-through gaps only inside a block,
+// so the edge tiles of neighbouring blocks join. Darkest at the top and the thin
+// tip, medium in the middle, lightest along the bottom.
+const LIGHT = .41, MID = .57, DARK = .8;
+const slopeSkinFor = len=>{
+  const N = 342, TILE = 102, PITCH = 120;
+  const c = document.createElement('canvas');
+  c.width = N*len; c.height = N;
+  const g = c.getContext('2d');
+  for(let col=0; col<3*len; col++) for(let row=0; row<3; row++){   // row 0 = bottom
+    const alpha = row === 2 ? DARK : row === 1 ? MID : col === 0 ? DARK : col === 1 ? MID : LIGHT;
+    g.fillStyle = `rgba(0,0,0,${alpha})`;
+    g.fillRect(Math.floor(col/3)*N + (col%3)*PITCH, (2-row)*PITCH, TILE, TILE);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return new THREE.MeshBasicMaterial({map:t, transparent:true, side:THREE.DoubleSide});
+};
+const slopeSkins = {slope1:slopeSkinFor(1), slope2:slopeSkinFor(2)};
+const behindBoth = behind.clone(); behindBoth.side = THREE.DoubleSide;
+behindBoth.uniforms = behind.uniforms;
+const white = new THREE.MeshBasicMaterial({color:0xffffff});
+
+// orbs: `rise` is how many blocks each one carries you, read off the game's trails.
+// Blue flips gravity instead.
+const ORBS = {
+  yellow:{rise:1.82, core:'#ffff38', mid:'#ffff70', glow:'255,255,255', bits:[0xffffff,0xe8f4ff]},
+  pink:  {rise:1.09, core:'#ff38f5', mid:'#ff70ff', glow:'150,90,255',  bits:[0xffa6ff,0x9a92ff]},
+  red:   {rise:3.74, core:'#ff3522', mid:'#ff9a10', glow:'255,140,230', bits:[0xffb8e4,0xd0a0e0]},
+  blue:  {core:'#38f4ff', mid:'#80ffff', glow:'40,160,255',  bits:[0x22ffff,0x40e8ff]},
+};
+for(const orb of Object.values(ORBS)){
+  orb.skin = new THREE.SpriteMaterial({depthWrite:false, map:canvasTexture(256, (g,n)=>{
+    const m = n/2;
+    const halo = g.createRadialGradient(m,m,60,m,m,126);
+    halo.addColorStop(0,`rgba(${orb.glow},0)`); halo.addColorStop(.38,`rgba(${orb.glow},.75)`);
+    halo.addColorStop(1,`rgba(${orb.glow},0)`);
+    g.fillStyle = halo; g.fillRect(0,0,n,n);
+    g.strokeStyle = '#fff'; g.lineWidth = 9;
+    g.beginPath(); g.arc(m,m,84,0,7); g.stroke();
+    const fill = g.createRadialGradient(m,m,0,m,m,56);
+    fill.addColorStop(0,orb.mid); fill.addColorStop(1,orb.core);
+    g.fillStyle = fill; g.beginPath(); g.arc(m,m,56,0,7); g.fill();
+    g.lineWidth = 7; g.stroke();
+  })});
+}
+const orbGeo = new THREE.SphereGeometry(SIZE*.36, 16, 12);
+const unseen = new THREE.MeshBasicMaterial({visible:false});   // only for editor clicks
+const orbs = [];
+// checkpoints: touch one and you respawn there
+const gemGeo = new THREE.OctahedronGeometry(SIZE*.34);
+gemGeo.scale(1, 1.4, 1);
+const gemEdges = new THREE.EdgesGeometry(gemGeo), gemLine = new THREE.LineBasicMaterial({color:0xffffff});
+const gemOff = new THREE.MeshBasicMaterial({color:0x66706a}), gemOn = new THREE.MeshBasicMaterial({color:0x3dff24});
+const checkpoints = [];
+let checkpoint = null;   // the one you'll respawn at: {mesh, i, j, k, gravity}
+function newSquare(b){   // start a square somewhere around its orb
+  b.angle = Math.random()*Math.PI*2; b.lean = (Math.random()-.5)*1.4;
+  b.far = SIZE*(.3 + Math.random()*.45); b.size = SIZE*(.04 + Math.pow(Math.random(),2)*.13);
+  b.age = 0; b.life = .5 + Math.random()*.9;
+}
+function makeOrb(type){
+  const mesh = new THREE.Mesh(orbGeo, unseen);
+  const face = new THREE.Sprite(ORBS[type].skin);
+  face.raycast = ()=>{}; mesh.add(face);
+  const squares = Array.from({length:18}, (_,n)=>{
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({color:ORBS[type].bits[n%2],
+      transparent:true, depthWrite:false}));
+    sprite.raycast = ()=>{}; mesh.add(sprite);
+    const b = {sprite}; newSquare(b); b.age = Math.random()*b.life;
+    return b;
+  });
+  mesh.userData.anim = {face, squares};
+  return mesh;
+}
+let orbClock = 0;
+function updateOrbs(dt){
+  orbClock += dt;
+  for(const c of checkpoints){
+    const on = c.mesh.material === gemOn;
+    const bob = Math.sin(orbClock*2.5)*SIZE*.12;
+    c.mesh.position.y = (c.k+.5)*SIZE + bob;
+    for(const b of c.anim){
+      b.age += dt;
+      if(b.age < 0) continue;
+      if(!b.sprite.visible || b.age >= b.life){   // start a new one beside the crystal
+        const a = Math.random()*Math.PI*2, far = SIZE*(.2 + Math.random()*.25);
+        Object.assign(b, {x:Math.cos(a)*far, z:Math.sin(a)*far, y:(Math.random()-.6)*SIZE*.7,
+          size:SIZE*(.04 + Math.random()*.06), life:.7 + Math.random()*.8, age:b.sprite.visible ? 0 : b.age});
+        b.sprite.visible = true;
+      }
+      const t = b.age/b.life;
+      b.sprite.position.set(b.x*(1+t*.5), b.y + t*SIZE*.45, b.z*(1+t*.5));
+      b.sprite.scale.set(b.size, b.size, 1);
+      b.sprite.material.color.set(on ? 0x3dff24 : 0xffffff);
+      b.sprite.material.opacity = Math.sin(Math.min(1,t)*Math.PI);
+    }
+  }
+  for(const o of orbs){
+    const {face, squares} = o.anim;
+    face.scale.setScalar(SIZE*(1 + Math.sin(orbClock*7)*.05));
+    for(const b of squares){
+      b.age += dt; b.angle += dt*.9;
+      if(b.age >= b.life) newSquare(b);
+      const t = b.age/b.life, far = b.far*(1 - t*.35);   // swirl inward
+      b.sprite.position.set(Math.cos(b.angle)*far, Math.sin(b.angle)*far*Math.cos(b.lean),
+                            Math.sin(b.angle)*far*Math.sin(b.lean));
+      b.sprite.scale.set(b.size, b.size, 1);
+      b.sprite.material.opacity = Math.min(1, Math.sin(t*Math.PI)*1.8);
+    }
+  }
+}
+
+// the level. i,j = floor cell (the low end of a slope), k = height in blocks
+const level = new Map();
+const blocks = [], spikes = [], slopes = [];   // used by collision and drawing
+const taken = new Map();                       // cell -> object in it
+const pickable = [];              // used by editor clicks
+function refresh(){
+  blocks.length = spikes.length = slopes.length = pickable.length = 0;
+  taken.clear();
+  orbs.length = 0;
+  checkpoints.length = 0;
+  for(const o of level.values()){
+    pickable.push(o.mesh);
+    const m = o.mesh.position;
+    for(const c of cellsOf(o.type,o.i,o.j,o.k,o.dir)) taken.set(c.join(), o);
+    if(o.type === 'checkpoint'){ checkpoints.push(o); continue; }
+    if(ORBS[o.type]){
+      orbs.push({type:o.type, pos:m, anim:o.anim});
+      continue;
+    }
+    const len = lengthOf(o.type);
+    if(len){
+      const [dx,dz] = DIRS[o.dir];
+      slopes.push({mesh:o.mesh, x:m.x, z:m.z, dx, dz, run:len*SIZE, base:o.k*SIZE});
+      continue;
+    }
+    if(o.type === 'block') blocks.push({mesh:o.mesh, x:m.x, z:m.z, bottom:o.k*SIZE, top:(o.k+1)*SIZE});
+    else spikes.push(m);
+  }
+}
+function cellsOf(type,i,j,k,dir){
+  return Array.from({length:lengthOf(type) || 1}, (_,n)=>[i+DIRS[dir][0]*n, j+DIRS[dir][1]*n, k]);
+}
+function removeAt(i,j,k){
+  const o = taken.get([i,j,k].join());
+  if(!o) return;
+  const key = [o.i,o.j,o.k].join();
+  scene.remove(o.mesh); if(o.solid) scene.remove(o.solid);
+  level.delete(key); refresh();
+}
+function buildModel(type){
+  const o = {};
+  if(type === 'spawn'){ o.mesh = cube.clone(); return o; }
+  if(type === 'checkpoint'){
+    o.mesh = new THREE.Mesh(gemGeo, gemOff);
+    const edge = new THREE.LineSegments(gemEdges, gemLine);
+    edge.raycast = ()=>{}; o.mesh.add(edge);
+    o.mesh.userData.anim = Array.from({length:12}, (_,n)=>{   // drifting particles
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({transparent:true, depthWrite:false}));
+      sprite.visible = false; sprite.raycast = ()=>{}; o.mesh.add(sprite);
+      return {sprite, age:-n/12, life:1, x:0, y:0, z:0, size:0};   // staggered starts
+    });
+    o.anim = o.mesh.userData.anim;
+    return o;
+  }
+  if(ORBS[type]){
+    o.mesh = makeOrb(type); o.anim = o.mesh.userData.anim;
+  } else if(type === 'block'){
+    o.mesh = new THREE.Mesh(boxGeo, [sideSkin,sideSkin,topSkin,topSkin,sideSkin,sideSkin]);
+    const shade = new THREE.Mesh(topGeo, shadeMat);  // shows the cube's shadow on top
+    shade.rotation.x = -Math.PI/2; shade.position.y = SIZE/2 + 0.01;
+    shade.receiveShadow = true; shade.raycast = ()=>{};
+    o.mesh.add(shade);
+    // backing copy, drawn after the floor but before anything else
+    o.solid = new THREE.Mesh(boxGeo, behind);
+    o.solid.renderOrder = -1;
+  } else if(lengthOf(type)){
+    const len = lengthOf(type), run = len*SIZE;
+    o.mesh = new THREE.Mesh(wedges[type], slopeSkins[type]);
+    o.solid = new THREE.Mesh(wedges[type], behindBoth);
+    o.solid.renderOrder = -1;
+    for(const z of [-.47,.47]){       // white line along the slanted edges
+      const line = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(run,SIZE), .07, .07), white);
+      line.position.z = z*SIZE; line.rotation.z = Math.atan2(SIZE,run);
+      line.raycast = ()=>{}; o.mesh.add(line);
+    }
+  } else {
+    o.mesh = new THREE.Mesh(spikeCore, black);
+    const edge = new THREE.Mesh(spikeGeo, rim);
+    edge.raycast = ()=>{}; o.mesh.add(edge);
+    const foot = new THREE.Mesh(spikeFoot, new THREE.MeshBasicMaterial({color:0xffffff}));
+    foot.raycast = ()=>{}; o.mesh.add(foot);
+  }
+  return o;
+}
+function placeAt(type,i,j,k,dir=0){
+  const cells = cellsOf(type,i,j,k,dir);
+  if(k < 0 || k > 15 || cells.some(([a,b,c])=>taken.has([a,b,c].join())
+    || a < -28 || a > 27 || b < -28 || b > 27
+    || (a === spawn.i && b === spawn.j && c === spawn.k))) return;   // keep the spawn cell empty
+  const key = [i,j,k].join();
+  const o = {type,i,j,k,dir};
+  Object.assign(o, buildModel(type));
+  const reach = (cells.length-1)/2;
+  o.mesh.position.set((i+.5+DIRS[dir][0]*reach)*SIZE, (k+.5)*SIZE, (j+.5+DIRS[dir][1]*reach)*SIZE);
+  if(lengthOf(type)) o.mesh.rotation.y = -dir*Math.PI/2;
+  o.mesh.castShadow = !ORBS[type]; o.mesh.userData = o; scene.add(o.mesh);
+  if(o.solid){ o.solid.position.copy(o.mesh.position); o.solid.rotation.copy(o.mesh.rotation); scene.add(o.solid); }
+  level.set(key,o); refresh();
+}
+const SAVE = 'gd3d-level';
+const SPAWN_SAVE = 'gd3d-spawn';
+const spawn = {i:0, j:0, k:0};   // the cell the cube starts in
+try{ const c = JSON.parse(localStorage.getItem(SPAWN_SAVE)); if(c) Object.assign(spawn, c); }catch(e){}
+const spawnX = ()=>(spawn.i+.5)*SIZE, spawnZ = ()=>(spawn.j+.5)*SIZE;
+function saveLevel(){
+  try{ localStorage.setItem(SAVE, JSON.stringify([...level.values()].map(o=>[o.type,o.i,o.j,o.k,o.dir]))); }catch(e){}
+}
+let saved = null;
+try{ saved = JSON.parse(localStorage.getItem(SAVE)); }catch(e){}
+if(Array.isArray(saved)) saved.forEach(o=>placeAt(...o));
+else {
+  [-2,-1,0,1].forEach(i=>placeAt('block',i,-5,0));
+  [3,4,5].forEach(i=>placeAt('spike',i,-3,0));
+}
 // forgiving hitbox, smaller than the cone you see
-const hitsSpike = (x,z,h)=>h < SIZE*0.6 && spikes.some(k=>
-  Math.hypot(Math.max(0, Math.abs(x-k.x)-SIZE/2), Math.max(0, Math.abs(z-k.z)-SIZE/2)) < SIZE*0.22);
+const hitsSpike = (x,z,h)=>spikes.some(k=>{
+  const base = k.y - SIZE/2;
+  return h < base + SIZE*0.6 && h + SIZE*0.8 > base &&
+    Math.hypot(Math.max(0, Math.abs(x-k.x)-SIZE/2), Math.max(0, Math.abs(z-k.z)-SIZE/2)) < SIZE*0.22;
+});
 const EPS = 0.001;
 const over = (b,x,z)=>Math.abs(x-b.x) < SIZE-EPS && Math.abs(z-b.z) < SIZE-EPS;
+// where (x,z) is along a slope, measured from its low end, and across it
+const along = (r,x,z)=>(x-r.x)*r.dx + (z-r.z)*r.dz + r.run/2;
+const onSlope = (r,x,z)=>{
+  const u = along(r,x,z), side = (z-r.z)*r.dx - (x-r.x)*r.dz;
+  return u > -SIZE/2 && u < r.run + SIZE/2 - EPS && Math.abs(side) < SIZE-EPS;
+};
+// the cube rests on its uphill edge
+const slopeTop = (r,x,z)=>r.base + SIZE*Math.min(1, Math.max(0, (along(r,x,z)+SIZE/2)/r.run));
+const STEP = SIZE*0.5;   // the most a slope can lift the cube at once
+// how far up slopes a full-speed run carries the cube's center, measured from the game
+const CLIMB = 1.11*SIZE;
+// the slope the cube is standing on, going by its center
+const rampUnder = (x,z,h)=>slopes.find(r=>{
+  const u = along(r,x,z), surface = r.base + SIZE*u/r.run;
+  return u >= 0 && u < r.run && onSlope(r,x,z)
+    && h >= surface-.05 && h <= surface + SIZE*SIZE/2/r.run + .05;
+});
 // height of whatever is under the cube at (x,z), given how high its bottom is
-const floorAt = (x,z,h)=>blocks.reduce((f,b)=>over(b,x,z) && h >= b.top-EPS ? Math.max(f,b.top) : f, 0);
-const hitsSide = (x,z,h)=>blocks.some(b=>over(b,x,z) && h < b.top-EPS);
+const floorAt = (x,z,h)=>slopes.reduce((f,r)=>{
+  if(!onSlope(r,x,z)) return f;
+  const t = slopeTop(r,x,z);
+  return t <= h+STEP ? Math.max(f,t) : f;
+}, blocks.reduce((f,b)=>over(b,x,z) && h >= b.top-EPS ? Math.max(f,b.top) : f, 0));
+// a slope under the destination lifts the cube first, so its top leads onto blocks
+const lifted = (x,z,h)=>slopes.reduce((f,r)=>
+  onSlope(r,x,z) && slopeTop(r,x,z) <= h+STEP ? Math.max(f,slopeTop(r,x,z)) : f, h);
+const hitsSide = (x,z,h)=>blocks.some(b=>over(b,x,z) && lifted(x,z,h) < b.top-EPS && h+SIZE > b.bottom+EPS)
+  || slopes.some(r=>onSlope(r,x,z) && slopeTop(r,x,z) > h+STEP && h+SIZE > r.base+EPS);
+// upward speed a slope gives, from your uphill speed right now (GD's formula)
+const slopeKick = r=>Math.min(1.12/Math.atan(SIZE/r.run), 1.54)
+  * Math.max(0, vx*r.dx + vz*r.dz) * SIZE/r.run;
+let gravity = 1;         // -1 after a blue orb
+let clicked = false;     // a fresh press that hasn't been used by a jump or orb yet
+const orbSpeed = rise=>Math.sqrt(2*GRAVITY*rise*SIZE);
+// lowest surface above the cube, for when gravity is flipped
+const ceilingAt = (x,z,h)=>Math.min(Infinity,
+  ...blocks.filter(b=>over(b,x,z) && b.bottom >= h+SIZE-EPS).map(b=>b.bottom),
+  ...slopes.filter(r=>onSlope(r,x,z) && r.base >= h+SIZE-EPS).map(r=>r.base));
+let lastRamp = null;   // the slope the cube was on last frame
 const player = new THREE.Group();   // position and facing
 const spinner = new THREE.Group();  // jump flip
 const cube = new THREE.Group();     // hollow 3D icon
@@ -187,7 +506,10 @@ for(const a of ends) for(const b of ends){
 block(-.14,.14, -.14,.14, -.14,.14, blue);   // core
 const squash = new THREE.Group();   // stretches straight up, whatever the flip angle
 spinner.add(cube); squash.add(spinner); player.add(squash); scene.add(player);
-let flipping = false, stretch = 1, spinRest = 0;
+player.position.set(spawnX(), spawn.k*SIZE, spawnZ());   // spawn in the middle of a cell
+let flipping = false, stretch = 1, spinRest = 0, raise = 0;
+const UP = new THREE.Vector3(0,1,0), tiltAxis = new THREE.Vector3(1,0,0);
+const tilt = new THREE.Quaternion(), wantTilt = new THREE.Quaternion();
 
 // Geometry Dash values in blocks (1 block = one cube width)
 const SPEED = 10.386*SIZE;  // 1x speed, blocks/s
@@ -196,8 +518,11 @@ const GRAVITY = 94*SIZE;    // blocks/s^2, so a jump peaks near 2.15 blocks
 const AIR_ACCEL = 42*SIZE;     // blocks/s^2, fitted to a jump trail from the game
 const GROUND_ACCEL = 120*SIZE; // much grippier when on the floor
 let vx = 0, vz = 0;         // current ground velocity
+const SLIDE_TIME = 0.5;     // seconds for grip to come back after a fast landing
+const SLIDE_MIN = 0.4*SPEED; // land slower than this and there's no skid
+let slide = 0;              // 1 = just landed at full speed, 0 = full grip
 const FLIP = Math.PI / (2*JUMP/GRAVITY); // half turn per jump
-let y = 0, vy = 0, grounded = true, spin = 0, facing = Math.PI;
+let y = spawn.k*SIZE, vy = 0, grounded = true, spin = 0, facing = Math.PI;
 let camYaw = 0, camPitch = 0.38, camDist = 9;
 const keys = {};
 
@@ -269,26 +594,58 @@ function updateChunks(dt){
   }
 }
 function respawn(){
-  dead = 0; player.visible = true;
+  dead = 0; player.visible = true; tilt.identity(); raise = 0; lastRamp = null; gravity = checkpoint ? checkpoint.gravity : 1; clicked = false;
   chunks.forEach(c=>c.mesh.visible = false);
-  player.position.set(0,0,0); y = vy = spin = spinRest = vx = vz = 0; grounded = true;
+  const at = checkpoint || spawn;
+  player.position.set((at.i+.5)*SIZE, at.k*SIZE, (at.j+.5)*SIZE); y = at.k*SIZE; vy = spin = spinRest = vx = vz = slide = 0; grounded = true;
 }
 addEventListener('keydown', e=>{
   keys[e.code] = true;
+  if(e.code === 'Space' && !e.repeat) clicked = true;
   if(e.code === 'Space') e.preventDefault();
-  if(e.code === 'KeyR') respawn();
+  if(e.code === 'KeyR' && !editing) respawn();
 });
-addEventListener('keyup', e=>keys[e.code] = false);
+addEventListener('keyup', e=>{ keys[e.code] = false; if(e.code === 'Space') clicked = false; });
 addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; });
 
 const el = renderer.domElement;
-addEventListener('contextmenu', e=>e.preventDefault()); // no right-click menu
+// left click or tap jumps, and holding keeps jumping like space does.
+// each button and finger is tracked separately, so this works while the camera is being dragged
+let mouseJump = null;   // the held press: 'mouse', or the finger that started it
+let lastTouch = -1e9;   // browsers send fake mouse events after a tap; this skips them
+const startJump = who=>{ if(editing) return; mouseJump = who; clicked = true; };
+const release = ()=>{ mouseJump = null; if(!keys.Space) clicked = false; };
+el.addEventListener('mousedown', e=>{
+  if(e.button === 0 && performance.now() - lastTouch > 800) startJump({id:'mouse'});
+});
+addEventListener('mouseup', e=>{ if(e.button === 0 && mouseJump && mouseJump.id === 'mouse') release(); });
 el.addEventListener('pointerdown', e=>{
-  if(e.button !== 0) return;          // only left click or touch drags the camera
+  if(e.pointerType === 'mouse') return;
+  lastTouch = performance.now();
+  startJump({id:e.pointerId, x:e.clientX, y:e.clientY});
+});
+el.addEventListener('pointermove', e=>{
+  // the finger that's holding jump started to drag, so it's looking around instead
+  if(mouseJump && mouseJump.id === e.pointerId && Math.hypot(e.clientX-mouseJump.x, e.clientY-mouseJump.y) > 6) release();
+});
+const liftFinger = e=>{
+  if(e.pointerType === 'mouse') return;
+  lastTouch = performance.now();
+  if(mouseJump && mouseJump.id === e.pointerId) release();
+};
+addEventListener('pointerup', liftFinger);
+addEventListener('pointercancel', liftFinger);
+addEventListener('blur', ()=>{ mouseJump = null; clicked = false; });
+addEventListener('contextmenu', e=>e.preventDefault()); // no right-click menu
+// mouse: left jumps, right drags the camera. touch: tap jumps, drag looks around
+el.addEventListener('pointerdown', e=>{
+  if(e.button !== (e.pointerType === 'mouse' ? 2 : 0)) return;
+  if(e.pointerType !== 'mouse' && editing && swipe && mode !== 'edit') return;
   el.setPointerCapture(e.pointerId);
 });
 el.addEventListener('pointermove', e=>{
-  if(!el.hasPointerCapture(e.pointerId)) return;
+  // e.buttons still sees the right button if it was pressed while holding left
+  if(!(e.pointerType === 'mouse' ? e.buttons & 2 : el.hasPointerCapture(e.pointerId))) return;
   camYaw -= e.movementX * 0.006;
   camPitch = Math.min(1.3, Math.max(0.05, camPitch + e.movementY * 0.005));
 });
@@ -306,13 +663,28 @@ const corners = [];
 for(const x of [-1,1]) for(const y of [-1,1]) for(const z of [-1,1])
   corners.push(new THREE.Vector3(x,y,z).multiplyScalar(SIZE/2));
 
+// is this object really between the camera and some part of the cube?
+const eye = new THREE.Raycaster(), spot = new THREE.Vector3();
+const samples = [];   // corners, edges, faces and middle of the cube
+for(const x of [-1,0,1]) for(const y of [-1,0,1]) for(const z of [-1,0,1])
+  samples.push(new THREE.Vector3(x,y,z).multiplyScalar(SIZE/2));
+function covers(mesh){
+  return samples.some(v=>{
+    cube.localToWorld(spot.copy(v)).sub(camera.position);
+    const far = spot.length();
+    eye.set(camera.position, spot.normalize());
+    eye.far = far - 0.08;   // things the cube is only touching don't count
+    return eye.intersectObject(mesh, false).length > 0;
+  });
+}
+
 function drawOutline(){
   const ratio = Math.min(devicePixelRatio, 2);
   const w = Math.round(innerWidth*ratio), h = Math.round(innerHeight*ratio);
   if(overlay.width !== w || overlay.height !== h){ overlay.width = w; overlay.height = h; }
   pen.setTransform(ratio,0,0,ratio,0,0);
   pen.clearRect(0,0,innerWidth,innerHeight);
-  if(dead > 0) return;
+  if(dead > 0 || editing) return;
 
   const hullOf = world=>{
   const pts = world.map(c=>{
@@ -345,24 +717,28 @@ function drawOutline(){
   // erase the inside half so nothing covers the cube
   pen.globalCompositeOperation = 'destination-out';
   pen.fillStyle = '#000'; pen.fill();
-  const p = player.position, c = camera.position;
   for(const k of spikes){
-    if(Math.hypot(k.x-c.x, k.z-c.z) >= Math.hypot(p.x-c.x, p.z-c.z)) continue;
-    const shape = [new THREE.Vector3(k.x, SIZE, k.z)];
+    if(!covers(pickable.find(m=>m.position === k))) continue;
+    const shape = [new THREE.Vector3(k.x, k.y+SIZE/2, k.z)];
     for(let i=0; i<16; i++){
       const a = i/16*Math.PI*2;
-      shape.push(new THREE.Vector3(k.x + Math.cos(a)*SIZE/2, 0, k.z + Math.sin(a)*SIZE/2));
+      shape.push(new THREE.Vector3(k.x + Math.cos(a)*SIZE/2, k.y-SIZE/2, k.z + Math.sin(a)*SIZE/2));
     }
     trace(hullOf(shape));
     pen.fill();
   }
+  for(const r of slopes){
+    if(!covers(r.mesh)) continue;
+    const shape = [];
+    for(const [u,h] of [[-1,0],[1,0],[1,1]]) for(const w of [-1,1])
+      shape.push(new THREE.Vector3(r.x + r.dx*u*r.run/2 - r.dz*w*SIZE/2, r.base + h*SIZE,
+                                   r.z + r.dz*u*r.run/2 + r.dx*w*SIZE/2));
+    trace(hullOf(shape));
+    pen.fill();
+  }
   for(const b of blocks){
-    // is there a gap between cube and block with the camera on the cube's side?
-    const inFront = (y >= b.top-.01 && c.y > b.top)
-      || (p.x-b.x >= SIZE-.01 && c.x > b.x+SIZE/2) || (b.x-p.x >= SIZE-.01 && c.x < b.x-SIZE/2)
-      || (p.z-b.z >= SIZE-.01 && c.z > b.z+SIZE/2) || (b.z-p.z >= SIZE-.01 && c.z < b.z-SIZE/2);
-    if(inFront) continue;
-    trace(hullOf(corners.map(k=>k.clone().add(new THREE.Vector3(b.x, SIZE/2, b.z)))));
+    if(!covers(b.mesh)) continue;
+    trace(hullOf(corners.map(k=>k.clone().add(new THREE.Vector3(b.x, b.top-SIZE/2, b.z)))));
     pen.fill();
   }
   pen.globalCompositeOperation = 'source-over';
@@ -379,13 +755,13 @@ let nextBit = 0, trailTime = 0;
 // (dx,dz): offset from the cube's center, which is also the way the square drifts
 function puff(dx, dz, up, faint=1){
   const b = bits[nextBit++ % bits.length], p = player.position;
-  b.mesh.position.set(p.x + dx + (Math.random()-.5)*.25, y + 0.05 + Math.random()*.4,
+  b.mesh.position.set(p.x + dx + (Math.random()-.5)*.25, (gravity > 0 ? y + 0.05 : y + SIZE - 0.45) + Math.random()*.4,
                       p.z + dz + (Math.random()-.5)*.25);
   const push = 0.5 + Math.random()*2;
   b.vel.set(dx*push, up*Math.random(), dz*push);
   b.size = 0.05 + Math.pow(Math.random(), 2)*0.13;  // mostly small, a few big
   b.life = 0.12 + Math.pow(Math.random(), 2)*0.45;  // dense near the cube, sparse far back
-  b.faint = faint; b.size *= faint; b.age = 0; b.floor = y; b.mesh.visible = true;
+  b.faint = faint; b.size *= faint; b.age = 0; b.floor = gravity > 0 ? y : -99; b.mesh.visible = true;
 }
 function updateBits(dt){
   const speed = Math.hypot(vx,vz);
@@ -412,10 +788,271 @@ function updateBits(dt){
   }
 }
 
+let orbHeight = 2;   // blocks above the clicked spot
+let editing = false, tool = 'block', turn = 0, lastPointer = null;
+const focus = new THREE.Vector3();
+const ghost = new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({color:0x3dff24, wireframe:true}));
+ghost.visible = false; scene.add(ghost);
+const grid = new THREE.GridHelper(HALF*2, 56, 0xffffff, 0xffffff);
+grid.material.transparent = true; grid.material.opacity = .25;
+grid.position.y = .01; grid.visible = false; scene.add(grid);
+
+const modeButton = document.getElementById('mode'), panel = document.getElementById('panel');
+let mode = 'build', swipe = false;
+let selected = null;   // the object picked in edit mode
+const marker = new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({color:0xffe600, wireframe:true}));
+marker.visible = false; scene.add(marker);
+function fit(){ panel.style.zoom = Math.min(1, innerWidth/1130); }   // shrink the panel on narrow screens
+addEventListener('resize', fit); fit();
+const mark = (selector, test)=>panel.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed', test(b)));
+function select(o){
+  selected = o;
+  marker.visible = !!o;
+  if(!o) return;
+  marker.geometry = o.mesh.geometry.type === 'BoxGeometry' || lengthOf(o.type) ? o.mesh.geometry : boxGeo;
+  marker.position.copy(o.mesh.position); marker.rotation.copy(o.mesh.rotation);
+  marker.scale.setScalar(1.06);
+}
+function refreshGhost(){ if(lastPointer && editing) showGhost(lastPointer); }
+function setMode(m){
+  mode = m; select(null);
+  mark('[data-mode]', b=>b.dataset.mode === m);
+  refreshGhost();
+}
+function setTool(t){
+  tool = t;
+  mark('[data-tool]', b=>b.dataset.tool === t);
+  setMode('build');
+}
+function setEditing(on){
+  editing = on; select(null);
+  if(checkpoint) checkpoint.mesh.material = gemOff;   // each play test starts from the spawn point
+  checkpoint = null;
+  document.body.classList.toggle('editing', on);
+  modeButton.textContent = on ? 'play' : 'edit';
+  grid.visible = on; ghost.visible = false; showSpawn();
+  respawn();
+  if(on){ player.visible = false; focus.set(spawnX(), spawn.k*SIZE, spawnZ()); bits.concat(sparks).forEach(b=>b.mesh.visible = false); }
+}
+// moves or turns an object, putting it back if it doesn't fit
+function change(o, i, j, k, dir){
+  removeAt(o.i,o.j,o.k);
+  placeAt(o.type, i, j, k, dir);
+  let now = level.get([i,j,k].join());
+  if(!now){ placeAt(o.type, o.i, o.j, o.k, o.dir); now = level.get([o.i,o.j,o.k].join()); }
+  select(now); saveLevel();
+}
+function rotate(){
+  if(mode === 'edit'){
+    if(selected) change(selected, selected.i, selected.j, selected.k, (selected.dir+1) % 4);
+    return;
+  }
+  turn = (turn+1) % 4;
+  refreshGhost();
+}
+modeButton.addEventListener('click', ()=>{ modeButton.blur(); setEditing(!editing); });
+panel.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  b.blur();
+  if(b.dataset.tool) setTool(b.dataset.tool);
+  else if(b.dataset.mode) setMode(b.dataset.mode);
+  else if(b.id === 'rotate') rotate();
+  else if(b.id === 'swipe'){ swipe = !swipe; b.setAttribute('aria-pressed', swipe); }
+});
+addEventListener('keydown', e=>{
+  if(e.repeat) return;
+  if(e.code === 'KeyE') setEditing(!editing);
+  if(!editing) return;
+  if(e.code === 'KeyR') rotate();
+  if(e.code === 'KeyZ' || e.code === 'KeyX'){
+    orbHeight = Math.min(10, Math.max(0, orbHeight + (e.code === 'KeyX' ? 1 : -1)));
+    refreshGhost();
+  }
+  const key = {Digit1:'block', Digit2:'spike', Digit4:'slope1', Digit5:'slope2',
+               Digit6:'yellow', Digit7:'pink', Digit8:'red', Digit9:'blue', Digit0:'spawn'}[e.code];
+  if(key) setTool(key);
+  if(e.code === 'Digit3') setMode('delete');
+});
+
+// slot buttons: the real models, drawn by one small renderer and copied into each button
+const iconRenderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+iconRenderer.setSize(128, 128, false);
+const iconBack = new THREE.MeshBasicMaterial({color:0x999999, side:THREE.DoubleSide});   // stands in for the floor behind the tiles
+// a light from the upper left of each button, so turning faces brighten and darken
+function lit(source){
+  if(!source.isMeshBasicMaterial || !source.visible || source.side === THREE.BackSide) return source;
+  const m = source.clone();
+  m.onBeforeCompile = shader=>{
+    shader.vertexShader = 'varying vec3 wn;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nwn = mat3(modelMatrix) * normal;');
+    shader.fragmentShader = 'varying vec3 wn;\n' + shader.fragmentShader.replace('#include <dithering_fragment>',
+      `#include <dithering_fragment>
+      vec3 n = normalize(wn);
+      if(dot(n, vec3(-4.0, 3.2, 6.0)) < 0.0) n = -n;   // always shade the side facing the viewer
+      float d = max(dot(n, normalize(vec3(-0.7, 0.7, 0.25))), 0.0);
+      gl_FragColor.rgb = gl_FragColor.rgb * (0.45 + 0.55*d) + 0.3*d*d;`);
+  };
+  return m;
+}
+const icons = [...panel.querySelectorAll('[data-tool]')].map(button=>{
+  const type = button.dataset.tool, o = buildModel(type);
+  const world = new THREE.Scene(), spin = new THREE.Group();
+  spin.add(o.mesh); world.add(spin);
+  if(o.solid){
+    const back = new THREE.Mesh(o.solid.geometry, iconBack);
+    back.renderOrder = -1; spin.add(back);
+  }
+  spin.traverse(part=>{
+    if(part.isMesh) part.material = Array.isArray(part.material) ? part.material.map(lit) : lit(part.material);
+  });
+  const len = lengthOf(type);
+  // half the view: wide enough that no corner gets cut off while turning
+  const half = SIZE*(ORBS[type] ? .62 : Math.sqrt((len || 1)**2 + 2)/2 + .04);
+  const eye = new THREE.OrthographicCamera(-half, half, half, -half, .1, 100);
+  eye.position.set(-4, 3.2, 6); eye.lookAt(0,0,0);
+  const icon = {button, spin, world, eye, anim:o.anim, pen:button.querySelector('canvas').getContext('2d'),
+                over:false, moved:true};
+  if(type === 'checkpoint') icon.anim = null;
+  button.addEventListener('pointerenter', ()=>icon.over = true);
+  button.addEventListener('pointerleave', ()=>icon.over = false);
+  return icon;
+});
+function drawIcons(dt){
+  for(const c of icons){
+    const r = c.spin.rotation;
+    if(c.over){ r.x += dt*1.3; r.y += dt*1.9; r.z += dt*.9; }
+    else if(r.x || r.y || r.z){   // ease back to the resting pose the short way round
+      for(const a of ['x','y','z']){
+        const left = Math.atan2(Math.sin(r[a]), Math.cos(r[a])) * Math.exp(-10*dt);
+        r[a] = Math.abs(left) < .002 ? 0 : left;
+      }
+    } else if(!c.moved) continue;   // sitting still: nothing to redraw
+    c.moved = c.over;
+    if(c.anim){
+      c.anim.face.scale.setScalar(SIZE);
+      for(const b of c.anim.squares){
+        if(c.over) b.angle += dt*.9;
+        const far = b.far*.8;
+        b.sprite.position.set(Math.cos(b.angle)*far, Math.sin(b.angle)*far*Math.cos(b.lean), Math.sin(b.angle)*far*Math.sin(b.lean));
+        b.sprite.scale.set(b.size, b.size, 1);
+      }
+    }
+    iconRenderer.render(c.world, c.eye);
+    c.pen.clearRect(0,0,128,128);
+    c.pen.drawImage(iconRenderer.domElement, 0, 0, 128, 128);
+  }
+}
+
+const ray = new THREE.Raycaster();
+const floorPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+// which cell is under the mouse: the existing one (hit) or the empty one next to it (add)
+function pick(e){
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1, y:1-e.clientY/innerHeight*2}, camera);
+  const h = ray.intersectObjects(pickable, false)[0];
+  if(h){
+    const o = h.object.userData, n = h.face.normal;
+    const add = o.type === 'block'
+      ? {i:o.i+Math.round(n.x), j:o.j+Math.round(n.z), k:o.k+Math.round(n.y)} : null;
+    return {hit:o, add};
+  }
+  const p = ray.ray.intersectPlane(floorPlane, new THREE.Vector3());
+  if(!p || Math.abs(p.x) >= HALF || Math.abs(p.z) >= HALF) return {};
+  return {add:{i:Math.floor(p.x/SIZE), j:Math.floor(p.z/SIZE), k:0}};
+}
+function showGhost(e){
+  const {hit, add} = pick(e);
+  const erasing = mode === 'delete', c = erasing ? hit : add;
+  ghost.visible = !!c && mode !== 'edit';
+  if(!c) return;
+  ghost.material.color.set(erasing ? 0xff3030 : 0x3dff24);
+  // show the whole footprint of whatever is about to be placed or erased
+  const type = erasing ? c.type : tool, dir = erasing ? c.dir : turn;
+  const reach = Math.max(0, lengthOf(type)-1)/2;
+  ghost.geometry = wedges[type] || boxGeo;
+  ghost.rotation.y = lengthOf(type) ? -dir*Math.PI/2 : 0;
+  ghost.position.set((c.i+.5+DIRS[dir][0]*reach)*SIZE, (c.k+.5 + (!erasing && ORBS[tool] ? orbHeight : 0))*SIZE, (c.j+.5+DIRS[dir][1]*reach)*SIZE);
+}
+// a copy of the cube shows where you'll start while editing
+const spawnMarker = cube.clone(); spawnMarker.visible = false; scene.add(spawnMarker);
+function showSpawn(){ spawnMarker.position.set(spawnX(), (spawn.k+.5)*SIZE, spawnZ()); spawnMarker.visible = editing; }
+function setSpawn(c){
+  if(c.k < 0 || c.k > 15 || c.i < -28 || c.i > 27 || c.j < -28 || c.j > 27 || taken.has([c.i,c.j,c.k].join())) return;
+  Object.assign(spawn, {i:c.i, j:c.j, k:c.k}); showSpawn();
+  try{ localStorage.setItem(SPAWN_SAVE, JSON.stringify(spawn)); }catch(e){}
+}
+function place(c){ if(tool === 'spawn') return setSpawn(c); placeAt(tool, c.i, c.j, c.k + (ORBS[tool] ? orbHeight : 0), turn); }
+let press = null;
+// swipe: hold left (or a finger) and drag to build or delete along the way
+let stroke = null;   // the layer a swipe started on, so it doesn't stack on itself
+function swipeAt(e){
+  const {hit, add} = pick(e);
+  if(mode === 'delete'){
+    if(!hit || (stroke.k !== null && hit.k !== stroke.k)) return;
+    stroke.k = hit.k; removeAt(hit.i,hit.j,hit.k);
+  } else {
+    if(stroke.k === null){
+      if(!add) return;
+      stroke.k = add.k; place(add);
+    } else {   // ray is already set by pick
+      const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0), -stroke.k*SIZE), new THREE.Vector3());
+      if(!p || Math.abs(p.x) >= HALF || Math.abs(p.z) >= HALF) return;
+      place({i:Math.floor(p.x/SIZE), j:Math.floor(p.z/SIZE), k:stroke.k});
+    }
+  }
+  saveLevel();
+}
+el.addEventListener('pointerdown', e=>{
+  press = {x:e.clientX, y:e.clientY, button:e.button};
+  if(editing && swipe && mode !== 'edit' && e.button === 0){ stroke = {id:e.pointerId, k:null}; swipeAt(e); }
+});
+el.addEventListener('pointermove', e=>{
+  lastPointer = e;
+  if(!editing) return;
+  if(stroke && stroke.id === e.pointerId && (e.buttons & 1)) swipeAt(e);
+  showGhost(e);
+});
+addEventListener('pointercancel', ()=>stroke = null);
+el.addEventListener('pointerup', e=>{
+  if(stroke && stroke.id === e.pointerId){ stroke = null; press = null; return; }
+  // a click edits; a drag only turns the camera
+  if(!editing || !press || Math.hypot(e.clientX-press.x, e.clientY-press.y) > 6) return;
+  const {hit, add} = pick(e);
+  if(press.button === 2 || (press.button === 0 && mode === 'delete')){
+    if(hit){ if(hit === selected) select(null); removeAt(hit.i,hit.j,hit.k); }
+  } else if(press.button === 0 && mode === 'build'){ if(add) place(add); }
+  else if(press.button === 0){       // edit: click picks an object, click elsewhere moves it
+    if(hit && hit !== selected) select(hit);
+    else if(!hit && selected && add) change(selected, add.i, add.j, add.k + (ORBS[selected.type] ? orbHeight : 0), selected.dir);
+    else select(null);
+  }
+  saveLevel(); showGhost(e);
+});
+
 const clock = new THREE.Clock();
-const target = new THREE.Vector3(0, 1.4, 0);
+const target = new THREE.Vector3(spawnX(), (spawn.k+1)*SIZE, spawnZ());
 function loop(){
   const dt = Math.min(clock.getDelta(), 0.033);
+  updateOrbs(dt);
+  if(editing){
+    drawIcons(dt);
+    const f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
+    const r = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
+    focus.x += (-Math.sin(camYaw)*f + Math.cos(camYaw)*r) * 14*dt;
+    focus.z += (-Math.cos(camYaw)*f - Math.sin(camYaw)*r) * 14*dt;
+    target.copy(focus);
+    camera.position.set(
+      target.x + Math.sin(camYaw)*Math.cos(camPitch)*camDist,
+      target.y + Math.sin(camPitch)*camDist,
+      target.z + Math.cos(camYaw)*Math.cos(camPitch)*camDist);
+    camera.lookAt(target);
+    sky.position.copy(camera.position);
+    sun.position.set(focus.x+4, 10, focus.z-3);
+    sun.target.position.copy(focus);
+    renderer.render(scene, camera);
+    drawOutline();
+    requestAnimationFrame(loop);
+    return;
+  }
   const f = dead > 0 ? 0 : (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
   const r = dead > 0 ? 0 : (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
 
@@ -432,35 +1069,117 @@ function loop(){
 
   // ease velocity toward the wanted direction (and back to zero on release)
   const dx = x*SPEED - vx, dz = z*SPEED - vz;
-  const step = Math.min(1, (grounded ? GROUND_ACCEL : AIR_ACCEL)*dt / (Math.hypot(dx,dz) || 1));
+  const step = Math.min(1, (grounded ? GROUND_ACCEL*(1 - 0.85*slide) : AIR_ACCEL)*dt / (Math.hypot(dx,dz) || 1));
   const p = player.position, lim = HALF - SIZE/2;
-  const nx = p.x + (vx + dx*step/2)*dt, nz = p.z + (vz + dz*step/2)*dt;
-  vx += dx*step; vz += dz*step;
-  const cx = Math.min(lim, Math.max(-lim, nx)), cz = Math.min(lim, Math.max(-lim, nz));
+  let nvx = vx + dx*step, nvz = vz + dz*step;
+  // a 1x1 slope is too steep to grip, even when only the cube's edge is resting on it
+  const perched = slopes.find(r=>{
+    const uphill = Math.max(x*r.dx + z*r.dz, (vx*r.dx + vz*r.dz)/SPEED);
+    return r.run === SIZE && uphill <= 0.1 && y > r.base+.01 && onSlope(r,p.x,p.z)
+      && along(r,p.x,p.z) < 0 && Math.abs(y - slopeTop(r,p.x,p.z)) < .05;
+  });
+  const under = dead <= 0 && grounded && gravity > 0 && (rampUnder(p.x, p.z, y) || perched);
+  // long slopes can be gripped like flat ground; on 1x1 slopes momentum drains and the cube slides back
+  if(under && under.run === SIZE){
+    const {dx:ux, dz:uz} = under;
+    const before = vx*ux + vz*uz, eased = nvx*ux + nvz*uz;
+    const wantsDown = x*ux + z*uz < -0.1;
+    const pull = SPEED*SPEED*(SIZE/under.run) / (2*CLIMB);
+    const up = Math.max(-SPEED, (wantsDown ? Math.min(before, eased) : before) - pull*dt);
+    nvx += (up-eased)*ux; nvz += (up-eased)*uz;
+  }
+  const nx = p.x + (vx + nvx)/2*dt, nz = p.z + (vz + nvz)/2*dt;
+  vx = nvx; vz = nvz;
+  const cx = Math.min(lim, Math.max(-lim, nx)); let cz = Math.min(lim, Math.max(-lim, nz));
+  // the cube is exactly one block wide, so steer it into line with a gap it's pushing into
+  const center = v=>(Math.floor(v/SIZE)+.5)*SIZE;
+  const toward = (from,to)=>from + Math.max(-SPEED*dt, Math.min(SPEED*dt, to-from));
+  if(Math.abs(nvx) > 0.35*Math.abs(nvz) && hitsSide(cx, p.z, y)){
+    const m = center(p.z);
+    if(!hitsSide(cx, m, y) && !hitsSide(p.x, m, y)) p.z = cz = toward(p.z, m);
+  }
   if(cx !== nx || hitsSide(cx, p.z, y)) vx = 0;
   if(!hitsSide(cx, p.z, y)) p.x = cx;
+  if(Math.abs(nvz) > 0.35*Math.abs(nvx) && hitsSide(p.x, cz, y)){
+    const m = center(p.x);
+    if(!hitsSide(m, cz, y) && !hitsSide(m, p.z, y)) p.x = toward(p.x, m);
+  }
   if(cz !== nz || hitsSide(p.x, cz, y)) vz = 0;
   if(!hitsSide(p.x, cz, y)) p.z = cz;
+  // inside a one block gap, face along it so the corners don't poke into the walls
+  if(hitsSide(p.x-.05, p.z, y) && hitsSide(p.x+.05, p.z, y)) facing = Math.cos(facing) >= 0 ? 0 : Math.PI;
+  else if(hitsSide(p.x, p.z-.05, y) && hitsSide(p.x, p.z+.05, y)) facing = Math.sin(facing) >= 0 ? Math.PI/2 : -Math.PI/2;
 
-  if(dead <= 0 && keys.Space && grounded){ vy = JUMP; grounded = false; flipping = !!(x || z) || Math.hypot(vx,vz) > 1; }
+  // touching a checkpoint saves it
+  const flag = dead <= 0 && checkpoints.find(c=>c.mesh !== (checkpoint && checkpoint.mesh)
+    && Math.abs(p.x-c.mesh.position.x) < SIZE*.8 && Math.abs(p.z-c.mesh.position.z) < SIZE*.8
+    && Math.abs(y+SIZE/2-(c.k+.5)*SIZE) < SIZE*.9);
+  if(flag){
+    if(checkpoint) checkpoint.mesh.material = gemOff;
+    checkpoint = {mesh:flag.mesh, i:flag.i, j:flag.j, k:flag.k, gravity};
+    flag.mesh.material = gemOn;
+    for(let i=0; i<12; i++){ const a = i/12*Math.PI*2; puff(Math.cos(a)*SIZE*.7, Math.sin(a)*SIZE*.7, 4); }
+  }
+
+  // click while touching an orb
+  const orb = dead <= 0 && clicked && orbs.find(o=>Math.abs(p.x-o.pos.x) < SIZE*1.1
+    && Math.abs(p.z-o.pos.z) < SIZE*1.1 && Math.abs(y+SIZE/2-o.pos.y) < SIZE*1.1);
+  if(orb){
+    if(orb.type === 'blue'){ gravity = -gravity; vy = -0.4*JUMP*gravity; }
+    else vy = orbSpeed(ORBS[orb.type].rise)*gravity;
+    grounded = false; clicked = false; flipping = true; lastRamp = null;
+    for(let i=0; i<10; i++){ const a = i/10*Math.PI*2; puff(Math.cos(a)*SIZE*.7, Math.sin(a)*SIZE*.7, 3); }
+  }
+  if(dead <= 0 && (keys.Space || mouseJump) && grounded){
+    clicked = false;
+    vy = JUMP*gravity; grounded = false; flipping = !!(x || z) || Math.hypot(vx,vz) > 1; }
   // walked off an edge: fall
-  if(dead <= 0 && grounded && floorAt(p.x, p.z, y) < y-EPS){ grounded = false; vy = 0; flipping = !!(x || z); }
+  // running off the top of a slope with nothing to run onto launches the cube
+  const top = gravity > 0 ? lastRamp : null;
+  if(dead <= 0 && grounded && top && along(top,p.x,p.z) >= top.run && y >= top.base+SIZE-.05
+     && !rampUnder(p.x,p.z,y) && !blocks.some(b=>over(b,p.x,p.z) && Math.abs(b.top-y) < .05)
+     && slopeKick(top) > 0){
+    vy = slopeKick(top); grounded = false; flipping = true;
+  }
+  if(dead <= 0 && grounded && gravity < 0){
+    if(ceilingAt(p.x, p.z, y) > y+SIZE+EPS){ grounded = false; vy = 0; flipping = !!(x || z); }
+  } else if(dead <= 0 && grounded){
+    const floor = floorAt(p.x, p.z, y);
+    // follow slopes up and down; otherwise walking off an edge means falling
+    if(floor > y || (floor >= y-STEP && slopes.some(r=>onSlope(r,p.x,p.z)))) y = floor;
+    else if(floor < y-EPS){ grounded = false; vy = 0; flipping = !!(x || z); }
+  }
+  lastRamp = dead <= 0 && grounded && gravity > 0 ? rampUnder(p.x, p.z, y) : null;
   if(dead <= 0 && !grounded){
     const before = y;
-    y += vy*dt - GRAVITY*dt*dt/2;
-    vy -= GRAVITY*dt;
+    y += vy*dt - gravity*GRAVITY*dt*dt/2;
+    vy -= gravity*GRAVITY*dt;
     if(x || z) flipping = true;      // moving mid-air starts the flip
-    if(flipping) spin += FLIP*dt;
-    const floor = floorAt(p.x, p.z, before);
-    if(vy <= 0 && y <= floor){
-      y = floor; vy = 0; grounded = true;
+    if(flipping) spin += FLIP*dt*gravity;
+    if(gravity > 0){
+      if(vy > 0) for(const bottom of [     // bonk head on something above
+          ...blocks.filter(b=>over(b,p.x,p.z)).map(b=>b.bottom),
+          ...slopes.filter(r=>onSlope(r,p.x,p.z)).map(r=>r.base)])
+        if(before+SIZE <= bottom+EPS && y+SIZE > bottom){ y = bottom-SIZE; vy = 0; }
+    } else {
+      if(vy < 0) for(const b of blocks)
+        if(over(b,p.x,p.z) && before >= b.top-EPS && y < b.top){ y = b.top; vy = 0; }
+      if(y < 0){ y = 0; vy = 0; }
+    }
+    const surface = gravity > 0 ? floorAt(p.x, p.z, before) : ceilingAt(p.x, p.z, before) - SIZE;
+    if(gravity > 0 ? vy <= 0 && y <= surface : vy >= 0 && y >= surface){
+      y = surface; vy = 0; grounded = true;
+      const landing = Math.hypot(vx,vz);
+      slide = landing > SLIDE_MIN ? Math.min(1, landing/SPEED) : 0;
       for(let i=0; i<8; i++){        // landing burst
         const a = i/8*Math.PI*2;
         puff(Math.cos(a)*SIZE*.7, Math.sin(a)*SIZE*.7, 3);
       }
       // finish the turn onto the next flat side (eased below, so no snapping)
-      spinRest = Math.ceil(spin/(Math.PI/2) - 0.2)*(Math.PI/2);
+      spinRest = (gravity > 0 ? Math.ceil(spin/(Math.PI/2) - 0.2)
+                              : Math.floor(spin/(Math.PI/2) + 0.2))*(Math.PI/2);
     }
+    if(y > 30*SIZE) explode();   // fell off into the sky
   }
   if(dead > 0){
     dead -= dt;
@@ -469,14 +1188,25 @@ function loop(){
   } else if(hitsSpike(p.x, p.z, y)) explode();
   updateBits(dt);
   updateSparks(dt);
+  slide = grounded ? Math.max(0, slide - dt/SLIDE_TIME) : 0;
   // slight stretch when rising or falling fast, slight squish at the top of the jump
   const wanted = grounded ? 1 : 0.87 + 0.35*Math.min(1, Math.abs(vy)/JUMP);
   stretch += (wanted - stretch) * (1 - Math.exp(-20*dt));
   const thin = 1/Math.sqrt(stretch);
   squash.scale.set(thin, stretch, thin);
   if(grounded) spin += (spinRest - spin) * (1 - Math.exp(-25*dt));
-  player.position.y = y + SIZE/2*stretch;
-  player.rotation.y = facing;
+  let angle = 0, lift = 0;
+  const ramp = grounded && rampUnder(p.x, p.z, y);
+  if(ramp){
+    angle = Math.atan(SIZE/ramp.run);
+    lift = ramp.base + SIZE*along(ramp,p.x,p.z)/ramp.run + SIZE/2/Math.cos(angle) - SIZE/2 - y;
+    tiltAxis.set(-ramp.dz, 0, ramp.dx);
+  }
+  const ease = 1 - Math.exp(-22*dt);
+  tilt.slerp(wantTilt.setFromAxisAngle(tiltAxis, angle), ease);
+  raise = grounded ? raise + (lift-raise)*ease : raise*(1-ease);
+  player.position.y = (gravity > 0 ? y + SIZE/2*stretch : y + SIZE - SIZE/2*stretch) + raise;
+  player.quaternion.setFromAxisAngle(UP, facing).premultiply(tilt);
   spinner.rotation.x = spin;
 
   // ease toward the cube, including its full jump height
