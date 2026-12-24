@@ -39,7 +39,7 @@
   body.touch #mode{width:96px;height:40px}
 
   /* GD-style skin */
-  button,#help,#opts h2,#opts h3{color:#fff;letter-spacing:.03em;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,.7px .7px 0 #000,-.7px .7px 0 #000,.7px -.7px 0 #000,-.7px -.7px 0 #000}
+  button,#help,#opts h3{color:#fff;letter-spacing:.03em;text-shadow:1px 0 0 #000,-1px 0 0 #000,0 1px 0 #000,0 -1px 0 #000,.7px .7px 0 #000,-.7px .7px 0 #000,.7px -.7px 0 #000,-.7px -.7px 0 #000}
   #help{font-size:18px;left:14px;bottom:12px}
   button{background:linear-gradient(#a6f53a,#43b81c);border:3px solid #000;border-radius:12px;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),inset 0 -5px 0 rgba(0,0,0,.2),0 4px 0 rgba(0,0,0,.35)}
   button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -119,21 +119,27 @@
   }
   #optbtn{position:fixed;right:14px;top:16px;height:40px;padding:0 16px;z-index:1;display:none}
   body.editing #optbtn{display:block}
-  #opts,#opts .pop{color:#fff;margin:auto;width:min(460px,92vw);max-height:90%;box-sizing:border-box;padding:22px 24px;border:4px solid;border-color:rgba(255,255,255,.7) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.7);box-shadow:0 0 0 3px #000,0 0 0 5px #fff;text-align:center;background:linear-gradient(rgba(20,70,160,.5),rgba(8,28,76,.65)) border-box;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;overflow:auto;touch-action:pan-y}
-  #opts::backdrop,#opts .pop::backdrop{background:transparent}
-  #opts h2{margin:0 0 8px;font-size:24px}
-  #opts h3{margin:22px 0 12px;font-size:17px}
-  #opts .row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;padding:4px}
-  #opts .row button{width:44px;height:40px;font-size:15px}
-  #opts .row button[aria-pressed="true"]{outline:4px solid #3dff24;outline-offset:5px}
-  #opts .pick{height:44px;min-width:130px;margin:18px 8px 0}
-  #opts .pop{width:min(360px,88vw)}
-  #opts .pop h3{margin-top:0}
-  #opts .close{margin-top:22px;height:40px;min-width:120px}
-  #opts .done{margin-top:30px;width:100%;height:44px}
-  /* golden title: gradient letters with a thin black outline */
-  #opts h2{font-size:32px;line-height:1.3;background:linear-gradient(#ff9d0a 25%,#ffee55 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+  #opts,#pause{color:#fff;margin:auto;width:min(500px,94vw);max-height:92%;box-sizing:border-box;padding:22px 24px;border:4px solid;border-color:rgba(255,255,255,.7) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.7);box-shadow:0 0 0 3px #000,0 0 0 5px #fff;text-align:center;background:linear-gradient(rgba(20,70,160,.5),rgba(8,28,76,.65)) border-box;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow:auto;touch-action:pan-y}
+  #opts::backdrop,#pause::backdrop{background:transparent}
+  #pause::backdrop{background:rgba(0,0,0,.45)}
+  #opts h2,#pause h2{margin:0 0 14px;font-size:32px;line-height:1.3;background:linear-gradient(#ff9d0a 25%,#ffee55 80%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
     filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}
+  #opts .body{display:flex;flex-direction:column;gap:14px}
+  #opts section{padding:10px 8px 14px;background:rgba(0,0,0,.32);border:3px solid;border-color:rgba(0,0,0,.6) rgba(255,255,255,.3) rgba(255,255,255,.3) rgba(0,0,0,.6)}
+  #opts h3{margin:0 0 12px;font-size:17px}
+  #opts .row{display:flex;flex-wrap:wrap;justify-content:center;gap:15px;padding:4px}
+  #opts button:hover{filter:brightness(1.15)}
+  #opts button:active{translate:0 2px}
+  #opts .swatches button{width:42px;height:42px;font-size:24px}
+  #opts .speeds button{width:68px;height:42px;font-size:17px}
+  #opts .row button[aria-pressed="true"]{outline:4px solid #3dff24;outline-offset:5px}
+  #opts .swatches button[aria-pressed="true"]::after{content:"\2713"}
+  #pause[open]{display:flex;flex-direction:column;gap:18px}
+  #pause h2{margin:0}
+  #pause button{flex:none;height:54px;font-size:24px}
+  #pause button:hover{filter:brightness(1.15)}
+  body.touch:not(.editing) #retry{right:calc(112px + env(safe-area-inset-right))}
+  #opts .done{width:100%;height:50px;font-size:23px;margin-top:4px}
   /* phones and small windows: every mobile rule lives here */
   @media (max-width:1000px),(max-height:500px){
     #mode,#retry,#jump,#stick,#help{zoom:1}
@@ -160,6 +166,19 @@
   }
   /* wide but short (phone on its side): modes and actions share one row */
   @media (max-height:500px) and (min-width:600px){ #modes,#actions{flex-basis:0 !important} }
+  /* bigger UI on PC */
+  @media (min-width:1001px) and (min-height:501px) and (pointer:fine){
+    #mode,#retry,#help,#optbtn{zoom:1.6}
+    #opts{zoom:1.3}
+  }
+  /* pause sits in the corner, level options just left of it */
+  #pausebtn{position:fixed;z-index:1;top:16px;right:14px;width:90px;height:40px;margin-top:env(safe-area-inset-top)}
+  #optbtn{right:118px}
+  @media (min-width:1001px) and (min-height:501px) and (pointer:fine){ #pausebtn{zoom:1.6} }
+  @media (max-width:1000px),(max-height:500px){
+    #pausebtn{top:10px;right:calc(10px + env(safe-area-inset-right));font-size:17px}
+    #optbtn{right:calc(112px + env(safe-area-inset-right))}
+  }
 </style>
 </head>
 <body>
@@ -168,15 +187,23 @@
 <div id="stick" class="touchui"><div id="knob"></div></div>
 <button id="jump" class="touchui">jump</button>
 <button id="retry" class="touchui">retry</button>
+<button id="pausebtn">pause</button>
 <button id="optbtn">level options</button>
-<dialog id="opts" aria-label="level options">
-  <h2>level options</h2>
-  <button class="pick" data-pop="sky">sky</button>
-  <dialog class="pop" aria-label="sky colour"><h3>sky colour</h3><div class="row" data-opt="sky"></div><button class="close">back</button></dialog>
-  <button class="pick" data-pop="ground">ground</button>
-  <dialog class="pop" aria-label="ground colour"><h3>ground colour</h3><div class="row" data-opt="ground"></div><button class="close">back</button></dialog>
-  <h3>move speed</h3><div class="row" data-opt="speed"></div>
-  <button class="done">done</button>
+<dialog id="pause" aria-labelledby="pausetitle">
+  <h2 id="pausetitle">paused</h2>
+  <button class="resume">resume</button>
+  <button class="switch">play</button>
+  <button class="copy">copy link</button>
+</dialog>
+<dialog id="opts" aria-labelledby="optitle">
+  <header><h2 id="optitle">level options</h2></header>
+  <div class="body">
+    <section><h3>sky colour</h3><div class="row swatches" data-opt="sky"></div></section>
+    <section><h3>ground colour</h3><div class="row swatches" data-opt="ground"></div></section>
+    <section><h3>ground</h3><div class="row speeds" data-opt="floor"></div></section>
+    <section><h3>move speed</h3><div class="row speeds" data-opt="speed"></div></section>
+    <button class="done">done</button>
+  </div>
 </dialog>
 <div id="panel">
   <div class="col" id="modes">
@@ -241,33 +268,84 @@ function canvasTexture(size, draw){
   return t;
 }
 
-// sky: pale blue above, bright horizon, brown-grey below
-const skyTex = canvasTexture(512, (g,s)=>{
-  const gr = g.createLinearGradient(0,0,0,s);
-  [[0,'#5c7fb0'],[.4,'#a9cbe0'],[.49,'#eef8f8'],[.51,'#8a827e'],[1,'#5e5754']]
-    .forEach(([p,c])=>gr.addColorStop(p,c));
-  g.fillStyle = gr; g.fillRect(0,0,s,s);
+// sky: a 3D box of darker blocks, like the game's background
+// each column: [width, blocks from the top]. A block is a height, or [height, pieces side by side / stacked]
+const skyTex = canvasTexture(1024, (g,s)=>{
+  g.fillStyle = '#fff'; g.fillRect(0,0,s,s);
+  g.fillStyle = '#e3e3e3';   // the blocks are a bit darker than the gaps
+  const GAP = 18;
+  const columns = [
+    [222, [[160,'side'], 280, [160,'side'], 250, 174]],
+    [156, [150, 215, [42,'pair'], 188, 230, 199]],
+    [214, [80, 275, 155, 270, 244]],
+    [258, [210, [160,'side'], 295, [180,'side'], 179]],
+    [174, [112, 280, 162, 270, 200]],
+  ];
+  let x = 0;
+  columns.forEach(([w, list])=>{
+    let y = 0;   // every column starts on the tile edge, so no block is cut into a sliver
+    for(const item of list){
+      const [h, split] = Array.isArray(item) ? item : [item];
+      // the space inside the outer gap; every gap between pieces is exactly GAP too
+      const l = x + GAP/2, t = y + GAP/2, iw = w - GAP, ih = h - GAP;
+      if(split === 'pair'){
+        const half = (iw - GAP)/2;
+        g.fillRect(l, t, half, ih); g.fillRect(l+half+GAP, t, half, ih);
+      } else if(split === 'side'){
+        const main = Math.round(iw*.66), small = iw - main - GAP, half = (ih - GAP)/2;
+        g.fillRect(l, t, main, ih);
+        g.fillRect(l+main+GAP, t, small, half); g.fillRect(l+main+GAP, t+half+GAP, small, half);
+      } else g.fillRect(l, t, iw, ih);
+      y += h;
+    }
+    x += w;
+  });
 });
-const sky = new THREE.Mesh(new THREE.SphereGeometry(500,32,32),
-  new THREE.MeshBasicMaterial({map:skyTex, side:THREE.BackSide}));
+skyTex.wrapS = skyTex.wrapT = THREE.RepeatWrapping;
+skyTex.generateMipmaps = false; skyTex.minFilter = THREE.LinearFilter;   // no lines at the box edges
+const skyUniforms = {skyMap:{value:skyTex}, skyTint:{value:new THREE.Color('#0877e8')}, floorCentre:{value:new THREE.Vector3()}};
+// the pattern is on the six inside walls of a box around you
+const skyColour = `uniform sampler2D skyMap; uniform vec3 skyTint, floorCentre;
+  vec3 skyColour(vec3 d){
+    vec3 a = abs(d);
+    vec2 uv = a.x > a.y && a.x > a.z ? d.zy/a.x : a.y > a.z ? d.xz/a.y : d.xy/a.z;
+    return texture2D(skyMap, uv).rgb * skyTint;   // whole tiles, so the gaps match where walls meet
+  }`;
+const sky = new THREE.Mesh(new THREE.SphereGeometry(500,32,32), new THREE.ShaderMaterial({
+  uniforms:skyUniforms, side:THREE.BackSide,
+  vertexShader:`varying vec3 dir;
+    void main(){ dir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: skyColour + ` varying vec3 dir; void main(){ gl_FragColor = vec4(skyColour(normalize(dir)), 1.0); }`
+}));
 sky.renderOrder = -3;
 scene.add(sky);
 
 // flat ground with faint tiles so movement is visible
 // grid: one cell = one block. Cell centers are at (n + 0.5) * SIZE
 const SIZE = 1.4;
-const HALF = 28*SIZE;   // whole number of cells, so tile edges land on the grid
+const HALF = 100000*SIZE;   // the world's edge: far enough to count as endless
+const FLOOR = 160;          // cells of ground drawn around the camera
+const floorFade = 'smoothstep(22.0, 50.0, distance(P.xz, floorCentre.xz))';
 const tile = canvasTexture(128, (g,s)=>{
   g.fillStyle = '#fff'; g.fillRect(0,0,s,s);
   g.strokeStyle = '#d4d4d4'; g.lineWidth = 3; g.strokeRect(0,0,s,s);
 });
 tile.wrapS = tile.wrapT = THREE.RepeatWrapping;
-tile.repeat.set(HALF*2/SIZE, HALF*2/SIZE); // one tile per block
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(HALF*2, HALF*2),
+tile.repeat.set(FLOOR, FLOOR); // one tile per block
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR*SIZE, FLOOR*SIZE),
   new THREE.MeshLambertMaterial({map:tile, color:0xaaaaaa}));
 ground.rotation.x = -Math.PI/2;
 ground.receiveShadow = true;
 ground.renderOrder = -2;
+ground.material.onBeforeCompile = shader=>{   // turns see-through away from the player: shows exactly the sky behind that pixel
+  Object.assign(shader.uniforms, skyUniforms);
+  shader.vertexShader = 'varying vec3 far;\n' + shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nfar = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  shader.fragmentShader = skyColour + '\nvarying vec3 far;\n' + shader.fragmentShader.replace('#include <dithering_fragment>',
+    '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, skyColour(normalize(far - cameraPosition)), ' + floorFade.replace('P', 'far') + ');');
+};
+// the ground (and editor grid) move along in whole cells, so the tiles seem to stay put
+const follow = (mesh, at)=>mesh.position.set(Math.round(at.x/SIZE)*SIZE, mesh.position.y, Math.round(at.z/SIZE)*SIZE);
 scene.add(ground);
 
 scene.add(new THREE.AmbientLight(0xffffff, 0.65));
@@ -292,27 +370,29 @@ const sideSkin = blockSkin(false), topSkin = blockSkin(true);
 // what a block shows behind itself: the floor (or sky) painted fresh, so
 // there are no shadows, faces or anything else in it
 const behind = new THREE.ShaderMaterial({
-  uniforms: {tile:{value:tile}, skyMap:{value:skyTex}, tint:{value:ground.material.color}},
+  uniforms: {tile:{value:tile}, ...skyUniforms, tint:{value:ground.material.color}, floorShown:{value:1}},
   polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4,
   vertexShader: `varying vec3 world;
     void main(){
       world = (modelMatrix * vec4(position, 1.0)).xyz;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`,
-  fragmentShader: `uniform sampler2D tile, skyMap; uniform vec3 tint; varying vec3 world;
+  fragmentShader: skyColour + `
+    uniform sampler2D tile; uniform vec3 tint; uniform float floorShown; varying vec3 world;
     void main(){
       vec3 ray = normalize(world - cameraPosition);
       vec3 hit = cameraPosition - ray * (cameraPosition.y / min(ray.y, -0.001));
-      vec2 uv = vec2(hit.x + ${HALF.toFixed(2)}, ${HALF.toFixed(2)} - hit.z) / ${SIZE.toFixed(2)};
+      vec2 uv = vec2(hit.x, -hit.z) / ${SIZE.toFixed(2)};
       vec3 ground = texture2D(tile, uv).rgb * tint * 1.05;   // same brightness as the lit floor
-      vec3 above = texture2D(skyMap, vec2(0.5, 1.0 - acos(ray.y)/3.14159265)).rgb;
-      bool onFloor = ray.y < 0.0 && max(abs(hit.x), abs(hit.z)) < ${HALF.toFixed(2)};
+      vec3 above = skyColour(ray);
+      ground = mix(ground, above, ${floorFade.replace('P', 'hit')});
+      bool onFloor = floorShown > 0.5 && ray.y < 0.0;
       gl_FragColor = vec4(onFloor ? ground : above, 1.0);
     }`
 });
 const boxGeo = new THREE.BoxGeometry(SIZE,SIZE,SIZE);
 const topGeo = new THREE.PlaneGeometry(SIZE,SIZE);
-const shadeMat = new THREE.ShadowMaterial({opacity:.35});
+const shadeMat = new THREE.ShadowMaterial({opacity:.35, depthWrite:false});
 // open-ended: a bottom cap would lie flat on the floor and flicker
 const spikeGeo = new THREE.ConeGeometry(SIZE/2, SIZE, 32, 1, true);
 // black center, inset so the white edge is as thick as a block's (6px of its 128px face)
@@ -568,6 +648,7 @@ function buildModel(type){
     const shade = new THREE.Mesh(topGeo, shadeMat);  // shows the cube's shadow on top
     shade.rotation.x = -Math.PI/2; shade.position.y = SIZE/2 + 0.01;
     shade.receiveShadow = true; shade.raycast = ()=>{};
+    shade.renderOrder = 1;   // after the block's top face, even when looking up
     o.mesh.add(shade);
     // backing copy, drawn after the floor but before anything else
     o.solid = new THREE.Mesh(boxGeo, behind);
@@ -595,7 +676,7 @@ function placeAt(type,i,j,k,dir=0,up=0,inside=false){
   [i,j,k] = [i,j,k].map(round3);
   const cells = cellsOf(type,i,j,k,dir);
   if(k < 0 || k > 15 || cells.some(([a,b,c])=>(!inside && taken.has([a,b,c].join()))
-    || a < -28 || a > 27 || b < -28 || b > 27
+    || Math.abs(a*SIZE) >= HALF || Math.abs(b*SIZE) >= HALF
     || (a === spawn.i && b === spawn.j && c === spawn.k))) return;   // keep the spawn cell empty
   const o = {type,i,j,k,dir,up};
   Object.assign(o, buildModel(type));
@@ -612,11 +693,35 @@ const SPAWN_SAVE = 'gd3d-spawn';
 const spawn = {i:0, j:0, k:0};   // the cell the cube starts in
 try{ const c = JSON.parse(localStorage.getItem(SPAWN_SAVE)); if(c) Object.assign(spawn, c); }catch(e){}
 const spawnX = ()=>(spawn.i+.5)*SIZE, spawnZ = ()=>(spawn.j+.5)*SIZE;
+// the level also lives in the link, after the #: settings ~ one entry per object
+const TYPES = ['block','spike','slope1','slope2','yellow','pink','red','blue','checkpoint','padYellow','padPink','padRed','padBlue'];   // only add to the end
+function readLink(){
+  if(!location.hash.startsWith('#L=')) return null;
+  const rows = location.hash.slice(3).split('~').map(r=>r.split('_').map(Number));
+  if(rows[0].length < 6 || rows.some(r=>r.some(n=>!Number.isFinite(n)))) return null;   // damaged link
+  const [i,j,k,sky,ground,speed,floor=1] = rows.shift();   // older links have no floor setting
+  return {spawn:{i,j,k}, sky, ground, speed, floor,
+    objects:rows.filter(r=>TYPES[r[0]]).map(([t,i,j,k,dir=0,up=0])=>[TYPES[t],i,j,k,dir&3,UPS[up] ? up : 0])};
+}
+function writeLink(){
+  const head = [spawn.i, spawn.j, spawn.k, CHOICES.sky.indexOf(opts.sky), CHOICES.ground.indexOf(opts.ground), opts.speed, opts.floor === 'off' ? 0 : 1];
+  const rows = [...level.values()].map(o=>{
+    const r = [TYPES.indexOf(o.type), o.i, o.j, o.k, o.dir, o.up];
+    while(r.length > 4 && !r[r.length-1]) r.pop();   // leave off zeros to keep it short
+    return r.join('_');
+  });
+  try{ history.replaceState(null, '', '#L=' + [head.join('_'), ...rows].join('~')); }catch(e){}
+}
+addEventListener('hashchange', ()=>location.reload());   // a different link pasted into this tab
+const linked = readLink();
+if(linked) Object.assign(spawn, linked.spawn);
 function saveLevel(){
+  writeLink();
   try{ localStorage.setItem(SAVE, JSON.stringify([...level.values()].map(o=>[o.type,o.i,o.j,o.k,o.dir,o.up]))); }catch(e){}
 }
 let saved = null;
 try{ saved = JSON.parse(localStorage.getItem(SAVE)); }catch(e){}
+if(linked) saved = linked.objects;   // a link wins over what this browser saved
 if(Array.isArray(saved)) saved.forEach(([type,i,j,k,dir,up])=>placeAt(type,i,j,k,dir,up,true));
 else {
   [-2,-1,0,1].forEach(i=>placeAt('block',i,-5,0));
@@ -825,8 +930,11 @@ addEventListener('keydown', e=>{
   if(e.code === 'Space') e.preventDefault();
   if(e.code === 'KeyR' && !editing) respawn();
 });
-addEventListener('keyup', e=>{ keys[e.code] = false; if(e.code === 'Space') clicked = false; });
-addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; });
+// stop ctrl shortcuts (save, bookmark, reload) while editing. ctrl+W can't be blocked, so ask before closing
+addEventListener('keydown', e=>{ if(editing && e.ctrlKey) e.preventDefault(); });
+addEventListener('beforeunload', e=>{ if(editing){ e.preventDefault(); e.returnValue = ''; } });
+addEventListener('keyup', e=>{ keys[e.code] = false; if(e.code === 'KeyY'){ anchor = null; refreshGhost(); } if(e.code === 'Space') clicked = false; });
+addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; anchor = null; });
 
 const el = renderer.domElement;
 // left click or tap jumps, and holding keeps jumping like space does.
@@ -861,7 +969,7 @@ addEventListener('contextmenu', e=>e.preventDefault()); // no right-click menu
 const fingers = new Map();   // pointer id -> last position
 const orbit = (dx,dy)=>{
   camYaw -= dx * 0.006;
-  camPitch = Math.min(1.3, Math.max(0.05, camPitch + dy * 0.005));
+  camPitch = Math.min(1.56, Math.max(-1.56, camPitch + dy * 0.005));   // straight up to straight down
 };
 el.addEventListener('pointerdown', e=>{
   if(e.pointerType !== 'mouse') fingers.set(e.pointerId, {x:e.clientX, y:e.clientY});
@@ -1047,25 +1155,27 @@ function updateBits(dt){
   }
 }
 
+let anchor = null;   // the spot where Y was pressed
+const inAir = ()=>keys.KeyY && anchor && mode === 'build';
+const liftFor = t=>!inAir() && ORBS[t] ? orbHeight : 0;
 let orbHeight = 0;   // blocks above the clicked spot
 let editing = false, tool = 'block', turn = 0, lastPointer = null;
 const focus = new THREE.Vector3();
 const ghost = new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({color:0x3dff24, wireframe:true}));
 ghost.visible = false; scene.add(ghost);
 // smooth grid: fine cell lines, brighter every 4 cells, fading with distance, framed at the edge
-const grid = new THREE.Mesh(new THREE.PlaneGeometry(HALF*2, HALF*2), new THREE.ShaderMaterial({
+const grid = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShaderMaterial({
   transparent:true, depthWrite:false, extensions:{derivatives:true},
-  uniforms:{at:{value:new THREE.Vector3()}, cell:{value:SIZE}, bound:{value:HALF}},
+  uniforms:{at:{value:new THREE.Vector3()}, cell:{value:SIZE}},
   vertexShader:`varying vec3 w; void main(){ w = (modelMatrix*vec4(position,1.)).xyz;
     gl_Position = projectionMatrix*viewMatrix*vec4(w,1.); }`,
-  fragmentShader:`uniform vec3 at; uniform float cell, bound; varying vec3 w;
+  fragmentShader:`uniform vec3 at; uniform float cell; varying vec3 w;
     float lines(float step){ vec2 c = w.xz/step, d = abs(fract(c-.5)-.5)/fwidth(c);
       return 1.-min(min(d.x,d.y),1.); }
     void main(){
       float fade = 1.-smoothstep(8., 32., distance(w.xz, at.xz));
       float a = max(lines(cell)*.28, lines(cell*4.)*.65)*fade;
-      float edge = step(bound-.12, max(abs(w.x), abs(w.z)));
-      gl_FragColor = vec4(1., 1., 1., max(a, edge*.9));
+      gl_FragColor = vec4(1., 1., 1., a);
     }`}));
 grid.rotation.x = -Math.PI/2; grid.position.y = .015; grid.visible = false; scene.add(grid);
 
@@ -1074,15 +1184,21 @@ let mode = 'build', swipe = false;
 let selected = null;   // the object picked in edit mode
 const marker = new THREE.Mesh(boxGeo, new THREE.MeshBasicMaterial({color:0xffe600, wireframe:true}));
 marker.visible = false; scene.add(marker);
-function fit(){   // narrow screens use the stacked layout; in between, shrink to fit
-  panel.style.zoom = matchMedia('(max-width:1000px),(max-height:500px)').matches ? 1 : Math.min(1, innerWidth/1000);
+const PANEL_SCALE = 1.7;   // editor panel size on PC
+function fit(){
+  const small = matchMedia('(max-width:1000px),(max-height:500px)').matches;
+  const pc = !small;
+  const zoom = small ? 1
+    : pc ? Math.max(1, Math.min(PANEL_SCALE, innerWidth/1000, innerHeight/420))
+    : Math.min(1, innerWidth/1000);
+  panel.style.zoom = zoom;
   // every tab gets the height of the tallest one
   panel.style.height = '';
   const current = panel.dataset.mode || 'build';
   const tallest = Math.max(...['build','edit'].map(m=>{ panel.dataset.mode = m; return panel.offsetHeight; }));
   panel.dataset.mode = current;
   if(tallest) panel.style.height = tallest + 'px';
-  document.body.style.setProperty('--panel', tallest + 'px');
+  document.body.style.setProperty('--panel', tallest*zoom + 'px');
 }
 addEventListener('resize', fit); fit();
 const mark = (selector, test)=>panel.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed', test(b)));
@@ -1190,10 +1306,17 @@ addEventListener('keydown', e=>{
   if(e.repeat) return;
   if(e.code === 'KeyP') setEditing(!editing);
   if(!editing) return;
+  if(e.code === 'KeyY'){   // remember the column under the cursor
+    const found = lastPointer ? pick(lastPointer) : {};   // Y is already down, but anchor is still null
+    const c = found.add || found.hit;
+    anchor = c ? {i:c.i, j:c.j} : {i:Math.floor(focus.x/SIZE), j:Math.floor(focus.z/SIZE)};
+    refreshGhost();
+  }
   const axis = {KeyE:'x', KeyR:'y', KeyT:'z'}[e.code];
   if(axis) rotate(axis);
   if(e.code === 'KeyZ' || e.code === 'KeyX'){
-    orbHeight = Math.min(10, Math.max(0, orbHeight + (e.code === 'KeyX' ? 1 : -1)));
+    const by = e.code === 'KeyX' ? 1 : -1;
+    orbHeight = Math.min(10, Math.max(0, orbHeight + by));
     refreshGhost();
   }
   const key = {Digit1:'block', Digit2:'spike', Digit4:'slope1', Digit5:'slope2',
@@ -1277,6 +1400,15 @@ const floorPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
 // which cell is under the mouse: the existing one (hit) or the empty one next to it (add)
 function pick(e){
   ray.setFromCamera({x:e.clientX/innerWidth*2-1, y:1-e.clientY/innerHeight*2}, camera);
+  // holding Y: follow the cursor over an upright wall that faces the camera
+  if(inAir() && e.button !== 2){
+    const normal = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw));
+    const wall = new THREE.Plane().setFromNormalAndCoplanarPoint(normal,
+      new THREE.Vector3((anchor.i+.5)*SIZE, 0, (anchor.j+.5)*SIZE));
+    const q = ray.ray.intersectPlane(wall, new THREE.Vector3());
+    if(!q || Math.abs(q.x) >= HALF || Math.abs(q.z) >= HALF) return {};
+    return {add:{i:Math.floor(q.x/SIZE), j:Math.floor(q.z/SIZE), k:Math.min(15, Math.max(0, Math.floor(q.y/SIZE)))}};
+  }
   const h = ray.intersectObjects(pickable, false)[0];
   if(h){
     const o = h.object.userData, n = h.face.normal;
@@ -1285,7 +1417,7 @@ function pick(e){
     return {hit:o, add};
   }
   const p = ray.ray.intersectPlane(floorPlane, new THREE.Vector3());
-  if(!p || Math.abs(p.x) >= HALF || Math.abs(p.z) >= HALF) return {};
+  if(!p || p.distanceTo(target) > 44) return {};
   return {add:{i:Math.floor(p.x/SIZE), j:Math.floor(p.z/SIZE), k:0}};
 }
 function showGhost(e){
@@ -1299,17 +1431,18 @@ function showGhost(e){
   const reach = Math.max(0, lengthOf(type)-1)/2;
   ghost.geometry = wedges[type] || boxGeo;
   ghost.rotation.y = lengthOf(type) ? -dir*Math.PI/2 : 0;
-  ghost.position.set((c.i+.5+DIRS[dir][0]*reach)*SIZE, (c.k+.5 + (!erasing && ORBS[tool] ? orbHeight : 0))*SIZE, (c.j+.5+DIRS[dir][1]*reach)*SIZE);
+  ghost.position.set((c.i+.5+DIRS[dir][0]*reach)*SIZE, (c.k+.5 + (!erasing ? liftFor(tool) : 0))*SIZE, (c.j+.5+DIRS[dir][1]*reach)*SIZE);
 }
 // a copy of the cube shows where you'll start while editing
 const spawnMarker = cube.clone(); spawnMarker.visible = false; scene.add(spawnMarker);
 function showSpawn(){ spawnMarker.position.set(spawnX(), (spawn.k+.5)*SIZE, spawnZ()); spawnMarker.visible = editing; }
 function setSpawn(c){
-  if(c.k < 0 || c.k > 15 || c.i < -28 || c.i > 27 || c.j < -28 || c.j > 27 || taken.has([c.i,c.j,c.k].join())) return;
+  if(c.k < 0 || c.k > 15 || Math.abs(c.i*SIZE) >= HALF || Math.abs(c.j*SIZE) >= HALF || taken.has([c.i,c.j,c.k].join())) return;
   Object.assign(spawn, {i:c.i, j:c.j, k:c.k}); showSpawn();
+  writeLink();
   try{ localStorage.setItem(SPAWN_SAVE, JSON.stringify(spawn)); }catch(e){}
 }
-function place(c){ if(tool === 'spawn') return setSpawn(c); placeAt(tool, c.i, c.j, c.k + (ORBS[tool] ? orbHeight : 0), turn, tiltable(tool) ? upTurn : 0); }
+function place(c){ if(tool === 'spawn') return setSpawn(c); placeAt(tool, c.i, c.j, c.k + liftFor(tool), turn, tiltable(tool) ? upTurn : 0); }
 let press = null;
 // swipe: hold left (or a finger) and drag to build or delete along the way
 let stroke = null;   // the layer a swipe started on, so it doesn't stack on itself
@@ -1318,7 +1451,8 @@ function swipeAt(e){
   if(mode === 'delete'){
     if(!hit || (stroke.k !== null && hit.k !== stroke.k)) return;
     stroke.k = hit.k; remove(hit);
-  } else {
+  } else if(inAir()){ if(add) place(add); }
+  else {
     if(stroke.k === null){
       if(!add) return;
       stroke.k = add.k; place(add);
@@ -1333,6 +1467,13 @@ function swipeAt(e){
 el.addEventListener('pointerdown', e=>{
   press = {x:e.clientX, y:e.clientY, button:e.button};
   if(editing && swipe && mode !== 'edit' && e.button === 0){ stroke = {id:e.pointerId, k:null}; swipeAt(e); }
+  else if(editing && mode !== 'edit' && e.pointerType === 'mouse' && e.button === 0){
+    // mouse: act the moment the button goes down, not when it comes back up
+    const {hit, add} = pick(e);
+    if(mode === 'build'){ if(add) place(add); }
+    else if(hit){ if(group.includes(hit)) select(null); remove(hit); }
+    saveLevel(); press = null; lastPointer = e; showGhost(e);
+  }
 });
 el.addEventListener('pointermove', e=>{
   lastPointer = e;
@@ -1389,7 +1530,7 @@ function previewOf(type){
   scene.add(o.mesh); return previews[type] = o.mesh;
 }
 function dressEditor(dt){
-  grid.material.uniforms.at.value.copy(target);
+  grid.material.uniforms.at.value.copy(target); follow(grid, target);
   for(const m of Object.values(previews)) m.visible = false;
   const shown = editing && ghost.visible;
   ghostLines.geometry = edgesOf(ghost.geometry);
@@ -1476,27 +1617,33 @@ el.addEventListener('pointerup', e=>{
 });
 addEventListener('pointercancel', endBox);
 
+const pauseMenu = document.getElementById('pause');
 const clock = new THREE.Clock();
 const target = new THREE.Vector3(spawnX(), (spawn.k+1)*SIZE, spawnZ());
 function loop(){
   const dt = Math.min(clock.getDelta(), 0.033);
+  if(pauseMenu.open){ renderer.render(scene, camera); requestAnimationFrame(loop); return; }   // frozen
   updateOrbs(dt);
   if(editing){
     drawIcons(dt);
     const f = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0) - joy.y;
     const r = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0) + joy.x;
-    focus.x += (-Math.sin(camYaw)*f + Math.cos(camYaw)*r) * 14*dt;
-    focus.z += (-Math.cos(camYaw)*f - Math.sin(camYaw)*r) * 14*dt;
+    const pace = keys.ControlLeft||keys.ControlRight ? 36 : 14;   // ctrl moves faster
+    focus.x += (-Math.sin(camYaw)*f + Math.cos(camYaw)*r) * pace*dt;
+    focus.z += (-Math.cos(camYaw)*f - Math.sin(camYaw)*r) * pace*dt;
+    const rise = (keys.Space?1:0) - (keys.ShiftLeft||keys.ShiftRight?1:0);   // space up, shift down
+    focus.y = Math.min(16*SIZE, Math.max(0, focus.y + rise*pace*dt));
     target.lerp(focus, 1 - Math.exp(-14*dt));
+    refreshGhost();   // the preview keeps up while the camera moves or zooms
     dressEditor(dt);
     camera.position.set(
       target.x + Math.sin(camYaw)*Math.cos(camPitch)*camDist,
       target.y + Math.sin(camPitch)*camDist,
       target.z + Math.cos(camYaw)*Math.cos(camPitch)*camDist);
     camera.lookAt(target);
-    sky.position.copy(camera.position);
+    sky.position.copy(camera.position); follow(ground, target); skyUniforms.floorCentre.value.copy(target);
     sun.position.set(focus.x+4, 10, focus.z-3);
-    sun.target.position.copy(focus);
+    sun.target.position.set(focus.x, 0, focus.z);
     renderer.render(scene, camera);
     drawOutline();
     if(mode === 'edit') drawGizmo();
@@ -1693,7 +1840,7 @@ function loop(){
     camera.position.y += (Math.random()-.5)*amount*2;
     camera.position.z += (Math.random()-.5)*amount*2;
   }
-  sky.position.copy(camera.position);
+  sky.position.copy(camera.position); follow(ground, target); skyUniforms.floorCentre.value.copy(target);
   sun.position.set(player.position.x+4, 10, player.position.z-3);
   sun.target.position.set(player.position.x, 0, player.position.z);
 
@@ -1706,20 +1853,22 @@ loop();
 // level options: sky colour, ground colour and move speed, saved with the level
 const OPTS_SAVE = 'gd3d-options';
 const CHOICES = {
-  sky: ['#5c7fb0','#287dff','#8b3fd9','#e0457b','#e8862a','#1f9e6a','#101426'],
+  sky: ['#0877e8','#8b3fd9','#e0457b','#e8862a','#1f9e6a','#101426'],
   ground: ['#aaaaaa','#3d7be0','#7d55c7','#c2546e','#c98a3c','#4aa56c','#4a4f5c'],
   speed: [0.8, 1, 1.25, 1.5, 2],
+  floor: ['on','off'],
 };
-const opts = {sky:CHOICES.sky[0], ground:CHOICES.ground[0], speed:1};
+const opts = {sky:CHOICES.sky[0], ground:CHOICES.ground[0], speed:1, floor:'on'};
 try{ Object.assign(opts, JSON.parse(localStorage.getItem(OPTS_SAVE))); }catch(e){}
+if(linked) Object.assign(opts, {sky:CHOICES.sky[linked.sky] || CHOICES.sky[0],
+  ground:CHOICES.ground[linked.ground] || CHOICES.ground[0], speed:CHOICES.speed.includes(linked.speed) ? linked.speed : 1, floor:linked.floor ? 'on' : 'off'});
 const dialog = document.getElementById('opts');
 function applyOptions(){
-  const g = skyTex.image.getContext('2d'), h = skyTex.image.height;
-  const gr = g.createLinearGradient(0,0,0,h), top = new THREE.Color(opts.sky);
-  const toward = t=>'#' + top.clone().lerp(new THREE.Color('#eef8f8'), t).getHexString();
-  [[0,opts.sky],[.4,toward(.55)],[.49,toward(.92)],[.51,'#8a827e'],[1,'#5e5754']].forEach(([p,c])=>gr.addColorStop(p,c));
-  g.fillStyle = gr; g.fillRect(0,0,skyTex.image.width,h); skyTex.needsUpdate = true;
+  if(!CHOICES.sky.includes(opts.sky)) opts.sky = CHOICES.sky[0];   // old saved colours move to the new blue
+  skyUniforms.skyTint.value.set(opts.sky);
   ground.material.color.set(opts.ground);
+  ground.visible = opts.floor !== 'off';
+  behind.uniforms.floorShown.value = ground.visible ? 1 : 0;   // see-through blocks hide it too
   SPEED = 10.386*SIZE*opts.speed;
   dialog.querySelectorAll('.pick').forEach(b=>b.style.background = opts[b.dataset.pop]);   // shows the chosen colour
   dialog.querySelectorAll('[data-value]').forEach(b=>
@@ -1729,9 +1878,10 @@ for(const row of dialog.querySelectorAll('[data-opt]')) for(const value of CHOIC
   const b = document.createElement('button'), key = row.dataset.opt;
   b.dataset.value = value;
   if(key === 'speed') b.textContent = value + 'x';
+  else if(key === 'floor') b.textContent = value;
   else { b.style.background = value; b.setAttribute('aria-label', key + ' ' + value); }
   b.addEventListener('click', ()=>{
-    opts[key] = value; applyOptions();
+    opts[key] = value; applyOptions(); writeLink();
     try{ localStorage.setItem(OPTS_SAVE, JSON.stringify(opts)); }catch(e){}
   });
   row.appendChild(b);
@@ -1741,10 +1891,29 @@ for(const b of dialog.querySelectorAll('.pick')){
   b.addEventListener('click', ()=>pop.showModal());
   pop.querySelector('.close').addEventListener('click', ()=>pop.close());
 }
+function pause(){
+  for(const k in keys) keys[k] = false;   // nothing stays held while the menu is up
+  anchor = null; mouseJump = null; clicked = false; letGo();
+  pauseMenu.querySelector('.switch').textContent = editing ? 'play' : 'back to editor';
+  pauseMenu.showModal();
+}
+document.getElementById('pausebtn').addEventListener('click', e=>{ e.currentTarget.blur(); pause(); });
 document.getElementById('optbtn').addEventListener('click', e=>{ e.currentTarget.blur(); dialog.showModal(); });
+addEventListener('keydown', e=>{ if(e.code === 'Escape' && !pauseMenu.open){ e.preventDefault(); pause(); } });
+pauseMenu.addEventListener('keydown', e=>e.stopPropagation());
+pauseMenu.querySelector('.resume').addEventListener('click', ()=>pauseMenu.close());
+pauseMenu.querySelector('.switch').addEventListener('click', ()=>{ pauseMenu.close(); setEditing(!editing); });
 dialog.querySelector('.done').addEventListener('click', ()=>dialog.close());
 dialog.addEventListener('keydown', e=>e.stopPropagation());   // keys don't drive the editor behind
 applyOptions();
+writeLink();
+const copy = pauseMenu.querySelector('.copy');
+copy.addEventListener('click', ()=>{
+  writeLink();
+  const failed = ()=>{ copy.textContent = 'copy from the address bar'; };
+  if(!navigator.clipboard) return failed();
+  navigator.clipboard.writeText(location.href).then(()=>{ copy.textContent = 'copied!'; setTimeout(()=>copy.textContent = 'copy link', 1500); }, failed);
+});
 </script>
 </body>
 </html>
