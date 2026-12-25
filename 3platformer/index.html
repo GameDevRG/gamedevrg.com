@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;700&display=swap" rel="stylesheet">
 <title>geometry dash 3d platformer</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#6e6764;font-family:'Chakra Petch',system-ui,sans-serif;font-weight:700}
@@ -179,6 +179,53 @@
     #pausebtn{top:10px;right:calc(10px + env(safe-area-inset-right));font-size:17px}
     #optbtn{right:calc(112px + env(safe-area-inset-right))}
   }
+  /* color panels: same skin as pause and level options; buttons inherit the game's */
+  #chans,#custom,#picker{color:#fff;margin:auto;width:min(480px,94vw);max-height:94%;box-sizing:border-box;padding:20px;border:4px solid;border-color:rgba(255,255,255,.7) rgba(0,0,0,.35) rgba(0,0,0,.35) rgba(255,255,255,.7);box-shadow:0 0 0 3px #000,0 0 0 5px #fff;text-align:center;background:linear-gradient(rgba(20,70,160,.5),rgba(8,28,76,.65)) border-box;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow:auto;touch-action:pan-y;font:400 15px 'Chakra Petch',system-ui,sans-serif}
+  #picker{width:min(660px,94vw)}
+  #chans::backdrop,#custom::backdrop,#picker::backdrop{background:rgba(0,0,0,.25)}
+  #chans h2,#custom h2,#picker h2{margin:0 0 14px;font-size:30px;line-height:1.2;background:linear-gradient(#ff9d0a 25%,#ffee55 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}
+  .inset{padding:14px;background:rgba(0,0,0,.32);border:3px solid;border-color:rgba(0,0,0,.6) rgba(255,255,255,.3) rgba(255,255,255,.3) rgba(0,0,0,.6)}
+  #chans button,#custom button,#picker button{height:42px;padding:0 4px;font-size:17px}
+  #chans button:hover,#custom button:hover,#picker button:hover,#chanbtn:hover{filter:brightness(1.15)}
+  #chans button:active,#custom button:active,#picker button:active{translate:0 2px}
+  #chans button[aria-pressed="true"]{outline:4px solid #3dff24;outline-offset:5px}
+  #chans button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+  /* base color: what you're editing on top, choices below */
+  #chans .now{display:flex;align-items:center;gap:16px;text-align:left;margin-bottom:14px}
+  #chans .now .obj{flex:none;width:58px;height:58px}
+  #chans .now p{margin:0;flex:1}
+  #chans .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  #chans .special{grid-template-columns:repeat(4,1fr);margin-top:14px}
+  #chans .special button{font-size:clamp(12px,3.3vw,16px)}
+  .foot{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  /* custom colors: numbered swatches */
+  #custom .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  /* select color: wheel on the left, values on the right */
+  #picker .main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:stretch}
+  #picker .wheel{display:flex;align-items:center;justify-content:center}
+  #picker canvas{width:min(280px,72vw);aspect-ratio:1;touch-action:none;cursor:crosshair}
+  #picker .values{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+  #picker .row{display:flex;align-items:center;gap:12px}
+  #picker .row > *{flex:1;min-width:0}
+  #picker .preview{flex:none;width:56px;height:56px;box-shadow:0 0 0 3px #000,0 0 0 5px #fff}
+  #picker input:not([type=range]){display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:7px 2px;border:0;background:rgba(0,0,0,.45);color:#fff;font:inherit;text-align:center}
+  /* input fields: sunken boxes with the same bevel as the panels, lit from the top left */
+  #picker input:not([type=range]),#picker .checks .from{height:40px;border:3px solid;border-color:rgba(0,0,0,.6) rgba(255,255,255,.3) rgba(255,255,255,.3) rgba(0,0,0,.6);border-radius:0;box-shadow:none;background:rgba(0,0,0,.32);font-weight:700;font-size:18px;letter-spacing:.06em;text-shadow:1px 1px 0 #000;-moz-appearance:textfield;appearance:textfield}
+  #picker input::-webkit-inner-spin-button{-webkit-appearance:none}
+  #picker input:not([type=range]):focus{outline:4px solid #3dff24;outline-offset:3px}
+  #picker .checks .from{width:56px;height:34px;padding:0}
+  #picker .op{width:100%;margin:6px 0 0;accent-color:#7ade2c}
+  #picker .checks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;text-align:left}
+  #picker .checks label{display:flex;align-items:center;gap:12px}
+  #picker .checks button{flex:none;width:30px;height:30px;padding:0;background:#999}
+  #picker .checks button[aria-pressed="true"]{background:#28e6e6}
+  #picker .checks button[aria-pressed="true"]::after{content:"\2713"}
+  #picker .checks .from{width:48px;margin:0;padding:4px 2px}
+  #picker .ok{width:160px;height:46px;margin-top:18px;font-size:22px}
+  @media (max-width:620px){ #picker .main{grid-template-columns:1fr} }
+  #chanbtn{position:fixed;z-index:1;right:calc(14px + env(safe-area-inset-right));top:calc(78px + env(safe-area-inset-top));width:52px;height:52px;padding:0;font-size:13px;line-height:1.2;background:linear-gradient(#5fe0ff,#1479e0)}
+  body:not(.editing) #chanbtn{display:none}
+  @media (min-width:1001px) and (min-height:501px) and (pointer:fine){ #chanbtn{zoom:1.6;top:60px} }
 </style>
 </head>
 <body>
@@ -204,6 +251,38 @@
     <section><h3>move speed</h3><div class="row speeds" data-opt="speed"></div></section>
     <button class="done">done</button>
   </div>
+</dialog>
+<button id="chanbtn">edit<br>color</button>
+<dialog id="chans" aria-labelledby="chtitle">
+  <h2 id="chtitle">base color</h2>
+  <div class="now inset"><button class="obj" aria-label="edit channel color"></button><p></p></div>
+  <div class="grid numbers inset"></div>
+  <div class="grid special inset"><button data-ch="-1">p-col 1</button><button data-ch="-2">p-col 2</button><button data-ch="-3">light bg</button><button data-ch="0">default</button></div>
+  <div class="foot"><button class="free">next free</button><button class="browse">browse</button><button class="ok">done</button></div>
+</dialog>
+<dialog id="picker" aria-labelledby="pktitle">
+  <h2 id="pktitle">select color</h2>
+  <div class="main">
+    <div class="wheel inset"><canvas width="300" height="300" aria-label="color wheel"></canvas></div>
+    <div class="values inset">
+      <div class="row"><i class="preview"></i><label>hex<input class="hex" maxlength="7"></label></div>
+      <div class="row"><label>r<input data-rgb="0" inputmode="numeric"></label><label>g<input data-rgb="1" inputmode="numeric"></label><label>b<input data-rgb="2" inputmode="numeric"></label></div>
+      <label>opacity: <span class="opv"></span><input class="op" type="range" min="0" max="1" step="0.01"></label>
+      <div class="row"><button data-do="copy">copy</button><button data-do="paste">paste</button><button data-do="default">default</button></div>
+    </div>
+  </div>
+  <div class="checks inset">
+    <label><button data-check="copy"></button>copy color <input class="from" type="number" min="1" max="48" aria-label="channel to copy"></label>
+    <label><button data-check="blend"></button>blending</label>
+    <label><button data-check="49"></button>player color 1</label>
+    <label><button data-check="50"></button>player color 2</label>
+  </div>
+  <button class="ok">done</button>
+</dialog>
+<dialog id="custom" aria-labelledby="cutitle">
+  <h2 id="cutitle">select custom color</h2>
+  <div class="grid inset"></div>
+  <div class="foot"><button class="prev" aria-label="previous page">◀</button><button class="ok">done</button><button class="next" aria-label="next page">▶</button></div>
 </dialog>
 <div id="panel">
   <div class="col" id="modes">
@@ -325,7 +404,7 @@ scene.add(sky);
 const SIZE = 1.4;
 const HALF = 100000*SIZE;   // the world's edge: far enough to count as endless
 const FLOOR = 160;          // cells of ground drawn around the camera
-const floorFade = 'smoothstep(22.0, 50.0, distance(P.xz, floorCentre.xz))';
+const floorFade = 'smoothstep(12.0, 95.0, distance(P.xz, floorCentre.xz))';
 const tile = canvasTexture(128, (g,s)=>{
   g.fillStyle = '#fff'; g.fillRect(0,0,s,s);
   g.strokeStyle = '#d4d4d4'; g.lineWidth = 3; g.strokeRect(0,0,s,s);
@@ -457,12 +536,12 @@ const ORBS = {
   blue:  {core:'#38f4ff', mid:'#80ffff', glow:'40,160,255',  bits:[0x22ffff,0x40e8ff]},
 };
 for(const orb of Object.values(ORBS)){
-  orb.skin = new THREE.SpriteMaterial({depthWrite:false, map:canvasTexture(256, (g,n)=>{
+  const skin = glow=>new THREE.SpriteMaterial({depthWrite:false, map:canvasTexture(256, (g,n)=>{
     const m = n/2;
     const halo = g.createRadialGradient(m,m,60,m,m,126);
     halo.addColorStop(0,`rgba(${orb.glow},0)`); halo.addColorStop(.38,`rgba(${orb.glow},.75)`);
     halo.addColorStop(1,`rgba(${orb.glow},0)`);
-    g.fillStyle = halo; g.fillRect(0,0,n,n);
+    if(glow){ g.fillStyle = halo; g.fillRect(0,0,n,n); }
     g.strokeStyle = '#fff'; g.lineWidth = 9;
     g.beginPath(); g.arc(m,m,84,0,7); g.stroke();
     const fill = g.createRadialGradient(m,m,0,m,m,56);
@@ -470,6 +549,7 @@ for(const orb of Object.values(ORBS)){
     g.fillStyle = fill; g.beginPath(); g.arc(m,m,56,0,7); g.fill();
     g.lineWidth = 7; g.stroke();
   })});
+  orb.skin = skin(true); orb.flat = skin(false);   // flat: no glow, for the editor
 }
 const orbGeo = new THREE.SphereGeometry(SIZE*.36, 16, 12);
 const unseen = new THREE.MeshBasicMaterial({visible:false});   // only for editor clicks
@@ -533,6 +613,9 @@ function updateOrbs(dt){
   }
   for(const o of orbs){
     const {face, squares} = o.anim;
+    face.material = editing ? ORBS[o.type].flat : ORBS[o.type].skin;
+    squares.forEach(b=>b.sprite.visible = !editing);
+    if(editing){ o.pulse = 0; face.scale.setScalar(SIZE); continue; }   // hold still while editing
     o.pulse = Math.max(0, (o.pulse || 0) - dt/.3);   // a click swells the orb, then it settles
     face.scale.setScalar(SIZE*(1 + Math.sin(orbClock*7)*.05 + .7*o.pulse*o.pulse));
     for(const b of squares){
@@ -672,14 +755,15 @@ function buildModel(type){
   }
   return o;
 }
-function placeAt(type,i,j,k,dir=0,up=0,inside=false){
+function placeAt(type,i,j,k,dir=0,up=0,inside=false,ch=0){
   [i,j,k] = [i,j,k].map(round3);
   const cells = cellsOf(type,i,j,k,dir);
   if(k < 0 || k > 15 || cells.some(([a,b,c])=>(!inside && taken.has([a,b,c].join()))
     || Math.abs(a*SIZE) >= HALF || Math.abs(b*SIZE) >= HALF
     || (a === spawn.i && b === spawn.j && c === spawn.k))) return;   // keep the spawn cell empty
-  const o = {type,i,j,k,dir,up};
+  const o = {type,i,j,k,dir,up,ch:canPaint(type) ? ch : 0};
   Object.assign(o, buildModel(type));
+  paint(o);
   const reach = (cells.length-1)/2;
   o.mesh.position.set((i+.5+DIRS[dir][0]*reach)*SIZE, (k+.5)*SIZE, (j+.5+DIRS[dir][1]*reach)*SIZE);
   if(lengthOf(type)) o.mesh.rotation.y = -dir*Math.PI/2;
@@ -687,6 +771,48 @@ function placeAt(type,i,j,k,dir=0,up=0,inside=false){
   if(o.solid){ o.solid.position.copy(o.mesh.position); o.solid.rotation.copy(o.mesh.rotation); scene.add(o.solid); }
   level.set(o,o); refresh();
   return o;
+}
+// color channels 1-48 (0 = default look). -1 and -2 follow the player's colors, -3 is a light version of the sky.
+// Each has its own materials, so recoloring one updates every object in it
+const CHAN_SAVE = 'gd3d-channels';
+const channels = Array(48).fill('#ffffff');
+const chanMats = {};
+for(let n=-3; n<=48; n++) if(n) chanMats[n] = {side:sideSkin.clone(), top:topSkin.clone(), line:white.clone(), rim:rim.clone()};
+const tint = (n, color)=>Object.values(chanMats[n]).forEach(m=>m.color.set(color));
+tint(-1, '#3dff24'); tint(-2, '#00a9b8');
+// per channel: blending (additive), opacity, and a source to copy: 1-48 = that channel, 49/50 = player colors
+const blending = {}, opacity = {}, source = {};
+const resolve = (n, depth=0)=>source[n] === 49 ? '#3dff24' : source[n] === 50 ? '#00a9b8'
+  : source[n] && depth < 48 ? resolve(source[n], depth+1) : channels[n-1];
+const seeThrough = n=>blending[n] || opacity[n] < 1;
+function style(n){
+  const op = opacity[n] ?? 1;
+  Object.values(chanMats[n]).forEach(m=>{
+    m.userData.solid ??= m.transparent;
+    m.blending = blending[n] ? THREE.AdditiveBlending : THREE.NormalBlending;
+    m.opacity = op; m.transparent = !!seeThrough(n) || m.userData.solid; m.depthWrite = !seeThrough(n); m.needsUpdate = true;
+  });
+  for(const o of level.values()) if(o.ch === n && o.solid) o.solid.visible = !seeThrough(n);
+}
+const tintAll = ()=>channels.forEach((c,n)=>tint(n+1, resolve(n+1)));
+// one number per channel: color, blending bit, transparency (0-100), source
+const pack = n=>parseInt(channels[n-1].slice(1),16) + 2**24*((blending[n] ? 1 : 0) + 2*Math.round(100 - (opacity[n] ?? 1)*100)) + 2**32*(source[n] || 0);
+function unpack(n, v){
+  if(typeof v === 'string') v = parseInt(v.slice(1,7),16) + (v[7] === '+' ? 2**24 : 0);   // earlier saves
+  if(!Number.isFinite(v)) v = 0xffffff;
+  const flags = Math.floor(v / 2**24) % 256;
+  channels[n-1] = '#' + (v % 2**24).toString(16).padStart(6,'0');
+  blending[n] = flags % 2 === 1; opacity[n] = 1 - Math.floor(flags/2)/100; source[n] = Math.floor(v / 2**32);
+  style(n);
+}
+blending[-3] = true; style(-3);   // light bg always blends
+const canPaint = type=>type === 'block' || type === 'spike' || !!lengthOf(type);
+function paint(o){
+  const m = chanMats[o.ch]; if(!m) return;
+  if(o.solid) o.solid.visible = !seeThrough(o.ch);
+  if(o.type === 'block') o.mesh.material = [m.side,m.side,m.top,m.top,m.side,m.side];
+  else if(o.type === 'spike'){ o.mesh.children[0].material = m.rim; o.mesh.children[1].material = m.line; }
+  else o.mesh.children.forEach(line=>line.material = m.line);
 }
 const SAVE = 'gd3d-level';
 const SPAWN_SAVE = 'gd3d-spawn';
@@ -699,14 +825,16 @@ function readLink(){
   if(!location.hash.startsWith('#L=')) return null;
   const rows = location.hash.slice(3).split('~').map(r=>r.split('_').map(Number));
   if(rows[0].length < 6 || rows.some(r=>r.some(n=>!Number.isFinite(n)))) return null;   // damaged link
-  const [i,j,k,sky,ground,speed,floor=1] = rows.shift();   // older links have no floor setting
-  return {spawn:{i,j,k}, sky, ground, speed, floor,
-    objects:rows.filter(r=>TYPES[r[0]]).map(([t,i,j,k,dir=0,up=0])=>[TYPES[t],i,j,k,dir&3,UPS[up] ? up : 0])};
+  const [i,j,k,sky,ground,speed,floor=1,...colors] = rows.shift();   // older links have no floor setting
+  return {colors, spawn:{i,j,k}, sky, ground, speed, floor,
+    objects:rows.filter(r=>TYPES[r[0]]).map(([t,i,j,k,dir=0,up=0,ch=0])=>[TYPES[t],i,j,k,dir&3,UPS[up] ? up : 0,ch])};
 }
 function writeLink(){
   const head = [spawn.i, spawn.j, spawn.k, CHOICES.sky.indexOf(opts.sky), CHOICES.ground.indexOf(opts.ground), opts.speed, opts.floor === 'off' ? 0 : 1];
+  const cols = channels.map((c,n)=>pack(n+1));
+  head.push(...cols.slice(0, cols.reduce((end,c,n)=>c === 0xffffff ? end : n+1, 0)));
   const rows = [...level.values()].map(o=>{
-    const r = [TYPES.indexOf(o.type), o.i, o.j, o.k, o.dir, o.up];
+    const r = [TYPES.indexOf(o.type), o.i, o.j, o.k, o.dir, o.up, o.ch];
     while(r.length > 4 && !r[r.length-1]) r.pop();   // leave off zeros to keep it short
     return r.join('_');
   });
@@ -715,14 +843,19 @@ function writeLink(){
 addEventListener('hashchange', ()=>location.reload());   // a different link pasted into this tab
 const linked = readLink();
 if(linked) Object.assign(spawn, linked.spawn);
+let colors = null;
+try{ colors = JSON.parse(localStorage.getItem(CHAN_SAVE)); }catch(e){}
+if(linked) colors = linked.colors;
+channels.forEach((c,n)=>unpack(n+1, colors ? colors[n] : undefined));
+tintAll();
 function saveLevel(){
   writeLink();
-  try{ localStorage.setItem(SAVE, JSON.stringify([...level.values()].map(o=>[o.type,o.i,o.j,o.k,o.dir,o.up]))); }catch(e){}
+  try{ localStorage.setItem(SAVE, JSON.stringify([...level.values()].map(o=>[o.type,o.i,o.j,o.k,o.dir,o.up,o.ch]))); }catch(e){}
 }
 let saved = null;
 try{ saved = JSON.parse(localStorage.getItem(SAVE)); }catch(e){}
 if(linked) saved = linked.objects;   // a link wins over what this browser saved
-if(Array.isArray(saved)) saved.forEach(([type,i,j,k,dir,up])=>placeAt(type,i,j,k,dir,up,true));
+if(Array.isArray(saved)) saved.forEach(([type,i,j,k,dir,up,ch])=>placeAt(type,i,j,k,dir,up,true,ch));
 else {
   [-2,-1,0,1].forEach(i=>placeAt('block',i,-5,0));
   [3,4,5].forEach(i=>placeAt('spike',i,-3,0));
@@ -1249,7 +1382,7 @@ function setEditing(on){
 // moves or turns an object, putting it back if it doesn't fit
 function change(o, i, j, k, dir, up=o.up){
   remove(o);
-  const now = placeAt(o.type, i, j, k, dir, up, true) || placeAt(o.type, o.i, o.j, o.k, o.dir, o.up, true);
+  const now = placeAt(o.type, i, j, k, dir, up, true, o.ch) || placeAt(o.type, o.i, o.j, o.k, o.dir, o.up, true, o.ch);
   select(now); saveLevel();
 }
 function rotate(axis='y'){
@@ -1265,10 +1398,10 @@ function nudge(way){
   const [x,z,y] = ['x','z','y'].map(axis=>way[1] === axis ? sign : 0);
   const old = group.slice();
   old.forEach(remove);
-  let now = old.map(g=>placeAt(g.type, g.i+x*step, g.j+z*step, g.k+y*step, g.dir, g.up, true));
+  let now = old.map(g=>placeAt(g.type, g.i+x*step, g.j+z*step, g.k+y*step, g.dir, g.up, true, g.ch));
   if(now.some(n=>!n)){   // something would leave the build area: keep everything where it was
     now.forEach(n=>n && remove(n));
-    now = old.map(g=>placeAt(g.type, g.i, g.j, g.k, g.dir, g.up, true));
+    now = old.map(g=>placeAt(g.type, g.i, g.j, g.k, g.dir, g.up, true, g.ch));
   }
   selectMany(now); saveLevel();
 }
@@ -1521,6 +1654,7 @@ const previews = {};
 function previewOf(type){
   if(previews[type]) return previews[type];
   const o = buildModel(type);
+  if(ORBS[type]){ o.anim.face.material = ORBS[type].flat; o.anim.squares.forEach(b=>b.sprite.visible = false); }
   const faded = m=>{ const c = m.clone(); c.transparent = true; c.opacity *= .6; c.depthWrite = false; return c; };
   o.mesh.traverse(part=>{
     part.raycast = ()=>{};
@@ -1866,6 +2000,9 @@ const dialog = document.getElementById('opts');
 function applyOptions(){
   if(!CHOICES.sky.includes(opts.sky)) opts.sky = CHOICES.sky[0];   // old saved colours move to the new blue
   skyUniforms.skyTint.value.set(opts.sky);
+  const [r,g,b] = [1,3,5].map(n=>parseInt(opts.sky.slice(n,n+2),16)/255);
+  const max = Math.max(r,g,b), sat = max ? 1 - Math.min(r,g,b)/max : 0, keep = sat ? Math.max(0, sat-.2)/sat : 0;
+  tint(-3, new THREE.Color(...[r,g,b].map(c=>max - (max-c)*keep)));
   ground.material.color.set(opts.ground);
   ground.visible = opts.floor !== 'off';
   behind.uniforms.floorShown.value = ground.visible ? 1 : 0;   // see-through blocks hide it too
@@ -1907,6 +2044,178 @@ dialog.querySelector('.done').addEventListener('click', ()=>dialog.close());
 dialog.addEventListener('keydown', e=>e.stopPropagation());   // keys don't drive the editor behind
 applyOptions();
 writeLink();
+
+const chans = document.getElementById('chans'), custom = document.getElementById('custom');
+const objButton = chans.querySelector('.obj');
+const targets = ()=>group.filter(o=>canPaint(o.type));
+let cur = 1, page = 0;   // the channel being edited, and the browse page
+const nameOf = n=>n > 0 ? 'channel ' + n : ['default','p-col 1','p-col 2','light bg'][-n];
+function showChannel(){
+  chans.querySelectorAll('[data-ch]').forEach(b=>{
+    const n = +b.dataset.ch;
+    b.setAttribute('aria-pressed', n === cur);
+    if(n) b.style.background = '#' + chanMats[n].line.color.getHexString();   // each button wears its channel's color
+  });
+  chans.querySelector('p').innerText = nameOf(cur) + '\n#' + (cur ? chanMats[cur].line.color.getHexString() : 'ffffff').toUpperCase();
+  objButton.disabled = cur < 1;
+  objButton.style.background = cur ? '#' + chanMats[cur].line.color.getHexString() : '#fff';
+}
+function choose(n){
+  cur = n;
+  for(const o of targets()){
+    o.ch = n;
+    if(n) paint(o);
+    else {   // back to the normal look: use an unpainted model's materials
+      const plain = buildModel(o.type);
+      o.mesh.material = plain.mesh.material;
+      if(o.solid) o.solid.visible = true;
+      plain.mesh.children.forEach((c,i)=>o.mesh.children[i].material = c.material);
+    }
+  }
+  saveLevel(); showChannel();
+}
+function showPage(){
+  custom.querySelector('.grid').innerHTML = channels.slice(page*24, page*24+24).map((c,i)=>
+    `<button data-ch="${page*24+i+1}" style="background:${resolve(page*24+i+1)}">${page*24+i+1}</button>`).join('');
+  custom.querySelector('.prev').style.visibility = page ? '' : 'hidden';
+  custom.querySelector('.next').style.visibility = page ? 'hidden' : '';
+}
+for(let n=1; n<=10; n++) chans.querySelector('.numbers').insertAdjacentHTML('beforeend', `<button data-ch="${n}">${n}</button>`);
+function saveChannels(){ writeLink(); try{ localStorage.setItem(CHAN_SAVE, JSON.stringify(channels.map((c,n)=>pack(n+1)))); }catch(e){} }
+// select color screen: hue ring around a disc (white top right, full color top left, black below)
+const picker = document.getElementById('picker'), wheel = picker.querySelector('canvas'), wp = wheel.getContext('2d');
+const $ = q=>picker.querySelector(q);
+const rgbOf = hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+const hexOf = rgb=>'#' + rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const fromHsv = (h,s,v)=>[5,3,1].map(n=>{ const k = (n + h/60) % 6; return 255*(v - v*s*Math.max(0, Math.min(k, 4-k, 1))); });
+function toHsv([r,g,b]){
+  const v = Math.max(r,g,b), d = v - Math.min(r,g,b);
+  const h = !d ? 0 : v === r ? (g-b)/d : v === g ? (b-r)/d + 2 : (r-g)/d + 4;
+  return [(h*60+360) % 360, v ? d/v : 0, v/255];
+}
+let hsv = [0,0,1], copied = null, dragging = null;
+const DISC = 104, disc = document.createElement('canvas'); disc.width = disc.height = DISC*2;
+let discHue = null;
+// stretch a disc point out to the square it stands for, and back
+const toSquare = (x,y)=>{   // elliptical mapping: no creases along the diagonals
+  const root = v=>Math.sqrt(Math.max(0, v)), k = 2*Math.SQRT2;
+  const side = (p,q)=>Math.max(-1, Math.min(1, (root(2 + p*p - q*q + k*p) - root(2 + p*p - q*q - k*p))/2));
+  return [side(x,y), side(y,x)];
+};
+function drawWheel(){
+  if(discHue !== hsv[0]){
+    discHue = hsv[0];
+    const g = disc.getContext('2d'), img = g.createImageData(DISC*2, DISC*2);
+    for(let y=0; y<DISC*2; y++) for(let x=0; x<DISC*2; x++){
+      const [a,b] = toSquare((x+.5-DISC)/DISC, (y+.5-DISC)/DISC);
+      const edge = DISC - Math.hypot(x+.5-DISC, y+.5-DISC);   // fades the last pixel for a smooth rim
+      if(edge > 0) img.data.set([...fromHsv(hsv[0], (1-a)/2, (1-b)/2), 255*Math.min(1, edge)], (y*DISC*2+x)*4);
+    }
+    g.putImageData(img,0,0);
+  }
+  wp.clearRect(0,0,300,300);
+  wp.fillStyle = '#fff'; wp.beginPath(); wp.arc(150,150,149,0,7); wp.fill();
+  wp.lineWidth = 28;
+  for(let a=0; a<360; a+=2){
+    wp.strokeStyle = `hsl(${(540-a) % 360},100%,50%)`;
+    wp.beginPath(); wp.arc(150,150,130, a*Math.PI/180, (a+3)*Math.PI/180); wp.stroke();
+  }
+  wp.drawImage(disc, 150-DISC, 150-DISC);
+  const dot = (x,y)=>{ for(const [w,c] of [[5,'#000'],[2,'#fff']]){ wp.lineWidth = w; wp.strokeStyle = c; wp.beginPath(); wp.arc(x,y,10,0,7); wp.stroke(); } };
+  const t = (180 - hsv[0])*Math.PI/180;
+  dot(150 + 130*Math.cos(t), 150 + 130*Math.sin(t));
+  const a = 1 - 2*hsv[1], b = 1 - 2*hsv[2];
+  dot(150 + a*Math.sqrt(1 - b*b/2)*DISC, 150 + b*Math.sqrt(1 - a*a/2)*DISC);
+}
+function showPicker(keepHsv){
+  const hex = resolve(cur), rgb = rgbOf(hex);
+  if(!keepHsv) hsv = toHsv(rgb);
+  drawWheel();
+  $('.preview').style.background = hex;
+  picker.querySelectorAll('[data-rgb]').forEach(i=>i.value = rgb[i.dataset.rgb]);
+  $('.hex').value = hex.slice(1).toUpperCase();
+  $('.op').value = opacity[cur]; $('.opv').textContent = +opacity[cur].toFixed(2);
+  const src = source[cur];
+  picker.querySelectorAll('[data-check]').forEach(b=>{
+    const k = b.dataset.check;
+    b.setAttribute('aria-pressed', k === 'blend' ? !!blending[cur] : k === 'copy' ? src > 0 && src < 49 : src === +k);
+  });
+  $('.from').value = src > 0 && src < 49 ? src : $('.from').value || (cur === 1 ? 2 : 1);
+}
+function update(keepHsv){ style(cur); tintAll(); showPicker(keepHsv); showChannel(); }
+function setColor(hex, keepHsv){ channels[cur-1] = hex; source[cur] = 0; update(keepHsv); }
+function point(e){
+  const r = wheel.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*300 - 150, y = (e.clientY-r.top)/r.height*300 - 150;
+  if(dragging === 'ring') hsv[0] = (540 - Math.atan2(y,x)*180/Math.PI) % 360;
+  else {
+    const d = Math.max(1, Math.hypot(x,y)/DISC), [a,b] = toSquare(x/d/DISC, y/d/DISC);
+    hsv[1] = (1-a)/2; hsv[2] = (1-b)/2;
+  }
+  setColor(hexOf(fromHsv(...hsv)), true);
+}
+wheel.addEventListener('pointerdown', e=>{
+  const r = wheel.getBoundingClientRect();
+  dragging = Math.hypot(e.clientX-r.left-r.width/2, e.clientY-r.top-r.height/2) > r.width*DISC/300 ? 'ring' : 'disc';
+  wheel.setPointerCapture(e.pointerId); point(e);
+});
+wheel.addEventListener('pointermove', e=>{ if(dragging) point(e); });
+for(const type of ['pointerup','pointercancel']) wheel.addEventListener(type, ()=>{ if(dragging) saveChannels(); dragging = null; });
+picker.addEventListener('change', e=>{
+  const t = e.target;
+  if(t.dataset.rgb){
+    const rgb = rgbOf(resolve(cur)); rgb[t.dataset.rgb] = Math.min(255, Math.max(0, +t.value || 0)); setColor(hexOf(rgb));
+  } else if(t.className === 'hex'){
+    const hex = '#' + t.value.replace('#','').toLowerCase();
+    if(/^#[0-9a-f]{6}$/.test(hex)) setColor(hex); else showPicker();
+  } else if(t.className === 'from' && source[cur] > 0 && source[cur] < 49){
+    const n = Math.round(+t.value); if(n >= 1 && n <= 48 && n !== cur) source[cur] = n; update();
+  }
+  saveChannels();
+});
+$('.op').addEventListener('input', e=>{ opacity[cur] = +e.target.value; update(); });
+picker.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const k = b.dataset.check, act = b.dataset.do;
+  if(b.className === 'ok') return picker.close();
+  if(act === 'copy') copied = {color:resolve(cur), op:opacity[cur], blend:blending[cur]};
+  if(act === 'paste' && copied){ opacity[cur] = copied.op; blending[cur] = copied.blend; setColor(copied.color); }
+  if(act === 'default'){ opacity[cur] = 1; blending[cur] = false; setColor('#ffffff'); }
+  if(k === 'blend') blending[cur] = !blending[cur];
+  else if(k){
+    const src = source[cur], on = k === 'copy' ? src > 0 && src < 49 : src === +k;
+    if(on) channels[cur-1] = resolve(cur);   // keep the look when switching a link off
+    let n = k === 'copy' ? Math.round(+$('.from').value) : +k;
+    if(k === 'copy' && !(n >= 1 && n <= 48 && n !== cur)) n = cur === 1 ? 2 : 1;
+    source[cur] = on ? 0 : n;
+  }
+  if(k) update();
+  saveChannels();
+});
+picker.addEventListener('keydown', e=>e.stopPropagation());
+chans.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.ch) choose(+b.dataset.ch);
+  else if(b.className === 'ok') chans.close();
+  else if(b.className === 'obj'){ showPicker(); picker.showModal(); }
+  else if(b.className === 'browse'){ showPage(); custom.showModal(); }
+  else {
+    const used = new Set([...level.values()].map(o=>o.ch));
+    const free = channels.findIndex((c,i)=>!used.has(i+1));
+    if(free >= 0) choose(free+1);
+  }
+});
+custom.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.ch){ choose(+b.dataset.ch); custom.close(); }
+  else if(b.className === 'ok') custom.close();
+  else { page = b.className === 'next' ? 1 : 0; showPage(); }
+});
+for(const d of [chans, custom]) d.addEventListener('keydown', e=>e.stopPropagation());
+document.getElementById('chanbtn').addEventListener('click', e=>{
+  e.currentTarget.blur();
+  const first = targets()[0]; if(first) cur = first.ch;
+  showChannel(); chans.showModal();
+});
 const copy = pauseMenu.querySelector('.copy');
 copy.addEventListener('click', ()=>{
   writeLink();
