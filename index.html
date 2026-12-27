@@ -663,13 +663,6 @@
 						<div class="slider-value" id="glowValue">1.0</div>
 					</div>
 				</div>
-				<div class="setting-item">
-					<span class="setting-label" data-i18n="newYearPreview">new year preview</span>
-					<button type="button" class="toggle-switch" id="newYearToggle" role="switch" aria-checked="false"
-						aria-label="new year preview" style="border: 0; padding: 0">
-						<div class="toggle-knob"></div>
-					</button>
-				</div>
 				<div class="setting-item" id="snowSetting" style="display: none">
 					<span class="setting-label" data-i18n="snowAmount">snow amount</span>
 					<div class="slider-container">
@@ -721,7 +714,6 @@
 		const translations = {
 			en: { // english
 				snowAmount: "snow amount",
-				newYearPreview: "new year preview",
 				settingsTitle: "settings",
 				physics: "physics",
 				display: "display",
@@ -764,7 +756,6 @@
 			},
 			es: { // spanish
 				snowAmount: "cantidad de nieve",
-				newYearPreview: "vista previa de año nuevo",
 				settingsTitle: "configuración",
 				physics: "física",
 				display: "pantalla",
@@ -807,7 +798,6 @@
 			},
 			ja: { // japanese
 				snowAmount: "雪の量",
-				newYearPreview: "新年プレビュー",
 				settingsTitle: "設定",
 				physics: "物理",
 				display: "表示",
@@ -850,7 +840,6 @@
 			},
 			zh: { // chinese
 				snowAmount: "雪量",
-				newYearPreview: "新年预览",
 				settingsTitle: "设置",
 				physics: "物理",
 				display: "显示",
@@ -1976,9 +1965,7 @@
 		(function () {
 			const FIREWORKS_PREVIEW = false;
 			const forced = new URLSearchParams(location.search).get("fireworks");
-			// the settings switch is temporary: it resets when the page reloads
-			let toggled = false;
-			const previewing = () => forced === "on" || FIREWORKS_PREVIEW || toggled;
+			const previewing = () => forced === "on" || FIREWORKS_PREVIEW;
 
 			// the night sky covers December 31 and January 1. re-checked so an open page changes by itself
 			function updateSky() {
@@ -1994,12 +1981,6 @@
 
 			// fireworks wait for midnight: they only go off on January 1
 			const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-			const toggle = document.getElementById("newYearToggle");
-			toggle.addEventListener("click", () => {
-				toggled = toggle.classList.toggle("active");
-				toggle.setAttribute("aria-checked", toggled);
-				updateSky();
-			});
 			function live() {
 				const now = new Date();
 				return previewing() || (forced !== "off" && !calm && now.getMonth() === 0 && now.getDate() === 1);
