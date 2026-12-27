@@ -937,6 +937,15 @@
 					ja: `${year}年あけましておめでとう！`, zh: `${year}年新年快乐！`
 				}[currentLang];
 			}
+			// June 3: the site's birthday (add ?birthday=on to preview)
+			const today = new Date();
+			if (key === "welcome" && ((today.getMonth() === 5 && today.getDate() === 3) ||
+				new URLSearchParams(location.search).get("birthday") === "on")) {
+				return {
+					en: "happy birthday gamedevrg", es: "feliz cumpleaños gamedevrg",
+					ja: "gamedevrg、お誕生日おめでとう", zh: "gamedevrg 生日快乐"
+				}[currentLang];
+			}
 			if (key === "welcome" && IS_WINTER) return winterWelcome[currentLang] || winterWelcome.en;
 			return translations[currentLang]?.[key] || translations.en[key] || key;
 		}
