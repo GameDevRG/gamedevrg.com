@@ -1519,6 +1519,7 @@
 			const ctx = canvas.getContext("2d");
 
 			let amount = 1;
+			let dirty = true, lastPoses = "";
 			let W, H, left, top, cols, rows, snow, solid, flakes = [];
 
 			function resize() {
@@ -1531,6 +1532,8 @@
 				snow = new Uint8Array(cols * rows);
 				solid = new Uint8Array(cols * rows);
 				flakes = [];
+				dirty = true;
+				lastPoses = "";
 			}
 
 			const inside = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows;
@@ -1562,6 +1565,7 @@
 						if (solid[k] !== i + 1) continue;
 						for (let j = k - cols; j >= 0 && snow[j] && !solid[j]; j -= cols) {
 							riding.push(j);
+							dirty = true;
 							snow[j] = 0;
 						}
 					}
@@ -1603,6 +1607,7 @@
 				for (let k = 0; k < snow.length; k++) {
 					if (!snow[k] || !solid[k]) continue;
 					snow[k] = 0;
+					dirty = true;
 					let j = k - cols;
 					while (j >= 0 && (solid[j] || snow[j])) j -= cols;
 					if (j >= 0) snow[j] = 1;
@@ -1612,7 +1617,9 @@
 			// grains fall straight down, and sometimes slide sideways off steep slopes
 			function settle() {
 				const flip = Math.random() < 0.5;
-				for (let r = rows - 2; r >= 0; r--) {
+				const first = snow.indexOf(1);
+				if (first < 0) return;
+				for (let r = rows - 2; r >= Math.floor(first / cols); r--) {
 					for (let i = 0; i < cols; i++) {
 						const c = flip ? i : cols - 1 - i;
 						const k = r * cols + c;
@@ -1623,7 +1630,7 @@
 							const d = Math.random() < 0.5 ? -1 : 1;
 							if (free(c + d, r) && free(c + d, r + 1)) to = k + cols + d;
 						}
-						if (to >= 0) { snow[to] = 1; snow[k] = 0; }
+						if (to >= 0) { snow[to] = 1; snow[k] = 0; dirty = true; }
 					}
 				}
 			}
@@ -1642,6 +1649,7 @@
 					const onButton = b < rows && solid[b * cols + c];
 					if (depth >= (onButton ? MAX_DEPTH : FLOOR_DEPTH)) return; // melts
 					snow[y * cols + c] = 1;
+					dirty = true;
 				}
 			}
 
@@ -1692,6 +1700,7 @@
 							if (!inside(c, r) || !snow[r * cols + c]) continue;
 							if (Math.hypot((c + 0.5) * CELL - px, (r + 0.5) * CELL - py) > BRUSH) continue;
 							snow[r * cols + c] = 0;
+							dirty = true;
 							toss(left + (c + 0.5) * CELL, top + (r + 0.5) * CELL,
 								vx + Math.random() * 2 - 1, vy - Math.random() * 2.5);
 						}
@@ -1701,21 +1710,6 @@
 			window.addEventListener("mousemove", e => { if (!IS_MOBILE) brush(e.clientX, e.clientY); });
 			window.addEventListener("touchstart", () => last = null, { passive: true });
 			window.addEventListener("touchmove", e => brush(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-
-			// on phones the snow scrolls with the page
-			let scrolled = window.scrollY;
-			function followScroll() {
-				const n = Math.trunc((window.scrollY - scrolled) / CELL);
-				if (!n) return;
-				scrolled += n * CELL;
-				if (Math.abs(n) >= rows) snow.fill(0);
-				else {
-					if (n > 0) { snow.copyWithin(0, n * cols); snow.fill(0, (rows - n) * cols); }
-					else { snow.copyWithin(-n * cols, 0); snow.fill(0, 0, -n * cols); }
-				}
-				solid.fill(0);
-				poses = [];
-			}
 
 			// soft round dots, pre-drawn once and stamped many times
 			function dot(color, core) {
@@ -1738,10 +1732,11 @@
 
 			function drawPile() {
 				if (pile.width !== W || pile.height !== H) { pile.width = W; pile.height = H; }
+				if (!dirty) return;
+				dirty = false;
 				pctx.clearRect(0, 0, W, H);
 				const cells = [];
-				for (let k = 0; k < snow.length; k++) {
-					if (!snow[k]) continue;
+				for (let k = snow.indexOf(1); k >= 0; k = snow.indexOf(1, k + 1)) {
 					// a little fixed jitter per spot makes the surface lumpy instead of blocky
 					const noise = (k * 7919 % 101) / 101;
 					cells.push({
@@ -1755,17 +1750,16 @@
 				}
 				const put = (g, img, p, dy, s) => g.drawImage(img, p.x - s / 2, p.y + dy - s / 2, s, s);
 
-				// shadow cast onto the button underneath
-				ctx.globalAlpha = 0.22;
-				for (const p of cells) if (p.resting) put(ctx, SHADE, p, 4, p.s * 1.3);
-				ctx.globalAlpha = 1;
-
 				// blue underside, pale body, bright top
 				for (const p of cells) put(pctx, p.resting ? RIM : BODY, p, 0, p.s);
 				pctx.globalCompositeOperation = "source-atop";
 				for (const p of cells) if (p.surface) put(pctx, WHITE, p, -CELL * 0.7, p.s);
+				// shadow on the button underneath, painted behind the snow
+				pctx.globalCompositeOperation = "destination-over";
+				pctx.globalAlpha = 0.22;
+				for (const p of cells) if (p.resting) put(pctx, SHADE, p, 4, p.s * 1.3);
+				pctx.globalAlpha = 1;
 				pctx.globalCompositeOperation = "source-over";
-				ctx.drawImage(pile, 0, 0);
 			}
 
 			// a six-armed crystal for the nearest flakes
@@ -1801,6 +1795,7 @@
 				ctx.globalAlpha = 1;
 
 				drawPile();
+				ctx.drawImage(pile, 0, 0);
 
 				ctx.strokeStyle = "rgba(255,255,255,0.9)";
 				ctx.lineWidth = 1.2;
@@ -1817,10 +1812,14 @@
 				owed = Math.min(owed + now - before, 50);
 				before = now;
 				if (owed >= 16) {
-					if (IS_MOBILE) followScroll();
 					const list = obstacles();
-					carry(list);
-					stamp(list);
+					const now = list.map(o => `${o.x.toFixed(1)},${o.y.toFixed(1)},${o.a.toFixed(3)},${o.w},${o.h}`).join();
+					if (now !== lastPoses) {
+						lastPoses = now;
+						carry(list);
+						stamp(list);
+						dirty = true;
+					}
 					while (owed >= 16) { moveFlakes(); settle(); owed -= 16; }
 					draw();
 				}
@@ -1834,7 +1833,7 @@
 			function setAmount() {
 				amount = parseFloat(slider.value);
 				document.getElementById("snowValue").textContent = amount.toFixed(2);
-				if (amount === 0) { snow.fill(0); flakes = []; }
+				if (amount === 0) { snow.fill(0); flakes = []; dirty = true; }
 			}
 			slider.addEventListener("input", () => {
 				setAmount();
