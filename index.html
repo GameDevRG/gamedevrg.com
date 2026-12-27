@@ -918,7 +918,10 @@
 			}[currentLang];
 		}
 		setInterval(() => {
-			document.querySelectorAll('[data-i18n="welcome"]').forEach(el => el.textContent = t("welcome"));
+			document.querySelectorAll('[data-i18n="welcome"]').forEach(el => {
+				const text = t("welcome");
+				if (el.textContent !== text) el.textContent = text;
+			});
 		}, 1000);
 
 		function t(key) {
@@ -1200,6 +1203,7 @@
 			}
 
 			function fitAllButtons() {
+				buttonBodies.forEach(b => b.labelImage = null); // text, size or language may have changed
 				buttonBodies.forEach(fitButton);
 				buttonBodies.forEach(b => containBody(b));
 			}
@@ -1335,33 +1339,42 @@
 			});
 
 			// ext stufes
+			// each glowing label is drawn once and reused, because the glow is slow to draw
+			function labelImage(body) {
+				if (body.labelImage) return body.labelImage;
+				const size = 14 * settings.glow * settings.size;
+				const font = `bold ${size}px "Chakra Petch", sans-serif`;
+				const img = document.createElement("canvas");
+				const g = img.getContext("2d");
+				g.font = font;
+				img.width = Math.ceil(g.measureText(t(body.label)).width + 40);
+				img.height = Math.ceil(size * 1.6 + 40);
+				g.font = font; // resizing a canvas resets it
+				g.textAlign = 'center';
+				g.textBaseline = 'middle';
+				g.shadowColor = `rgba(29, 78, 216, ${0.7 * settings.glow})`;
+				g.shadowBlur = 6 * settings.glow;
+				g.fillStyle = '#000';
+				g.fillText(t(body.label), img.width / 2, img.height / 2);
+				return body.labelImage = img;
+			}
+			const clearLabels = () => buttonBodies.forEach(b => b.labelImage = null);
+			if (document.fonts) document.fonts.addEventListener("loadingdone", clearLabels);
+
 			Events.on(render, 'afterRender', () => {
 				const ctx = render.context;
-				ctx.save();
-				ctx.font = `bold ${14 * settings.glow * settings.size}px "Chakra Petch", sans-serif`;
-				ctx.textAlign = 'center';
-				ctx.textBaseline = 'middle';
-				ctx.shadowColor = `rgba(29, 78, 216, ${0.7 * settings.glow})`;
-				ctx.shadowBlur = 6 * settings.glow;
-
 				buttonBodies.forEach(body => {
-					if (body.label && body.isButton) {
-						ctx.save();
-						ctx.translate(body.position.x, body.position.y);
-						// keep the text readable: if the button is past 90° from upright, flip the text 180°
-						// hysteresis: a button resting on its side sits right at the 90° switch point, and tiny
-						// jitters would flip the text back and forth every frame, so only flip once it is clearly past it
-						const c = Math.cos(body.angle);
-						if (c < -0.25) body.textFlipped = true;
-						else if (c > 0.25) body.textFlipped = false;
-						ctx.rotate(body.angle + (body.textFlipped ? Math.PI : 0));
-
-						ctx.fillStyle = '#000';
-						ctx.fillText(t(body.label), 0, 0);
-						ctx.restore();
-					}
+					// keep the text readable: flip it once the button is clearly past 90° from upright
+					const c = Math.cos(body.angle);
+					if (c < -0.25) body.textFlipped = true;
+					else if (c > 0.25) body.textFlipped = false;
+					const img = labelImage(body);
+					ctx.save();
+					ctx.translate(body.position.x, body.position.y);
+					ctx.rotate(body.angle + (body.textFlipped ? Math.PI : 0));
+					ctx.drawImage(img, -img.width / 2, -img.height / 2);
+					ctx.restore();
 				});
-				ctx.restore();
 			});
 
 			// tells the snow where the buttons are
@@ -1424,6 +1437,39 @@
 			Events.on(engine, 'afterUpdate', () => {
 				buttonBodies.forEach(b => containBody(b));
 			});
+
+			// shake the browser window and the buttons get thrown around
+			let winX = window.screenX, winY = window.screenY, winW = window.outerWidth, winH = window.outerHeight;
+			let winVX = 0, winVY = 0, winTime = performance.now(); // window velocity, in px per physics step
+			const SHAKE = 0.35; // how much of the window's velocity change is felt (1 = all of it)
+			function watchWindow(now) {
+				requestAnimationFrame(watchWindow);
+				const steps = Math.max(8, Math.min(100, now - winTime)) / (1000 / 60);
+				winTime = now;
+				const dx = window.screenX - winX, dy = window.screenY - winY;
+				if (!dx && !dy && !winVX && !winVY) return; // window is still
+				const resized = window.outerWidth !== winW || window.outerHeight !== winH;
+				winX = window.screenX; winY = window.screenY; winW = window.outerWidth; winH = window.outerHeight;
+				if (resized) { winVX = winVY = 0; return; } // resizing or snapping isn't a shake
+
+				// measure the velocity, smoothed because browsers report the position unevenly
+				const cap = v => Math.max(-60, Math.min(60, v));
+				let vx = winVX + (cap(dx / steps) - winVX) * 0.5;
+				let vy = winVY + (cap(dy / steps) - winVY) * 0.5;
+				if (!dx && !dy && Math.hypot(vx, vy) < 0.5) vx = vy = 0;
+
+				// inside the window, things feel the opposite of each change in its velocity
+				const kickX = (winVX - vx) * SHAKE, kickY = (winVY - vy) * SHAKE;
+				winVX = vx; winVY = vy;
+				if (Math.hypot(kickX, kickY) < 0.2) return;
+
+				buttonBodies.forEach(body => {
+					Body.setVelocity(body, { x: body.velocity.x + kickX, y: body.velocity.y + kickY });
+					Body.setAngularVelocity(body, body.angularVelocity + (Math.random() - 0.5) * Math.hypot(kickX, kickY) * 0.01);
+				});
+				if (window.shakeSnow) window.shakeSnow(kickX, kickY);
+			}
+			requestAnimationFrame(watchWindow);
 
 			// Resize
 			function handleResize() {
@@ -1650,6 +1696,12 @@
 						const c = flip ? i : cols - 1 - i;
 						const k = r * cols + c;
 						if (!snow[k]) continue;
+						if (free(c, r + 1) && free(c, r + 2) && flakes.length < 2500) {
+							toss(left + (c + 0.5) * CELL, top + (r + 0.5) * CELL, 0, 1);
+							snow[k] = 0;
+							dirty = true;
+							continue;
+						}
 						let to = -1;
 						if (free(c, r + 1)) to = k + cols;
 						else if (Math.random() < 0.2) {
@@ -1679,8 +1731,8 @@
 				}
 			}
 
-			function moveFlakes() {
-				const rate = W / 4000 * amount;
+			function moveFlakes(step) { // step: 1 = one 60 fps frame
+				const rate = W / 4000 * amount * step;
 				for (let n = Math.floor(rate + Math.random()); n > 0; n--) {
 					flakes.push({
 						x: left + Math.random() * cols * CELL, y: top,
@@ -1690,10 +1742,10 @@
 				const wind = Math.sin(performance.now() / 4000) * 0.4;
 				const right = left + cols * CELL, bottom = top + rows * CELL;
 				flakes = flakes.filter(f => {
-					f.vx += (wind - f.vx) * 0.03;
-					f.vy = f.vy < 1.6 ? f.vy + 0.12 : f.vy * 0.95;
-					const x = Math.max(left, Math.min(right - 1, f.x + f.vx));
-					const y = Math.max(top, f.y + f.vy);
+					f.vx += (wind - f.vx) * 0.03 * step;
+					f.vy = f.vy < 1.6 ? f.vy + 0.12 * step : f.vy * 0.95 ** step;
+					const x = Math.max(left, Math.min(right - 1, f.x + f.vx * step));
+					const y = Math.max(top, f.y + f.vy * step);
 					const c = Math.floor((x - left) / CELL), r = Math.floor((y - top) / CELL);
 					if (y >= bottom || (f.vy > 0 && !free(c, r))) { land(f); return false; }
 					f.x = x; f.y = y;
@@ -1755,14 +1807,26 @@
 
 			const pile = document.createElement("canvas");
 			const pctx = pile.getContext("2d");
+			pile.style.cssText = canvas.style.cssText;
+			document.body.insertBefore(pile, canvas);
+			let drawn = 0;
 
 			function drawPile() {
 				if (pile.width !== W || pile.height !== H) { pile.width = W; pile.height = H; }
-				if (!dirty) return;
+				const time = performance.now();
+				if (!dirty || time - drawn < 50) return; // at most 20 repaints a second
 				dirty = false;
+				drawn = time;
 				pctx.clearRect(0, 0, W, H);
 				const cells = [];
 				for (let k = snow.indexOf(1); k >= 0; k = snow.indexOf(1, k + 1)) {
+					const col = k % cols;
+					if (col > 0 && col < cols - 1 && k >= cols * 2 && k + cols < snow.length &&
+						snow[k - 1] && snow[k + 1] && snow[k + cols] && snow[k - cols] && snow[k - cols * 2]) {
+						pctx.fillStyle = "#d6e6ff";
+						pctx.fillRect(left + col * CELL, top + Math.floor(k / cols) * CELL, CELL, CELL);
+						continue;
+					}
 					// a little fixed jitter per spot makes the surface lumpy instead of blocky
 					const noise = (k * 7919 % 101) / 101;
 					cells.push({
@@ -1821,7 +1885,6 @@
 				ctx.globalAlpha = 1;
 
 				drawPile();
-				ctx.drawImage(pile, 0, 0);
 
 				ctx.strokeStyle = "rgba(255,255,255,0.9)";
 				ctx.lineWidth = 1.2;
@@ -1833,24 +1896,50 @@
 				}
 			}
 
-			let before = performance.now(), owed = 0;
+			let before = performance.now(), sinceCheck = 0, sinceSlide = 0;
 			function frame(now) {
-				owed = Math.min(owed + now - before, 50);
+				const passed = Math.max(0, Math.min(now - before, 50));
 				before = now;
-				if (owed >= 16) {
+				sinceCheck += passed;
+				sinceSlide += passed;
+
+				if (sinceCheck >= 16) { // buttons: about 60 times a second
+					sinceCheck %= 16;
 					const list = obstacles();
-					const now = list.map(o => `${o.x.toFixed(1)},${o.y.toFixed(1)},${o.a.toFixed(3)},${o.w},${o.h}`).join();
-					if (now !== lastPoses) {
-						lastPoses = now;
+					const poseKey = list.map(o => `${o.x.toFixed(1)},${o.y.toFixed(1)},${o.a.toFixed(3)},${o.w},${o.h}`).join();
+					if (poseKey !== lastPoses) {
+						lastPoses = poseKey;
 						carry(list);
 						stamp(list);
 						dirty = true;
 					}
-					while (owed >= 16) { moveFlakes(); settle(); owed -= 16; }
-					draw();
 				}
+				if (sinceSlide >= 50) { // sliding snow: 20 times a second
+					sinceSlide %= 50;
+					settle();
+				}
+				moveFlakes(passed * 0.06); // falling snow: every screen refresh
+				draw();
 				requestAnimationFrame(frame);
 			}
+
+			// shaking the window gives the snow the same velocity as the buttons
+			window.shakeSnow = (vx, vy) => {
+				const cap = v => Math.max(-9, Math.min(9, v));
+				for (const f of flakes) { // flakes in the air
+					f.vx = cap(f.vx + vx);
+					f.vy = cap(f.vy + vy);
+				}
+				// settled snow: the harder the shake, the more of it breaks loose
+				const share = Math.min(0.25, Math.hypot(vx, vy) * 0.06);
+				for (let k = snow.indexOf(1); k >= 0; k = snow.indexOf(1, k + 1)) {
+					if (Math.random() > share || flakes.length >= 2500) continue;
+					snow[k] = 0;
+					dirty = true;
+					toss(left + (k % cols + 0.5) * CELL, top + (Math.floor(k / cols) + 0.5) * CELL,
+						cap(vx * 1.5 + Math.random() - 0.5), cap(vy * 1.5 - Math.random() * 2));
+				}
+			};
 
 			// snow amount setting: only shown while it's snowing, and remembered between visits
 			const slider = document.getElementById("snowSlider");
@@ -1968,10 +2057,17 @@
 				ctx.stroke();
 			}
 
+			let lit = false;
 			function frame(time) {
 				requestAnimationFrame(frame);
 				if (time - before < 16) return;
 				before = time;
+				if (!live() && !rockets.length && !sparks.length) {
+					if (lit) ctx.clearRect(0, 0, canvas.width, canvas.height);
+					lit = false;
+					return;
+				}
+				lit = true;
 
 				// fade the last frame to leave trails, keeping the canvas see-through
 				ctx.globalAlpha = 1;
