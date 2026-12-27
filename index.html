@@ -875,7 +875,31 @@
 		const IS_WINTER = snowParam === "on" || (snowParam !== "off" && [11, 0, 1].includes(new Date().getMonth()));
 		const winterWelcome = { en: "let it snow!", es: "¡que nieve!", ja: "雪よ降れ！", zh: "下雪吧！" };
 
+		// December 31: the welcome message counts down to midnight (add ?countdown=on to preview)
+		const forceCountdown = new URLSearchParams(location.search).get("countdown") === "on";
+		function countdownText() {
+			const now = new Date();
+			if (!forceCountdown && !(now.getMonth() === 11 && now.getDate() === 31)) return null;
+			const year = now.getFullYear() + 1;
+			const left = Math.ceil((new Date(year, 0, 1) - now) / 1000);
+			const days = Math.floor(left / 86400);
+			const clock = [left / 3600 % 24, left / 60 % 60, left % 60]
+				.map(n => String(Math.floor(n)).padStart(2, "0")).join(":");
+			const time = (days ? `${days}d ` : "") + clock;
+			return {
+				en: `${time} until ${year}!`, es: `¡faltan ${time} para ${year}!`,
+				ja: `${year}年まであと ${time}`, zh: `距离${year}年还有 ${time}`
+			}[currentLang];
+		}
+		setInterval(() => {
+			document.querySelectorAll('[data-i18n="welcome"]').forEach(el => el.textContent = t("welcome"));
+		}, 1000);
+
 		function t(key) {
+			if (key === "welcome") {
+				const countdown = countdownText();
+				if (countdown) return countdown;
+			}
 			if (key === "welcome" && document.documentElement.classList.contains("newyear")) {
 				const d = new Date();
 				const year = d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear();
@@ -1512,13 +1536,10 @@
 			const inside = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows;
 			const free = (c, r) => inside(c, r) && !snow[r * cols + c] && !solid[r * cols + c];
 
-			// what the snow can land on: physics buttons on desktop, menu buttons on phones
+			// what the snow can land on: the physics buttons (desktop only)
 			function obstacles() {
-				if (!IS_MOBILE) return window.snowButtons ? window.snowButtons() : [];
-				return [...document.querySelectorAll(".m-btn, .m-searchwrap")].map(el => {
-					const b = el.getBoundingClientRect();
-					return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height, a: 0 };
-				});
+				if (!IS_MOBILE && window.snowButtons) return window.snowButtons();
+				return [];
 			}
 
 			function toss(x, y, vx, vy) {
@@ -1608,6 +1629,7 @@
 			}
 
 			function land(f) {
+				if (IS_MOBILE) return; // phones: flakes just fall past, no piles
 				let c = Math.floor((f.x - left) / CELL), r = Math.floor((f.y - top) / CELL);
 				c = Math.max(0, Math.min(cols - 1, c));
 				r = Math.max(0, Math.min(rows - 1, r));
