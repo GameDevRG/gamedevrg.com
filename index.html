@@ -280,6 +280,15 @@
 			color: #ffffff;
 		}
 
+		/* mlm flag stripes showing through the letters of "gamedevrg" */
+		html.pride #topBar strong {
+			background: linear-gradient(#078d70 32%, #26ceaa 0 42%, #98e8c1 0 52%, #ffffff 0 62%,
+					#7bade2 0 72%, #5049cc 0 82%, #3d1a78 0);
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+		}
+
 		#backgroundText {
 			position: fixed;
 			top: 0;
@@ -534,6 +543,7 @@
 			cursor: pointer;
 			-webkit-tap-highlight-color: transparent;
 		}
+
 
 		.m-btn:active {
 			background: rgba(59, 130, 246, 0.5);
@@ -935,6 +945,12 @@
 					ja: "gamedevrg、お誕生日おめでとう", zh: "gamedevrg 生日快乐"
 				}[currentLang];
 			}
+			if (key === "welcome" && IS_PRIDE) {
+				return {
+					en: "happy pride month!", es: "¡feliz mes del orgullo!",
+					ja: "プライド月間おめでとう！", zh: "骄傲月快乐！"
+				}[currentLang];
+			}
 			if (key === "welcome" && IS_WINTER) return winterWelcome[currentLang] || winterWelcome.en;
 			return translations[currentLang]?.[key] || translations.en[key] || key;
 		}
@@ -986,6 +1002,147 @@
 			"home_wotd",
 			"home_grade"
 		];
+
+		// ================= PRIDE MONTH =================
+		// every button wears its own pride flag in June. set PRIDE_TESTING to false before going live
+		const PRIDE_TESTING = false;
+		const prideParam = new URLSearchParams(location.search).get("pride");
+		const IS_PRIDE = prideParam === "on" || (prideParam !== "off" && (PRIDE_TESTING || new Date().getMonth() === 5));
+		if (IS_PRIDE) document.documentElement.classList.add("pride");
+
+		// one flag per button, as horizontal stripes from top to bottom
+		const PRIDE_FLAGS = [
+			"e40303 ff8c00 ffed00 008026 004dff 750787", // rainbow
+			"5bcefa f5a9b8 ffffff f5a9b8 5bcefa", // transgender
+			"d60270 d60270 9b4f96 0038a8 0038a8", // bisexual
+			"ff218c ffd800 21b1ff", // pansexual
+			"d52d00 ff9a56 ffffff d362a4 a30262", // lesbian
+			"fcf434 ffffff 9c59d1 2c2c2c", // nonbinary
+			"000000 a3a3a3 ffffff 800080", // asexual
+			"3da542 a7d379 ffffff a9a9a9 000000", // aromantic
+			"ff76a4 ffffff c011d7 000000 2f3cbe", // genderfluid
+			"b57edc ffffff 4a8123", // genderqueer
+			"078d70 26ceaa 98e8c1 ffffff 7bade2 5049cc 3d1a78", // gay men
+			"000000 b9b9b9 ffffff b8f483 ffffff b9b9b9 000000", // agender
+			"f61cb9 07d569 1c92f6", // polysexual
+			"fe9ace ff53bf 200044 6760fe 8ea6ff", // omnisexual
+			"ffd800", // intersex (ring added below)
+			"e40303 ff8c00 ffed00 008026 004dff 750787" // progress (chevrons added below)
+		].map(f => f.split(" "));
+
+		// spare flags for new buttons: only used once every flag above is taken
+		const EXTRA_FLAGS = [
+			"7f7f7f c4c4c4 9dd7ea ffffff 9dd7ea c4c4c4 7f7f7f", // demiboy
+			"7f7f7f c4c4c4 fdadc8 ffffff fdadc8 c4c4c4 7f7f7f", // demigirl
+			"f47694 f2a2b9 cecece 7ce0f7 3ecdf9 fff48d", // genderflux
+			"c479a2 eda5cd d6c7e8 ffffff d6c7e8 9ac7e8 6d82d1", // bigender
+			"75ca91 b3e4c7 ffffff e695b5 d9446c", // abrosexual
+			"e28c00 eccd00 ffffff 62aedc 203856", // aroace
+			"ffffff 1f9f00 000000", // neutrois
+			"ff95c5 9581ff 67d967 9581ff ff95c5", // trigender
+			"740194 aeb1aa ffffff aeb1aa 740194", // graysexual
+			"fff344 ffffff f49622", // maverique
+			"fff798 ffddcd ffebfb ffffff ffebfb ffddcd fff798" // pangender
+		].map(f => f.split(" "));
+
+		// shuffled on every visit, so buttons get different flags each time
+		function shuffled(list) {
+			for (let i = list.length - 1; i > 0; i--) {
+				const j = Math.floor(Math.random() * (i + 1));
+				[list[i], list[j]] = [list[j], list[i]];
+			}
+			return list;
+		}
+		const mainOrder = shuffled(PRIDE_FLAGS.map((_, i) => i));
+		const extraOrder = shuffled(EXTRA_FLAGS.map((_, i) => PRIDE_FLAGS.length + i));
+		const flagOrder = mainOrder.concat(extraOrder);
+		const ALL_FLAGS = PRIDE_FLAGS.concat(EXTRA_FLAGS);
+		const poleFlag = 10; // the flagpole always flies the mlm (gay men) flag
+
+		function drawFlag(g, i, x, y, w, h) {
+			const n = i % ALL_FLAGS.length, stripes = ALL_FLAGS[n];
+			stripes.forEach((color, k) => {
+				g.fillStyle = "#" + color;
+				g.fillRect(x, y + h * k / stripes.length, w, h / stripes.length + 0.5);
+			});
+			if (n === 14) {
+				g.strokeStyle = "#7902aa";
+				g.lineWidth = h * 0.1;
+				g.beginPath();
+				g.arc(x + w / 2, y + h / 2, h * 0.28, 0, Math.PI * 2);
+				g.stroke();
+			}
+			if (n === 15) {
+				["000000", "613915", "74d7ee", "ffafc8", "ffffff"].forEach((color, k) => {
+					const tip = h * (1.1 - k * 0.18), side = tip - h / 2;
+					g.fillStyle = "#" + color;
+					g.beginPath();
+					if (side > 0) { // wide enough to reach the top and bottom edges
+						g.moveTo(x, y);
+						g.lineTo(x + side, y);
+						g.lineTo(x + tip, y + h / 2);
+						g.lineTo(x + side, y + h);
+						g.lineTo(x, y + h);
+					} else { // smaller ones keep the same slant, so the stripes stay parallel
+						g.moveTo(x, y + h / 2 - tip);
+						g.lineTo(x + tip, y + h / 2);
+						g.lineTo(x, y + h / 2 + tip);
+					}
+					g.fill();
+				});
+			}
+		}
+
+		// a little flagpole in the background, flying a waving pride flag
+		if (IS_PRIDE) {
+			const box = document.createElement("div");
+			const c = document.createElement("canvas");
+			c.width = 150;
+			c.height = 230;
+			// undo the page's full-screen canvas styling
+			c.style.cssText = "position:static;display:block;cursor:default";
+			box.setAttribute("aria-hidden", "true");
+			box.appendChild(c);
+			const hero = IS_MOBILE && document.querySelector(".m-hero");
+			if (hero) {
+				hero.style.position = "relative";
+				box.style.cssText = "position:absolute;left:6px;bottom:0;pointer-events:none;transform:scale(0.55);transform-origin:bottom left";
+				hero.appendChild(box);
+			} else {
+				box.style.cssText = "position:fixed;left:100px;bottom:60px;pointer-events:none;z-index:-1";
+				document.body.appendChild(box);
+			}
+
+			const g = c.getContext("2d");
+			const flag = document.createElement("canvas");
+			flag.width = 116;
+			flag.height = 72;
+			drawFlag(flag.getContext("2d"), poleFlag, 0, 0, flag.width, flag.height);
+			const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+			const wave = now => {
+				const t = still ? 0 : now / 1000;
+				g.clearRect(0, 0, c.width, c.height);
+				g.fillStyle = "#cbd5e1";
+				g.fillRect(10, 12, 5, 218);
+				g.fillStyle = "#facc15";
+				g.beginPath();
+				g.arc(12.5, 10, 6, 0, Math.PI * 2);
+				g.fill();
+				const gust = 1 + Math.sin(t * 0.7) * 0.25;
+				// drawn in thin slices: the free end swings more than the end on the pole
+				for (let x = 0; x < flag.width; x += 2) {
+					const along = x / flag.width, phase = x * 0.065 - t * 5;
+					const y = 22 + Math.sin(phase) * 9 * along * gust + 8 * along * along;
+					g.drawImage(flag, x, 0, 2, flag.height, 15 + x, y, 2.5, flag.height);
+					const shade = Math.cos(phase) * along * 0.28;
+					g.fillStyle = shade > 0 ? `rgba(255,255,255,${shade})` : `rgba(0,0,0,${-shade})`;
+					g.fillRect(15 + x, y, 2, flag.height);
+				}
+				if (!still) requestAnimationFrame(wave);
+			};
+			requestAnimationFrame(wave);
+		}
 
 		function handleButtonClick(label) {
 			console.log(`Clicked: ${label}`);
@@ -1042,7 +1199,7 @@
 
 		function startMobile() {
 			const buttons = document.getElementById("mButtons");
-			labels.forEach(label => {
+			labels.forEach((label, i) => {
 				const btn = document.createElement("button");
 				btn.type = "button";
 				btn.className = "m-btn";
@@ -1278,7 +1435,7 @@
 			render.canvas.addEventListener('mouseup', (event) => {
 				const elapsed = Date.now() - clickStartTime;
 
-				if (!isLongPress && elapsed < settings.tapThreshold) {
+				if (!isLongPress && elapsed < settings.tapThreshold && !window.snowCaughtPress) {
 					const bodies = Query.point(buttonBodies, mouse.position);
 					if (bodies.length > 0) {
 						const body = bodies[0];
@@ -1352,7 +1509,14 @@
 				g.textBaseline = 'middle';
 				g.shadowColor = `rgba(29, 78, 216, ${0.7 * settings.glow})`;
 				g.shadowBlur = 6 * settings.glow;
-				g.fillStyle = '#000';
+				g.fillStyle = IS_PRIDE ? '#fff' : '#000';
+				if (IS_PRIDE) {
+					g.shadowColor = 'transparent';
+					g.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+					g.lineWidth = size * 0.28;
+					g.lineJoin = 'round';
+					g.strokeText(t(body.label), img.width / 2, img.height / 2);
+				}
 				g.fillText(t(body.label), img.width / 2, img.height / 2);
 				return body.labelImage = img;
 			}
@@ -1361,7 +1525,7 @@
 
 			Events.on(render, 'afterRender', () => {
 				const ctx = render.context;
-				buttonBodies.forEach(body => {
+				buttonBodies.forEach((body, i) => {
 					// keep the text readable: flip it once the button is clearly past 90° from upright
 					const c = Math.cos(body.angle);
 					if (c < -0.25) body.textFlipped = true;
@@ -1369,16 +1533,66 @@
 					const img = labelImage(body);
 					ctx.save();
 					ctx.translate(body.position.x, body.position.y);
-					ctx.rotate(body.angle + (body.textFlipped ? Math.PI : 0));
+					ctx.rotate(body.angle);
+					// the flag turns with its button; only the lettering flips upright
+					if (IS_PRIDE) drawFlag(ctx, flagOrder[i % flagOrder.length], -body.btnWidth / 2, -body.btnHeight / 2, body.btnWidth, body.btnHeight);
+					if (body.textFlipped) ctx.rotate(Math.PI);
 					ctx.drawImage(img, -img.width / 2, -img.height / 2);
 					ctx.restore();
 				});
+			});
+
+			// ---- hover tooltip: rest the mouse on a button to see what it says ----
+			const HOVER_DELAY = 600; // ms
+			const tip = document.createElement("div");
+			tip.style.cssText = "position:fixed;display:none;z-index:10000;pointer-events:none;padding:6px 10px;" +
+				"background:#111;color:#fff;border:2px solid #3b82f6;font:600 14px 'Chakra Petch',sans-serif;white-space:nowrap";
+			document.body.appendChild(tip);
+			let pointer = null, hovered = null, hoverStart = 0;
+
+			window.addEventListener("pointermove", e => {
+				pointer = e.pointerType === "mouse" && e.target === render.canvas && !e.buttons ? { x: e.clientX, y: e.clientY } : null;
+			});
+			window.addEventListener("pointerdown", () => pointer = null);
+			document.addEventListener("pointerout", e => { if (!e.relatedTarget) pointer = null; });
+
+			// checked every frame, because a button can move out from under a still cursor
+			Events.on(render, 'afterRender', () => {
+				const body = pointer ? Query.point(buttonBodies, pointer).pop() || null : null;
+				if (body !== hovered) {
+					hovered = body;
+					hoverStart = performance.now();
+				}
+				if (!body || performance.now() - hoverStart < HOVER_DELAY) {
+					tip.style.display = "none";
+					return;
+				}
+				tip.textContent = t(body.label);
+				tip.style.display = "block";
+				// sits beside the cursor, and swaps sides near the screen edges
+				let x = pointer.x + 14, y = pointer.y + 14;
+				if (x + tip.offsetWidth > window.innerWidth) x = pointer.x - tip.offsetWidth - 8;
+				if (y + tip.offsetHeight > window.innerHeight) y = pointer.y - tip.offsetHeight - 8;
+				tip.style.left = x + "px";
+				tip.style.top = y + "px";
 			});
 
 			// tells the snow where the buttons are
 			window.snowButtons = () => buttonBodies.map(b => ({
 				x: b.position.x, y: b.position.y, w: b.btnWidth, h: b.btnHeight, a: b.angle
 			}));
+
+			// while a snowball is held, dragging over a button doesn't pick it up
+			window.snowHolding = on => mouseConstraint.collisionFilter.mask = on ? 0 : 0xFFFFFFFF;
+			// a snowball knocks the button it hits; bigger balls hit harder
+			window.snowHit = (i, vx, vy, n, x, y) => {
+				const b = buttonBodies[i], k = Math.min(1.2, 0.5 + n / 200);
+				const rx = x - b.position.x, ry = y - b.position.y;
+				const spin = (rx * vy - ry * vx) * k / ((b.btnWidth ** 2 + b.btnHeight ** 2) / 4);
+				// the slight lift unsticks buttons that are resting on the floor
+				Body.setVelocity(b, { x: b.velocity.x + vx * k, y: b.velocity.y + (vy - Math.hypot(vx, vy) * 0.3) * k });
+				Body.setAngularVelocity(b, b.angularVelocity + Math.max(-0.25, Math.min(0.25, spin)));
+			};
 
 			// ---- keep every button inside the frame ----
 			const MAX_SPEED = 120; // px per physics step; just a safety limit, well above anything a normal fling reaches
@@ -1591,6 +1805,7 @@
 			let amount = 1;
 			let dirty = true, lastPoses = "";
 			let W, H, left, top, cols, rows, snow, solid, flakes = [];
+			let grab = null, balls = [], chunks = [], puffs = []; // the snowball in hand, and the ones in the air
 
 			function resize() {
 				W = canvas.width = window.innerWidth;
@@ -1602,6 +1817,9 @@
 				snow = new Uint8Array(cols * rows);
 				solid = new Uint8Array(cols * rows);
 				flakes = [];
+				balls = [];
+				chunks = [];
+				puffs = [];
 				dirty = true;
 				lastPoses = "";
 			}
@@ -1615,8 +1833,8 @@
 				return [];
 			}
 
-			function toss(x, y, vx, vy) {
-				if (flakes.length < 2500) flakes.push({ x, y, vx, vy, n: 1 });
+			function toss(x, y, vx, vy, heap = 0) {
+				if (flakes.length < 2500) flakes.push({ x, y, vx, vy, n: 1, heap });
 			}
 
 			// snow sitting on a button rides along with gentle moves and is flung off by rough ones
@@ -1723,7 +1941,7 @@
 					let depth = 0, b = y + 1;
 					while (b < rows && snow[b * cols + c]) { depth++; b++; }
 					const onButton = b < rows && solid[b * cols + c];
-					if (depth >= (onButton ? MAX_DEPTH : FLOOR_DEPTH)) return; // melts
+					if (depth >= (onButton ? MAX_DEPTH : FLOOR_DEPTH) + (f.heap || 0)) return; // melts
 					snow[y * cols + c] = 1;
 					dirty = true;
 				}
@@ -1746,6 +1964,7 @@
 					const y = Math.max(top, f.y + f.vy * step);
 					const c = Math.floor((x - left) / CELL), r = Math.floor((y - top) / CELL);
 					if (y >= bottom || (f.vy > 0 && !free(c, r))) { land(f); return false; }
+					if (inside(c, r) && solid[r * cols + c]) { f.vy = 1; f.vx *= 0.5; return true; }
 					f.x = x; f.y = y;
 					return true;
 				});
@@ -1756,7 +1975,7 @@
 			function brush(x, y) {
 				const prev = last;
 				last = { x, y };
-				if (!prev) return;
+				if (!prev || grab) return; // a pressed pointer scoops instead
 				const dx = x - prev.x, dy = y - prev.y, dist = Math.hypot(dx, dy);
 				if (dist < 1 || dist > 300) return;
 				const vx = Math.max(-9, Math.min(9, dx * 0.35)), vy = Math.max(-9, Math.min(9, dy * 0.35));
@@ -1786,6 +2005,394 @@
 			window.addEventListener("mousemove", e => { if (!IS_MOBILE) brush(e.clientX, e.clientY); });
 			window.addEventListener("touchstart", () => last = null, { passive: true });
 			window.addEventListener("touchmove", e => brush(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+			// ---- snowballs: press and drag across snow to scoop one up, flick and let go to throw ----
+			const MAX_BALL = 180; // grains
+			const radius = n => 3 + Math.sqrt(n) * 2.1;
+			const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+			// for a circle overlapping a button: where it should sit instead, and which way is out
+			function contact(o, x, y, r) {
+				const cos = Math.cos(o.a), sin = Math.sin(o.a), dx = x - o.x, dy = y - o.y;
+				const lx = dx * cos + dy * sin, ly = dy * cos - dx * sin, hw = o.w / 2, hh = o.h / 2;
+				const ex = lx - clamp(lx, -hw, hw), ey = ly - clamp(ly, -hh, hh), d = Math.hypot(ex, ey);
+				let nx, ny, push;
+				if (d) {
+					if (d >= r) return null;
+					nx = ex / d; ny = ey / d; push = r - d;
+				} else if (hw - Math.abs(lx) < hh - Math.abs(ly)) {
+					nx = Math.sign(lx) || 1; ny = 0; push = hw - Math.abs(lx) + r;
+				} else {
+					nx = 0; ny = Math.sign(ly) || -1; push = hh - Math.abs(ly) + r;
+				}
+				const wx = nx * cos - ny * sin, wy = nx * sin + ny * cos;
+				return { x: x + wx * push, y: y + wy * push, nx: wx, ny: wy };
+			}
+
+			// the nearest spot outside every button; if there's no room there, go up
+			function pushOut(x, y, r) {
+				const list = obstacles(), floor = top + rows * CELL;
+				const blocked = (px, py) => list.some(o => contact(o, px, py, r - 0.5));
+				let p = { x, y };
+				for (const o of list) p = contact(o, p.x, p.y, r) || p;
+				if (p.y + r > floor || blocked(p.x, p.y)) {
+					p = { x, y: Math.min(y, floor - r) };
+					while (p.y > top && blocked(p.x, p.y)) p.y -= 4;
+				}
+				return p;
+			}
+
+			function scoop(x, y) {
+				const reach = Math.max(18, radius(grab.n));
+				const c0 = Math.floor((x - reach - left) / CELL), c1 = Math.floor((x + reach - left) / CELL);
+				const r0 = Math.floor((y - reach - top) / CELL), r1 = Math.floor((y + reach - top) / CELL);
+				for (let r = r0; r <= r1; r++) {
+					for (let c = c0; c <= c1; c++) {
+						if (grab.n >= MAX_BALL) return;
+						if (!inside(c, r) || !snow[r * cols + c]) continue;
+						if (Math.hypot(left + (c + 0.5) * CELL - x, top + (r + 0.5) * CELL - y) > reach) continue;
+						snow[r * cols + c] = 0;
+						grab.n++;
+						grab.pull.push({ x: left + (c + 0.5) * CELL, y: top + (r + 0.5) * CELL, t: performance.now() + Math.random() * 70 });
+						document.documentElement.classList.add("snow-grabbing");
+						dirty = true;
+					}
+				}
+			}
+
+			// a big ball landing jolts the screen a little
+			const BIG_BALL = 110; // grains, out of MAX_BALL
+			function jolt({ n, vx, vy }) {
+				if (calm || n < BIG_BALL) return;
+				const d = 2 + (n - BIG_BALL) / 35; // 2 to 4 px
+				const speed = Math.hypot(vx, vy);
+				const ux = speed ? vx / speed : 0, uy = speed ? vy / speed : 1;
+				// kick the way the ball was travelling, then rebound and die down
+				const frames = [0, 1, -0.6, 0.35, -0.15, 0]
+					.map(k => ({ translate: `${ux * k * d}px ${uy * k * d}px` }));
+				// the night sky is the page background, so it moves by its position
+				document.body.animate(frames.map(f => ({ backgroundPosition: f.translate })), 250);
+				// the canvases get a black edge meanwhile, so the frame shows no gap
+				const framed = frames.map(f => ({ ...f, boxShadow: "0 0 0 8px #000" }));
+				for (const el of document.body.children) {
+					if (el.tagName === "CANVAS") el.animate(framed, 250);
+					else if (/fixed|absolute/.test(getComputedStyle(el).position)) el.animate(frames, 250);
+				}
+			}
+
+			// an impact digs a bowl out of the pile and throws that snow up around the edges
+			function crater(b) {
+				jolt(b);
+				const power = clamp(Math.hypot(b.vx, b.vy) / 18, 0.6, 1.6);
+				const r = radius(b.n), reach = r * (1 + power * 0.7), y = b.y + r * 0.6;
+				for (let row = Math.floor((y - reach - top) / CELL); row <= (y + reach - top) / CELL; row++) {
+					for (let c = Math.floor((b.x - reach - left) / CELL); c <= (b.x + reach - left) / CELL; c++) {
+						if (!inside(c, row) || !snow[row * cols + c]) continue;
+						const gx = left + (c + 0.5) * CELL, gy = top + (row + 0.5) * CELL;
+						const off = (gx - b.x) / reach;
+						if (Math.hypot(off, (gy - y) / reach) > 1) continue;
+						snow[row * cols + c] = 0;
+						dirty = true;
+						toss(gx, gy, off * 2.5 * power + b.vx * 0.1 + Math.random() - 0.5, -(1 + Math.random() * 2.5) * power, 5);
+					}
+				}
+			}
+
+			// one loose grain, started somewhere inside a ball but never inside a button
+			function grain(x, y, spread, vx, vy) {
+				const a = Math.random() * Math.PI * 2, d = Math.random() * spread;
+				const p = pushOut(x + Math.cos(a) * d, y + Math.sin(a) * d, 2);
+				toss(clamp(p.x, left, left + cols * CELL - 1), clamp(p.y, top, top + rows * CELL - 1), vx, vy, 5);
+			}
+
+			// a soft, ragged cloud, pre-drawn once from overlapping blobs
+			const mist = document.createElement("canvas");
+			mist.width = mist.height = 96;
+			const mg = mist.getContext("2d");
+			for (let i = 0; i < 14; i++) {
+				const d = i ? 6 + i * 37 % 17 : 0, r = i ? 14 + i * 23 % 11 : 30;
+				const x = 48 + Math.cos(i * 2.4) * d, y = 48 + Math.sin(i * 2.4) * d;
+				const fade = mg.createRadialGradient(x, y, 0, x, y, r);
+				fade.addColorStop(0, "rgba(255,255,255,0.32)");
+				fade.addColorStop(0.5, "rgba(226,238,255,0.16)");
+				fade.addColorStop(1, "rgba(210,228,255,0)");
+				mg.fillStyle = fade;
+				mg.fillRect(0, 0, 96, 96);
+			}
+
+			// powder from a break: billowing clouds and glinting specks of ice
+			function powder(x, y, r, away, clouds, specks) {
+				for (let i = 0; i < clouds && puffs.length < 400; i++) {
+					puffs.push({
+						x: x + (Math.random() - 0.5) * r, y: y + (Math.random() - 0.5) * r, ...away(11, 2.5),
+						r: r * (0.4 + Math.random() * 0.6), grow: 0.8 + Math.random() * 1.4,
+						a: Math.random() * 6.3, spin: Math.random() * 0.04 - 0.02,
+						life: 1, decay: 0.012 + Math.random() * 0.016
+					});
+				}
+				for (let i = 0; i < specks && puffs.length < 400; i++) {
+					puffs.push({
+						x, y, ...away(17, 6), speck: true, size: 1 + Math.random() * 1.8,
+						tw: Math.random() * 6.3, life: 1, decay: 0.014 + Math.random() * 0.02
+					});
+				}
+			}
+
+			// an impact cracks the ball into tumbling chunks, fine spray and a puff of powder.
+			// nx, ny point away from whatever was hit
+			function shatter(b, nx, ny) {
+				const into = Math.min(0, b.vx * nx + b.vy * ny);
+				const tx = b.vx - into * nx, ty = b.vy - into * ny; // speed along the surface
+				const hard = clamp(Math.hypot(b.vx, b.vy) / 18, 0.5, 1.6), r = radius(b.n);
+				const away = (spread, lift) => {
+					const side = (Math.random() - 0.5) * spread * hard;
+					const up = (0.3 + Math.random()) * lift * hard - into * 0.12;
+					return { vx: tx * 0.35 - ny * side + nx * up, vy: ty * 0.35 + nx * side + ny * up };
+				};
+				const count = Math.min(7, 2 + Math.floor(b.n / 22));
+				let used = 0;
+				for (let i = 0; i < count && b.n - used >= 3; i++) {
+					const m = Math.min(b.n - used, Math.max(3, Math.round(b.n * 0.55 / count * (0.5 + Math.random()))));
+					used += m;
+					chunks.push({ x: b.x, y: b.y, ...away(10, 4), n: m, a: Math.random() * 6.3, spin: Math.random() * 0.5 - 0.25 });
+				}
+				for (let i = used; i < b.n; i++) {
+					const v = away(13, 5);
+					grain(b.x, b.y, r, v.vx, v.vy);
+				}
+				powder(b.x - nx * r * 0.5, b.y - ny * r * 0.5, r, away, 8 + b.n / 8, 10 + b.n / 4);
+			}
+
+			// chunks bounce off walls and sides, and only crumble once they land
+			function tumble(k, step) {
+				k.vy += 0.45 * step;
+				k.x += k.vx * step;
+				k.y += k.vy * step;
+				k.a += k.spin * step;
+				const r = radius(k.n) * 0.8, right = left + cols * CELL, bottom = top + rows * CELL;
+				let nx = 0, ny = 0;
+				for (const o of obstacles()) {
+					const t = contact(o, k.x, k.y, r);
+					if (t) { k.x = t.x; k.y = t.y; nx = t.nx; ny = t.ny; }
+				}
+				if (k.x < left + r) { k.x = left + r; nx = 1; ny = 0; }
+				else if (k.x > right - r) { k.x = right - r; nx = -1; ny = 0; }
+				const c = Math.floor((k.x - left) / CELL), row = Math.floor((k.y + r - top) / CELL);
+				if (k.vy > 0 && (k.y + r >= bottom || (inside(c, row) && snow[row * cols + c]))) {
+					nx = 0; ny = -1;
+					k.y = Math.min(k.y, bottom - r);
+				}
+				const into = k.vx * nx + k.vy * ny;
+				const landing = into < 0 && ny < -0.5;
+				if (into < 0 && !(landing && (k.bounced || into > -3))) {
+					if (landing) k.bounced = true;
+					k.vx = (k.vx - 1.35 * into * nx) * 0.75;
+					k.vy = (k.vy - 1.35 * into * ny) * 0.75;
+				} else if (landing) {
+					for (let i = 0; i < k.n; i++) grain(k.x, k.y, r, k.vx * 0.3 + Math.random() * 3 - 1.5, -Math.random() * 2);
+					powder(k.x, k.y, r, () => ({ vx: Math.random() * 2 - 1, vy: -Math.random() }), 2, 3);
+					return false;
+				}
+				return true;
+			}
+
+			function breakUp(step) {
+				chunks = chunks.filter(k => tumble(k, step));
+				const wind = Math.sin(performance.now() / 4000) * 0.4;
+				puffs = puffs.filter(p => {
+					const drag = (p.speck ? 0.94 : 0.88) ** step; // bursts out fast, then hangs
+					p.vx = wind + (p.vx - wind) * drag;
+					p.vy = p.vy * drag + (p.speck ? 0.12 : 0.03) * step;
+					p.x += p.vx * step;
+					p.y += p.vy * step;
+					if (!p.speck) {
+						p.r += p.grow * step;
+						p.grow *= 0.94 ** step;
+						p.a += p.spin * step;
+					}
+					return (p.life -= p.decay * step) > 0;
+				});
+			}
+
+			function drawPieces() {
+				for (const k of chunks) {
+					k.img = k.img || clump(k.n);
+					ctx.save();
+					ctx.translate(k.x, k.y);
+					ctx.rotate(k.a);
+					ctx.drawImage(k.img, -k.img.width / 2, -k.img.height / 2);
+					ctx.restore();
+				}
+				ctx.fillStyle = "#ffffff";
+				for (const p of puffs) {
+					if (p.speck) {
+						ctx.globalAlpha = p.life * (0.65 + 0.35 * Math.sin(p.tw + p.life * 30));
+						ctx.fillRect(p.x, p.y, p.size, p.size);
+						continue;
+					}
+					ctx.globalAlpha = Math.min(1, 0.4 + (1 - p.life) * 20) * p.life ** 1.4;
+					ctx.save();
+					ctx.translate(p.x, p.y);
+					ctx.rotate(p.a);
+					ctx.drawImage(mist, -p.r, -p.r, p.r * 2, p.r * 2);
+					ctx.restore();
+				}
+				ctx.globalAlpha = 1;
+			}
+
+			function release(throwIt) {
+				if (!grab) return;
+				const g = grab;
+				grab = null;
+				document.documentElement.classList.remove("snow-grabbing");
+				document.body.style.userSelect = "";
+				if (window.snowHolding) window.snowHolding(false);
+				if (!g.n) return;
+				// throw speed comes from the last tenth of a second of movement (px per frame)
+				const now = performance.now();
+				const old = g.trail.find(p => now - p.t < 100);
+				let vx = 0, vy = 0;
+				if (throwIt && old) {
+					const frames = Math.max(1, (now - old.t) / 16.7);
+					vx = clamp((g.x - old.x) / frames, -40, 40);
+					vy = clamp((g.y - old.y) / frames, -40, 40);
+				}
+				const r = radius(g.n);
+				const at = pushOut(g.x, g.y, r + 3);
+				const b = { x: clamp(at.x, left + r, left + cols * CELL - r), y: clamp(at.y, top + r, top + rows * CELL - r), vx, vy, n: g.n };
+				balls.push(b);
+			}
+
+			// takes a flying ball into the hand if it's close enough
+			const CATCH_REACH = 22; // extra px around the ball, so fast ones can be caught
+			function tryCatch(b) {
+				if (!grab || Math.hypot(b.x - grab.x, b.y - grab.y) > radius(b.n) + CATCH_REACH) return false;
+				const add = Math.min(b.n, MAX_BALL - grab.n);
+				if (add <= 0) return false; // hand is already full
+				grab.n += add;
+				grab.shown += add;
+				document.documentElement.classList.add("snow-grabbing");
+				return true;
+			}
+
+			// moves a thrown ball; returns false once it has burst or been caught
+			function fly(b, step) {
+				const r = radius(b.n), right = left + cols * CELL, bottom = top + rows * CELL;
+				b.vy += 0.5 * step;
+				const parts = Math.max(1, Math.ceil(Math.hypot(b.vx, b.vy) * step / 6));
+				for (let i = 0; i < parts; i++) {
+					b.x += b.vx * step / parts;
+					b.y += b.vy * step / parts;
+					if (tryCatch(b)) return false;
+					let hit = -1, face;
+					obstacles().some((o, j) => {
+						const t = contact(o, b.x, b.y, r + 3);
+						if (!t) return false;
+						if (b.vx * t.nx + b.vy * t.ny < 0) { hit = j; face = t; }
+						b.x = t.x; b.y = t.y;
+						return hit >= 0;
+					});
+					if (hit >= 0) {
+						if (window.snowHit) window.snowHit(hit, b.vx, b.vy, b.n, b.x, b.y);
+						crater(b);
+						shatter(b, face.nx, face.ny);
+						return false;
+					}
+					const wall = (b.x - r < left && b.vx < 0) || (b.x + r > right && b.vx > 0) || (b.y - r < top && b.vy < 0);
+					const c = Math.floor((b.x - left) / CELL), row = Math.floor((b.y + r * 0.6 - top) / CELL);
+					const packed = inside(c, row) && snow[row * cols + c];
+					if (!packed) b.clear = true; // a ball thrown from inside a pile gets out of it first
+					const ground = b.vy > 0 && (b.y + r * 0.6 >= bottom || (packed && b.clear));
+					if (ground && packed) {
+						let j = row * cols + c;
+						while (j < snow.length && snow[j] && !solid[j]) j += cols;
+						if (j < snow.length && solid[j] && window.snowHit) window.snowHit(solid[j] - 1, b.vx, b.vy, b.n, b.x, b.y);
+					}
+					if (wall || ground) {
+						crater(b);
+						const nx = !wall ? 0 : b.x - r < left && b.vx < 0 ? 1 : b.x + r > right && b.vx > 0 ? -1 : 0;
+						shatter(b, nx, nx ? 0 : wall ? 1 : -1);
+						return false;
+					}
+				}
+				return true;
+			}
+
+			// a ball is a clump of the same grains as the pile, lit the same way
+			function clump(n) {
+				const r = radius(n), size = Math.ceil(r * 2 + 16), mid = size / 2;
+				const c = document.createElement("canvas");
+				c.width = c.height = size;
+				const g = c.getContext("2d");
+				const grains = Array.from({ length: n }, (_, i) => {
+					const d = Math.sqrt(i) * 2.1, a = i * 2.39996, noise = (i * 7919 % 101) / 101;
+					return { x: mid + Math.cos(a) * d + (noise - 0.5) * 3, y: mid + Math.sin(a) * d, s: CELL * (2.1 + noise * 0.9) };
+				});
+				const put = (img, p, dy) => g.drawImage(img, p.x - p.s / 2, p.y + dy - p.s / 2, p.s, p.s);
+				for (const p of grains) put(p.y > mid + r * 0.35 ? RIM : BODY, p, 0);
+				g.globalCompositeOperation = "source-atop";
+				for (const p of grains) if ((p.x - mid) * 0.6 + p.y - mid < 0) put(WHITE, p, -CELL * 0.7);
+				return c;
+			}
+
+			function drawBall(b, n, at = b) {
+				if (b.imgN !== n) { b.img = clump(n); b.imgN = n; }
+				ctx.drawImage(b.img, at.x - b.img.width / 2, at.y - b.img.height / 2);
+			}
+
+			// the ball in hand grows as the pulled grains reach it
+			function drawGrab() {
+				const now = performance.now(), flying = [];
+				const at = grab.shown ? pushOut(grab.x, grab.y, radius(grab.shown) + 3) : grab;
+				grab.pull = grab.pull.filter(p => {
+					const k = Math.max(0, (now - p.t) / 220);
+					if (k >= 1) { grab.shown++; return false; }
+					const e = k * k;
+					flying.push({ x: p.x + (at.x - p.x) * e, y: p.y + (at.y - p.y) * e - Math.sin(k * Math.PI) * 14 });
+					return true;
+				});
+				if (grab.shown) drawBall(grab, grab.shown, at);
+				const s = CELL * 2.4;
+				for (const f of flying) ctx.drawImage(BODY, f.x - s / 2, f.y - s / 2, s, s);
+			}
+
+			const hand = document.createElement("style");
+			hand.textContent = ".snow-grabbing, .snow-grabbing * { cursor: grabbing !important; }";
+			document.head.appendChild(hand);
+
+			window.addEventListener("pointerdown", e => {
+				window.snowCaughtPress = false;
+				if (e.button !== 0 || !e.isPrimary || amount === 0) return;
+				const x = e.clientX, y = e.clientY;
+				if (e.target.closest("button, input, select, #topBar, #searchResults, #settingsOverlay, .m-searchwrap")) return;
+				const onButton = obstacles().some(o => {
+					const dx = x - o.x, dy = y - o.y, cos = Math.cos(o.a), sin = Math.sin(o.a);
+					return Math.abs(dx * cos + dy * sin) <= o.w / 2 && Math.abs(dy * cos - dx * sin) <= o.h / 2;
+				});
+				if (IS_MOBILE) return;
+				grab = { x, y, n: 0, shown: 0, pull: [], trail: [] };
+				balls = balls.filter(b => !tryCatch(b));
+				window.snowCaughtPress = grab.n > 0; // so a catch over a button doesn't also click it
+				if (onButton && !grab.n) { grab = null; return; }
+				document.body.style.userSelect = "none";
+				if (window.snowHolding) window.snowHolding(true);
+				scoop(x, y); // pressing into the pile takes a handful straight away
+			});
+			window.addEventListener("pointermove", e => {
+				if (!grab || !e.isPrimary) return;
+				if (!(e.buttons & 1)) return release(false); // let go outside the window
+				const x = e.clientX, y = e.clientY;
+				const dx = x - grab.x, dy = y - grab.y, steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+				for (let i = 1; i <= steps; i++) scoop(grab.x + dx * i / steps, grab.y + dy * i / steps);
+				grab.x = x;
+				grab.y = y;
+				const t = performance.now();
+				grab.trail = grab.trail.filter(p => t - p.t < 120);
+				grab.trail.push({ x, y, t });
+			});
+			window.addEventListener("pointerup", () => release(true));
+			window.addEventListener("pointercancel", () => release(false));
+			window.addEventListener("blur", () => release(false));
 
 			// soft round dots, pre-drawn once and stamped many times
 			function dot(color, core) {
@@ -1884,6 +2491,10 @@
 
 				drawPile();
 
+				drawPieces();
+				for (const b of balls) drawBall(b, b.n);
+				if (grab) drawGrab();
+
 				ctx.strokeStyle = "rgba(255,255,255,0.9)";
 				ctx.lineWidth = 1.2;
 				ctx.lineCap = "round";
@@ -1917,6 +2528,8 @@
 					settle();
 				}
 				moveFlakes(passed * 0.06); // falling snow: every screen refresh
+				balls = balls.filter(b => fly(b, passed * 0.06));
+				breakUp(passed * 0.06);
 				draw();
 				requestAnimationFrame(frame);
 			}
@@ -1946,7 +2559,7 @@
 			function setAmount() {
 				amount = parseFloat(slider.value);
 				document.getElementById("snowValue").textContent = amount.toFixed(2);
-				if (amount === 0) { snow.fill(0); flakes = []; dirty = true; }
+				if (amount === 0) { snow.fill(0); flakes = []; balls = []; chunks = []; puffs = []; if (grab) { grab.n = grab.shown = 0; grab.pull = []; } dirty = true; }
 			}
 			slider.addEventListener("input", () => {
 				setAmount();
